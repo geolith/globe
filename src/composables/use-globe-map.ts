@@ -25,6 +25,7 @@ import {
 } from '../utils/districts';
 import type { DistrictLayerIds, GlobeScheme } from '../utils/districts';
 import { beforeFirstOf } from '../utils/layer-order';
+import { englishLabels } from '../utils/labels';
 
 export type { DistrictSource } from '../types';
 
@@ -297,7 +298,7 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       const camera = openingCamera(centroid);
       const created = new Map({
         container: host,
-        style: toValue(input.style),
+        style: englishLabels(toValue(input.style)),
         center: camera.center,
         zoom: camera.zoom,
         // Below 0 a globe collapses to a point and MapLibre asks for a tile at
@@ -390,7 +391,7 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       // A theme change is a new style: MapLibre drops the custom layers and
       // `style.load` wires them again.
       styleReady = false;
-      map.value?.setStyle(next, { diff: false });
+      map.value?.setStyle(englishLabels(next), { diff: false });
     },
   );
   watch(
