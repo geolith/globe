@@ -1,4 +1,9 @@
-import { createExpression } from '@maplibre/maplibre-gl-style-spec';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  createExpression,
+  validateStyleMin,
+} from '@maplibre/maplibre-gl-style-spec';
 import { describe, expect, it } from 'vite-plus/test';
 import type { StyleSpecification } from 'maplibre-gl';
 import { englishLabels } from '../src/utils/labels';
@@ -132,11 +137,65 @@ describe('place labels read English or stay off the map', () => {
       STYLE.layers.find((l) => l.id === 'roads_label'),
     );
   });
+});
 
-  it('writes the English name first when a tile has one', () => {
-    const layer = style.layers.find((l) => l.id === 'places_locality');
+/**
+ * The first version of this rule passed the tests above and blanked both live
+ * globes: the Protomaps style filters its places in the legacy form and writes
+ * its labels as `format` expressions, which a synthetic style does not have. The
+ * style below is the real one (`groundStyle` of the console, its places layers,
+ * dumped 5 Dec 2026), and it must still be a valid MapLibre style.
+ */
+describe('the real Protomaps place layers', () => {
+  const real = JSON.parse(
+    readFileSync(
+      join(import.meta.dirname, 'fixtures', 'protomaps-places-style.json'),
+      'utf8',
+    ),
+  ) as StyleSpecification;
+  const styled = englishLabels(real);
+
+  it('stay a valid style (no layer the map would refuse)', () => {
+    expect(validateStyleMin(styled).map((e) => e.message)).toEqual([]);
+  });
+
+  it('hide Urdu, Chinese and Thai cities and keep Latin ones, whatever the filter form', () => {
+    for (const id of ['places_locality', 'places_region']) {
+      const kind = id === 'places_locality' ? 'locality' : 'region';
+      expect(shows(styled, id, { kind, name: 'جھنگ' }), `${id} Urdu`).toBe(
+        false,
+      );
+      expect(shows(styled, id, { kind, name: '内江市' }), `${id} Chinese`).toBe(
+        false,
+      );
+      expect(shows(styled, id, { kind, name: 'Delhi' }), `${id} Latin`).toBe(
+        true,
+      );
+    }
     expect(
-      JSON.stringify(layer && 'layout' in layer ? layer.layout : null),
-    ).toContain('name:en');
+      shows(styled, 'places_subplace', {
+        kind: 'neighbourhood',
+        name: 'บางรัก',
+      }),
+    ).toBe(false);
+    expect(
+      shows(styled, 'places_subplace', { kind: 'macrohood', name: 'Soho' }),
+    ).toBe(true);
+    // The layer's own filter still decides the kind.
+    expect(
+      shows(styled, 'places_locality', { kind: 'region', name: 'Delhi' }),
+    ).toBe(false);
+  });
+
+  it('leave the label text and the country layer as the style wrote them', () => {
+    for (const layer of real.layers) {
+      const after = styled.layers.find((l) => l.id === layer.id);
+      if (layer.id === 'places_country') expect(after).toEqual(layer);
+      else {
+        expect(after && 'layout' in after ? after.layout : null).toEqual(
+          'layout' in layer ? layer.layout : null,
+        );
+      }
+    }
   });
 });
