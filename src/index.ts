@@ -93,3 +93,4 @@ export type {
   GlobeSelect,
   GlobeSelection,
 } from './types';
+export { englishLabels } from './utils/labels';

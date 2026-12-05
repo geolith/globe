@@ -71,6 +71,10 @@ GPG-signed, `Signed-off-by` added by the commit-msg hook. Branch
    `style.load` fires and the custom layers are not re-added.
 5. `map.getStyle().layers` leaves custom layers out; use `getLayersOrder()`.
    Add the weather before the basemap's first symbol layer so labels stay on top.
+6. **Place labels are English or absent.** `englishLabels` (applied to every style the
+   map takes) shows `name:en`, else a Latin-letter name, else nothing for cities, towns
+   and regions; the planet tiles carried no `name:en` on 5 Dec 2026. Countries keep their
+   tile name. `tests/labels.test.ts` uses real names from those tiles.
 
 <!-- house:js:start v=e78dbbf943a27533a5a8dba69fd1992583ea89b58bb1d46490840d2c4c7c48f9 -->
 
