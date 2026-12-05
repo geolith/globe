@@ -77,5 +77,5 @@ pnpm format
 pnpm typecheck
 ```
 
-The local gates are the gate (Actions billing is off for the org); paste their
-exit codes in a PR.
+CI (`.github/workflows/ci.yml`) is the gate; run the same commands locally
+before a PR.
