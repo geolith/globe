@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.7](https://github.com/geolith/globe/compare/v0.2.6...v0.2.7) (2026-12-05)
+
+
+### Bug Fixes
+
+* wind strokes are fainter, shorter and fade faster ([344256b](https://github.com/geolith/globe/commit/344256b8312b0f6fd67500d30c009ab197bf9acd))
+* wind strokes are fainter, shorter and fade faster ([eca0db0](https://github.com/geolith/globe/commit/eca0db05e99569b158908955d5fba30bd6ca1359))
+
 ## [0.2.6](https://github.com/geolith/globe/compare/v0.2.5...v0.2.6) (2026-12-05)
 
 
