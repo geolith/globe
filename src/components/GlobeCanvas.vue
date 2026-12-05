@@ -80,10 +80,26 @@
     },
   );
 
+  // A page can be laid out after the data arrives (a hidden pane, a font that
+  // reflows the grid): keep watching the host's size and mount when it has one.
+  let resize: ResizeObserver | null = null;
+
   onMounted(() => {
     if (props.status === 'ready') void globe.mount();
+    if (typeof ResizeObserver === 'undefined') return;
+    resize = new ResizeObserver(() => {
+      if (props.status !== 'ready' || globe.map.value !== null) return;
+      const rect = host.value?.getBoundingClientRect();
+      if (rect === undefined || rect.width === 0 || rect.height === 0) return;
+      void globe.mount();
+    });
+    if (host.value !== null) resize.observe(host.value);
   });
-  onBeforeUnmount(() => globe.dispose());
+  onBeforeUnmount(() => {
+    resize?.disconnect();
+    resize = null;
+    globe.dispose();
+  });
 </script>
 
 <template>

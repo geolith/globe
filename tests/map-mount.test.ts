@@ -208,6 +208,64 @@ describe('one map per globe', () => {
     }
   });
 
+  it('mounts when the host gains a size after the data is ready', async () => {
+    fake.reset();
+    // A collapsed pane at first: 0×0, exactly what the live console showed —
+    // status ready, no canvas, until the grid laid the pane out.
+    measure.mockReturnValue({
+      width: 0,
+      height: 0,
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+    const observers: Array<() => void> = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(notify: () => void) {
+          observers.push(notify);
+        }
+        observe(): void {
+          return;
+        }
+        disconnect(): void {
+          return;
+        }
+      },
+    );
+
+    const wrapper = mount(GlobeCanvas, {
+      props: { ...PROPS, frames: [FRAME] },
+      attachTo: document.body,
+    });
+    await wrapper.vm.$nextTick();
+    expect(document.querySelectorAll('.maplibregl-canvas').length).toBe(0);
+
+    measure.mockReturnValue({
+      width: 640,
+      height: 480,
+      top: 0,
+      left: 0,
+      right: 640,
+      bottom: 480,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+    for (const notify of observers) notify();
+
+    await vi.waitFor(() => {
+      expect(document.querySelectorAll('.maplibregl-canvas').length).toBe(1);
+    });
+    vi.unstubAllGlobals();
+    wrapper.unmount();
+  });
+
   it('converts the globe after the style loads, once per style', async () => {
     fake.reset();
     const wrapper = mount(GlobeCanvas, {
