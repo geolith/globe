@@ -1,0 +1,14 @@
+// The console's shape, in miniature: SSR, a ClientOnly globe, and a pane that
+// has no size when the data arrives. If the shared component can host here it
+// can host in the console.
+export default defineNuxtConfig({
+  compatibilityDate: '2026-12-05',
+  devtools: { enabled: false },
+  ssr: true,
+  app: {
+    head: { title: 'globe fixture' },
+  },
+  vite: {
+    optimizeDeps: { include: ['maplibre-gl'] },
+  },
+});

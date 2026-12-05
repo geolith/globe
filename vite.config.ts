@@ -34,7 +34,16 @@ export default defineConfig({
   },
   lint: {
     plugins: ['typescript', 'vue', 'import'],
-    ignorePatterns: ['dist', 'node_modules', 'coverage', '*.config.ts'],
+    ignorePatterns: [
+      'dist',
+      'node_modules',
+      'coverage',
+      '*.config.ts',
+      'fixture/.nuxt',
+      'fixture/.output',
+      'test-results',
+      'playwright-report',
+    ],
     options: {
       typeAware: true,
       typeCheck: true,
@@ -68,6 +77,10 @@ export default defineConfig({
       'coverage',
       'pnpm-lock.yaml',
       'CHANGELOG.md',
+      'fixture/.nuxt',
+      'fixture/.output',
+      'test-results',
+      'playwright-report',
     ],
   },
 });

@@ -103,7 +103,14 @@
 </script>
 
 <template>
-  <div ref="host" class="globe-canvas" :data-globe="status" data-globe-host>
-    <GlobeSkeleton v-if="status === 'loading'" />
+  <div
+    ref="host"
+    class="globe-canvas"
+    :style="{ position: 'relative', width: '100%', height: '100%' }"
+    :data-globe="globe.status.value"
+    :data-globe-error="globe.error.value ?? ''"
+    data-globe-host
+  >
+    <GlobeSkeleton v-if="globe.status.value !== 'ready'" />
   </div>
 </template>

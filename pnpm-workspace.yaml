@@ -1,4 +1,5 @@
-packages: []
+packages:
+  - fixture
 
 overrides:
   # Keep `vite` (peer/type-only in this workspace) on the same instance as Vite+
@@ -19,3 +20,8 @@ catalog:
 minimumReleaseAgeExclude:
   - '@geoql/maplibre-gl-weather@0.2.0 || 0.2.1'
   - maplibre-gl@6.21.0
+
+allowBuilds:
+  esbuild: true
+  '@parcel/watcher': true
+  workerd: true

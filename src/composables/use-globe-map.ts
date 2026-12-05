@@ -39,9 +39,16 @@ export interface UseGlobeMapInput {
   readonly onSelect?: (areaId: string) => void;
 }
 
+/** The map's own state, never the caller's data state. */
+export type MapStatus = 'loading' | 'ready' | 'error';
+
 /** The map handle and its lifecycle. */
 export interface GlobeMap {
   readonly map: Ref<MapLibreMap | null>;
+  /** `ready` only after the style loaded and the layers were added. */
+  readonly status: Ref<MapStatus>;
+  /** The reason, when `status` is `'error'`. */
+  readonly error: Ref<string | null>;
   mount(): Promise<void>;
   dispose(): void;
 }
@@ -63,6 +70,8 @@ const DRY_RAIN_MM = 1;
  */
 export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   const map = shallowRef<MapLibreMap | null>(null);
+  const status = shallowRef<MapStatus>('loading');
+  const error = shallowRef<string | null>(null);
   let field: WeatherFieldLayer | null = null;
   let particles: WindParticleLayer | null = null;
   let frame = 0;
@@ -170,6 +179,8 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       return;
     }
     mounting = true;
+    error.value = null;
+    status.value = 'loading';
     try {
       const { Map } = await import('maplibre-gl');
       if (map.value) return;
@@ -189,6 +200,7 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       created.on('load', () => {
         project(created);
         wire();
+        status.value = 'ready';
         input.onIdle();
       });
       created.on('style.load', () => {
@@ -213,6 +225,11 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       if (shouldRotate(input.reducedMotion, interacted)) {
         frame = requestAnimationFrame(rotate);
       }
+    } catch (cause) {
+      // A map that failed says so, with the cause; a host renders that instead
+      // of a blank pane that claims to be ready.
+      status.value = 'error';
+      error.value = String(cause).slice(0, 200);
     } finally {
       mounting = false;
     }
@@ -224,6 +241,8 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   watch(input.district, () => wire());
 
   const dispose = (): void => {
+    status.value = 'loading';
+    error.value = null;
     resize?.disconnect();
     resize = null;
     stopRotation();
@@ -234,5 +253,5 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     map.value = null;
   };
 
-  return { map, mount, dispose };
+  return { map, status, error, mount, dispose };
 }

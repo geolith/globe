@@ -35,11 +35,13 @@ describe('GlobeCanvas', () => {
     expect(wrapper.attributes('data-globe')).toBe('loading');
   });
 
-  it("exposes the caller's status on the element the sweep asserts on", () => {
+  it('never reports ready before a map exists, whatever the data says', () => {
+    // happy-dom lays nothing out, so nothing mounts: the element must say
+    // loading, not echo the caller's data status.
     const wrapper = mount(GlobeCanvas, {
       props: { ...PROPS, status: 'ready' as const },
     });
-    expect(wrapper.attributes('data-globe')).toBe('ready');
+    expect(wrapper.attributes('data-globe')).toBe('loading');
   });
 
   it('a 0×0 container mounts no map and logs no error', () => {
