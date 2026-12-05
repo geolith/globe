@@ -1,0 +1,176 @@
+<script setup lang="ts">
+  import { computed, ref, watch } from 'vue';
+  import type { GlobeExperienceProps } from '../types';
+  import type { GlobePoint } from '../composables/use-globe-map';
+  import { useGlobeExperience } from '../composables/use-globe-experience';
+  import { runLabel } from '../utils/dates';
+  import GlobeCanvas from './GlobeCanvas.vue';
+  import GlobeLegend from './GlobeLegend.vue';
+  import GlobeReadout from './GlobeReadout.vue';
+  import GlobeTimeSlider from './GlobeTimeSlider.vue';
+  import GlobeToolbar from './GlobeToolbar.vue';
+
+  /**
+   * The whole globe experience, one component for every host: the map, the
+   * controls over it (topic, model), the key to the colours with its choices,
+   * the time axis, the value under the pointer, and the slots a host fills with
+   * what only it knows (a district panel, a lock, the credits). One thing at a
+   * time: a topic shows its own field, and only Wind shows particles unless the
+   * reader turns them on.
+   */
+  const props = withDefaults(defineProps<GlobeExperienceProps>(), {
+    scheme: 'light',
+    centroid: null,
+    district: null,
+    reducedMotion: false,
+    enabled: true,
+    start: undefined,
+  });
+
+  const emit = defineEmits<{
+    select: [areaId: string];
+    layer: [layerId: string];
+    model: [model: string];
+  }>();
+
+  const globe = useGlobeExperience({
+    layers: props.layers,
+    source: props.dataSource,
+    fetchJson: props.fetchJson,
+    fetchBytes: props.fetchBytes,
+    reducedMotion: props.reducedMotion,
+    enabled: () => props.enabled,
+    start: props.start,
+  });
+
+  const point = ref<GlobePoint | null>(null);
+  const selected = ref<string | null>(null);
+  const reading = computed(() =>
+    point.value ? globe.reading(point.value.lon, point.value.lat) : null,
+  );
+  // The wind overlay is offered on a topic that is not wind, when the wind
+  // layer publishes the model that is showing.
+  const windLayer = props.layers.find((l) => l.fields[0]?.startsWith('wind'));
+  const overlayLabel = computed(() =>
+    !globe.windTopic.value && windLayer?.models.includes(globe.model.value)
+      ? (windLayer.topicLabel ?? windLayer.label).split(' ')[0]!
+      : null,
+  );
+  const stamp = computed(() =>
+    globe.run.value
+      ? `${props.modelLabels[globe.model.value]} · ${runLabel(globe.run.value)}`
+      : '',
+  );
+
+  watch(globe.layerId, (id) => emit('layer', id));
+  watch(globe.model, (id) => emit('model', id));
+  watch(globe.layerId, () => (selected.value = null));
+  const pick = (areaId: string): void => {
+    selected.value = areaId;
+    emit('select', areaId);
+  };
+</script>
+
+<template>
+  <div class="globe-wrap">
+    <section
+      class="globe-exp"
+      :data-globe-state="globe.status.value"
+      :data-globe-layer="globe.layerId.value"
+      :data-globe-model="globe.model.value"
+      :data-globe-particles="globe.particles.value ? 'on' : 'off'"
+      :data-globe-frames="globe.frames.value.length"
+      data-globe-experience
+    >
+      <GlobeCanvas
+        class="globe-exp-stage"
+        :layers="layers"
+        :data-source="dataSource"
+        :style="style"
+        :scheme="scheme"
+        :status="enabled ? 'ready' : 'loading'"
+        :centroid="centroid"
+        :reduced-motion="reducedMotion"
+        :frames="globe.frames.value"
+        :mix="globe.mix.value"
+        :palette="globe.palette.value"
+        :wind="globe.wind.value"
+        :particles="globe.particles.value"
+        :district="district"
+        @select="pick"
+        @point="point = $event"
+      />
+      <div class="globe-exp-top">
+        <GlobeToolbar
+          :topics="globe.topics"
+          :topic-id="globe.topic.value?.id ?? ''"
+          :models="globe.models.value"
+          :model-id="globe.model.value"
+          :model-labels="modelLabels"
+          @topic="globe.selectTopic"
+          @model="globe.setModel"
+        />
+      </div>
+      <div v-if="selected" class="globe-exp-panel" data-globe-panel>
+        <slot
+          name="panel"
+          :area-id="selected"
+          :close="() => (selected = null)"
+        />
+      </div>
+      <div class="globe-exp-low">
+        <GlobeReadout
+          v-if="reading"
+          :value="reading.value"
+          :unit="reading.unit"
+          :detail="reading.detail"
+        />
+        <p
+          v-if="
+            globe.status.value === 'error' || globe.status.value === 'empty'
+          "
+          class="globe-exp-note"
+          data-globe-note
+        >
+          {{
+            globe.status.value === 'error'
+              ? 'The forecast did not load.'
+              : 'No forecast for this layer yet.'
+          }}
+          <button
+            v-if="globe.status.value === 'error'"
+            type="button"
+            class="globe-exp-retry"
+            @click="globe.reload()"
+          >
+            Try again
+          </button>
+        </p>
+        <div class="globe-exp-lock"><slot name="lock" /></div>
+        <div class="globe-exp-dock">
+          <GlobeLegend
+            v-if="globe.legend.value"
+            :legend="globe.legend.value"
+            :variants="globe.topic.value?.layers ?? []"
+            :layer-id="globe.layerId.value"
+            :overlay-label="overlayLabel"
+            :overlay="globe.overlay.value"
+            @layer="globe.selectLayer"
+            @overlay="globe.overlay.value = $event"
+          />
+          <GlobeTimeSlider
+            :labels="globe.days.value"
+            :model-value="globe.position.value"
+            :playing="globe.playback.playing.value"
+            @update:model-value="globe.setDay"
+            @toggle="globe.playback.toggle()"
+          />
+        </div>
+        <p class="globe-exp-credit">
+          <span class="globe-exp-stamp" data-globe-stamp>{{ stamp }}</span>
+          <slot name="credit" />
+        </p>
+      </div>
+    </section>
+  </div>
+</template>

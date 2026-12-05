@@ -10,13 +10,13 @@ const index = (field: 'wind-u' | 'wind-v'): FieldIndexDto => ({
   days: ['2026-12-05'],
   width: 2,
   height: 1,
-  lonMin: -1,
-  latMax: 1,
+  lon_min: -1,
+  lat_max: 1,
   step: 0.25,
   scale: 0.5,
   offset: -5,
   unit: 'm/s',
-  builtAt: '2026-12-05T00:05:00Z',
+  built_at: '2026-12-05T00:05:00Z',
 });
 
 const SOURCE: GlobeDataSource = {

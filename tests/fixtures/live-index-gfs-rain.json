@@ -1,0 +1,17 @@
+{
+  "model": "gfs",
+  "field": "rain",
+  "run": "2026-12-04T18Z",
+  "days": ["2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07"],
+  "width": 1440,
+  "height": 721,
+  "lon_min": -180,
+  "lat_max": 90,
+  "step": 0.25,
+  "scale": 2.6633858267716537,
+  "offset": 0,
+  "unit": "mm",
+  "built_at": "2026-12-05T04:40:04Z",
+  "credit": "Weather data: NOAA GFS, NOAA/NCEP (public domain; NOAA does not endorse this product).",
+  "licence": "Public domain (NOAA/NWS)"
+}

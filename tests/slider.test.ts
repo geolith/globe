@@ -5,13 +5,15 @@ import GlobeTimeSlider from '../src/components/GlobeTimeSlider.vue';
 const LABELS = ['2026-12-05', '2026-12-06', '2026-12-07'];
 
 describe('GlobeTimeSlider', () => {
-  it('names the selected day with the index label, and says UTC', () => {
+  it('names the selected day in words, and says which clock', () => {
     const wrapper = mount(GlobeTimeSlider, {
       props: { labels: LABELS, modelValue: 1, playing: false },
     });
     const thumb = wrapper.find('[role="slider"]');
-    expect(thumb.attributes('aria-valuetext')).toBe('2026-12-06');
-    expect(wrapper.text()).toContain('2026-12-06');
+    expect(thumb.attributes('aria-valuetext')).toBe(
+      'Sunday 6 December (UTC day)',
+    );
+    expect(wrapper.text()).toContain('6 Dec');
   });
 
   it('asks the page to play, and labels the button Pause while it plays', async () => {

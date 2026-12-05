@@ -4,6 +4,12 @@
  */
 export const OPEN_ZOOM = 1.8;
 
+/**
+ * A country in view: the globe opens close enough that the country fills the
+ * pane and its neighbours are still on screen, and it does not turn away.
+ */
+export const COUNTRY_ZOOM = 3.3;
+
 /** The globe is never tilted on open: a tilted planet hides half the field. */
 export const OPEN_PITCH = 0;
 
@@ -35,7 +41,11 @@ export function openingCamera(
   const centre: [number, number] = centroid
     ? [centroid[0], centroid[1]]
     : [WORLD_CENTRE[0], WORLD_CENTRE[1]];
-  return { center: centre, zoom: OPEN_ZOOM, pitch: OPEN_PITCH };
+  return {
+    center: centre,
+    zoom: centroid ? COUNTRY_ZOOM : OPEN_ZOOM,
+    pitch: OPEN_PITCH,
+  };
 }
 
 /**

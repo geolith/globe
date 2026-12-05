@@ -92,6 +92,30 @@ const fake = vi.hoisted(() => {
       return this.canvas;
     }
 
+    getStyle(): { layers: Array<{ id: string; type: string }> } {
+      return { layers: [] };
+    }
+
+    getLayersOrder(): string[] {
+      return this.layers;
+    }
+
+    removeLayer(id: string): void {
+      this.layers = this.layers.filter((entry) => entry !== id);
+    }
+
+    removeSource(id: string): void {
+      this.sources = this.sources.filter((entry) => entry !== id);
+    }
+
+    setStyle(): void {
+      return;
+    }
+
+    flyTo(): void {
+      return;
+    }
+
     getCenter(): { lng: number; lat: number } {
       return { lng: 0, lat: 20 };
     }

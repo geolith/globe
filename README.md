@@ -18,6 +18,38 @@ copy of each, so the globe never forks the map or the shader runtime.
 ## Use
 
 ```ts
+import { GlobeExperience } from '@geolith/globe';
+import '@geolith/globe/style.css';
+```
+
+The whole experience, one component for every host: the map, topic and model
+controls, the legend with its unit, the time axis with play, the value under the
+pointer, and slots for what only the host knows.
+
+```vue
+<GlobeExperience
+  :layers="layers"
+  :model-labels="{ 'ecmwf-ifs': 'ECMWF', gfs: 'NOAA' }"
+  :data-source="source"
+  :fetch-json="fetchJson"
+  :fetch-bytes="fetchBytes"
+  :style="basemap"
+  :scheme="dark ? 'dark' : 'light'"
+  :centroid="[78.9, 22.6]"
+  :district="district"
+  @select="openDistrict"
+>
+  <template #panel="{ areaId, close }">…</template>
+  <template #credit>Forecasts: …</template>
+</GlobeExperience>
+```
+
+Size it by its host (`height: 100%` of a sized box). Colours come from the
+host's tokens (`--card`, `--foreground`, `--border`, `--primary`).
+
+The pieces are exported too:
+
+```ts
 import { GlobeCanvas, useGlobeState } from '@geolith/globe';
 ```
 
@@ -44,6 +76,7 @@ and whose `districtUrl` is absent when the caller may show no districts.
 
 | Export                                             | What it does                                                            |
 | -------------------------------------------------- | ----------------------------------------------------------------------- |
+| `GlobeExperience`                                  | The whole experience: map, controls, legend, time, readout, slots       |
 | `GlobeCanvas`                                      | The map: globe projection, rotation until first touch, the three layers |
 | `GlobeTimeSlider`                                  | The run's own day labels, play/pause, `aria-valuetext`                  |
 | `GlobeReadout`                                     | The field value under the pointer, or nothing                           |
@@ -60,8 +93,8 @@ and whose `districtUrl` is absent when the caller may show no districts.
   after a good index is `'error'` and keeps the frames it had.
 - **A locked country is never drawn.** `useGlobeDistricts.layerFor` answers
   `null`, so no district source is mounted for it.
-- **A component carries no catalogue.** Labels, days and models come from the
-  caller and the run index.
+- **A component carries no catalogue.** Layers, topics, model names, days and
+  the source credit come from the caller and the run index.
 - **Reduced motion is honoured**: no rotation, no particles.
 - **The map mounts only where it has a size**, so a hidden page never opens a
   WebGL context.

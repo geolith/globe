@@ -1,0 +1,285 @@
+import { computed, ref, shallowRef, toValue, watch } from 'vue';
+import type { ComputedRef, MaybeRefOrGetter, Ref } from 'vue';
+import type { Grid } from '@geoql/maplibre-gl-weather';
+import type {
+  GlobeDataSource,
+  GlobeLayer,
+  GlobeModel,
+  WindPair,
+} from '../types';
+import { createGlobeGrids } from './use-globe-grids';
+import { useGlobePlayback } from './use-globe-playback';
+import type { Playback } from './use-globe-playback';
+import type { GlobeStatus } from './use-globe-fields';
+import { compass, windFrom } from '../utils/wind-speed';
+import { legendFor, valuePalette } from '../utils/ramps';
+import type { Legend } from '../utils/ramps';
+import { topicsOf } from '../utils/topics';
+import type { GlobeTopic } from '../utils/topics';
+
+/** Everything the experience reads from its page. */
+export interface GlobeExperienceInput {
+  readonly layers: readonly GlobeLayer[];
+  readonly source: GlobeDataSource;
+  readonly fetchJson: (url: string) => Promise<unknown>;
+  readonly fetchBytes: (url: string) => Promise<Uint8Array>;
+  readonly reducedMotion: boolean;
+  /** False holds every read (a page that has no pass yet). */
+  readonly enabled?: MaybeRefOrGetter<boolean>;
+  readonly start?: { readonly layerId?: string; readonly model?: GlobeModel };
+}
+
+/** A value read from the field, with the words to show it. */
+export interface GlobeReading {
+  readonly value: number;
+  readonly unit: string;
+  /** `'from NW'` for wind, nothing otherwise. */
+  readonly detail: string;
+}
+
+/** The experience's state, for the components and the map. */
+export interface GlobeExperience {
+  readonly topics: readonly GlobeTopic[];
+  readonly layerId: Ref<string>;
+  readonly model: Ref<GlobeModel>;
+  readonly overlay: Ref<boolean>;
+  readonly topic: ComputedRef<GlobeTopic | null>;
+  readonly layer: ComputedRef<GlobeLayer | null>;
+  readonly models: ComputedRef<readonly GlobeModel[]>;
+  readonly windTopic: ComputedRef<boolean>;
+  /** True when the wind particles are drawn. */
+  readonly particles: ComputedRef<boolean>;
+  readonly days: Ref<readonly string[]>;
+  readonly run: Ref<string>;
+  readonly position: Ref<number>;
+  readonly dayIndex: ComputedRef<number>;
+  readonly frames: Ref<readonly Grid[]>;
+  readonly mix: Ref<number>;
+  readonly wind: Ref<WindPair | null>;
+  readonly status: Ref<GlobeStatus>;
+  readonly palette: ComputedRef<readonly string[] | null>;
+  readonly legend: ComputedRef<Legend | null>;
+  readonly playback: Playback;
+  selectTopic(id: string): void;
+  selectLayer(id: string): void;
+  setModel(model: GlobeModel): void;
+  setDay(index: number): void;
+  reading(lon: number, lat: number): GlobeReading | null;
+  reload(): Promise<void>;
+}
+
+const isWind = (layer: GlobeLayer | null): boolean =>
+  layer?.fields[0]?.startsWith('wind') ?? false;
+
+/**
+ * The globe's whole behaviour in one place: which topic, variant, model and
+ * day are showing; the grids for them, kept for the session; the two frames the
+ * shader blends and where it is between them; the wind pair; the legend; the
+ * play loop; and the value at a point. Pages and tests share it.
+ *
+ * What is on screen is replaced only when its replacement is ready, so a model
+ * switch or a scrub never flashes an empty globe.
+ */
+export function useGlobeExperience(
+  input: GlobeExperienceInput,
+): GlobeExperience {
+  const topics = topicsOf(input.layers);
+  const opening =
+    input.layers.find((layer) => layer.id === input.start?.layerId) ??
+    input.layers[0] ??
+    null;
+  const layerId = ref(opening?.id ?? '');
+  const model = ref<GlobeModel>(
+    input.start?.model && opening?.models.includes(input.start.model)
+      ? input.start.model
+      : (opening?.models[0] ?? 'ecmwf-ifs'),
+  );
+  const overlay = ref(false);
+  const days = shallowRef<readonly string[]>([]);
+  const run = ref('');
+  const position = ref(0);
+  const frames = shallowRef<readonly Grid[]>([]);
+  const mix = ref(0);
+  const wind = shallowRef<WindPair | null>(null);
+  const status = ref<GlobeStatus>('idle');
+  const grids = createGlobeGrids(input);
+  /** The variant last chosen in each topic, so Rain → Temp → Rain is stable. */
+  const variants = new Map<string, string>();
+
+  const layer = computed(
+    () => input.layers.find((entry) => entry.id === layerId.value) ?? null,
+  );
+  const topic = computed(
+    () =>
+      topics.find((entry) =>
+        entry.layers.some((candidate) => candidate.id === layerId.value),
+      ) ?? null,
+  );
+  const models = computed(() => layer.value?.models ?? []);
+  const windTopic = computed(() => isWind(layer.value));
+  const particles = computed(
+    () => !input.reducedMotion && (windTopic.value || overlay.value),
+  );
+  const last = computed(() => Math.max(days.value.length - 1, 0));
+  const dayIndex = computed(() =>
+    Math.min(Math.floor(position.value + 1e-6), last.value),
+  );
+  const palette = computed(() => {
+    const first = frames.value[0];
+    return first ? valuePalette(first.meta) : null;
+  });
+  const legend = computed<Legend | null>(() => {
+    const first = frames.value[0];
+    return first ? legendFor(first.meta.field, first.meta.unit) : null;
+  });
+  const enabled = (): boolean => toValue(input.enabled) ?? true;
+
+  let ticket = 0;
+
+  /** Loads the pair of frames for a whole day, and swaps them in together. */
+  const show = async (day: number): Promise<void> => {
+    if (!enabled() || layer.value === null) return;
+    const mine = ++ticket;
+    const field = layer.value.fields[0];
+    if (field === undefined) return;
+    const current = model.value;
+    const needWind = particles.value || windTopic.value;
+    if (frames.value.length === 0) status.value = 'loading';
+    try {
+      const dto = await grids.index(
+        current,
+        windTopic.value ? 'wind-u' : field,
+      );
+      const whole = Math.min(Math.max(day, 0), dto.days.length - 1);
+      const first = dto.days[whole];
+      const second = dto.days[Math.min(whole + 1, dto.days.length - 1)];
+      if (first === undefined || second === undefined) {
+        if (mine === ticket) status.value = 'empty';
+        return;
+      }
+      const [a, b, pair] = await Promise.all([
+        grids.frame(current, field, first),
+        grids.frame(current, field, second),
+        needWind ? grids.wind(current, first) : Promise.resolve(null),
+      ]);
+      if (mine !== ticket) return;
+      days.value = dto.days;
+      run.value = dto.run;
+      position.value = whole;
+      mix.value = 0;
+      frames.value = [a, b];
+      wind.value = pair;
+      status.value = 'ready';
+      // The next step is warm before the loop asks for it.
+      const ahead = dto.days[Math.min(whole + 2, dto.days.length - 1)];
+      if (ahead !== undefined) void grids.frame(current, field, ahead);
+    } catch (cause) {
+      if (mine !== ticket) return;
+      const missing = (cause as { status?: unknown } | null)?.status === 404;
+      if (frames.value.length === 0 || missing) {
+        frames.value = [];
+        wind.value = null;
+      }
+      status.value = missing ? 'empty' : 'error';
+    }
+  };
+
+  const playback = useGlobePlayback({
+    position,
+    mix,
+    last,
+    reducedMotion: input.reducedMotion,
+    show,
+  });
+
+  const reload = (): Promise<void> => show(Math.floor(position.value));
+
+  const selectLayer = (id: string): void => {
+    const next = input.layers.find((entry) => entry.id === id);
+    if (!next || next.id === layerId.value) return;
+    playback.stop();
+    if (next.topic !== undefined) variants.set(next.topic, next.id);
+    layerId.value = next.id;
+    if (!next.models.includes(model.value)) {
+      model.value = next.models[0] ?? model.value;
+    }
+  };
+
+  const selectTopic = (id: string): void => {
+    const next = topics.find((entry) => entry.id === id);
+    if (!next) return;
+    const remembered = variants.get(id);
+    const target =
+      next.layers.find((entry) => entry.id === remembered) ?? next.layers[0];
+    if (target) selectLayer(target.id);
+  };
+
+  const setModel = (next: GlobeModel): void => {
+    if (!models.value.includes(next) || next === model.value) return;
+    playback.stop();
+    model.value = next;
+  };
+
+  const setDay = (index: number): void => {
+    playback.stop();
+    void show(index);
+  };
+
+  /** The field's value at a point, blended exactly as the shader blends. */
+  const reading = (lon: number, lat: number): GlobeReading | null => {
+    const [a, b] = frames.value;
+    if (a === undefined) return null;
+    const va = a.valueAt(lon, lat);
+    const vb = (b ?? a).valueAt(lon, lat);
+    const value =
+      va === null
+        ? vb
+        : vb === null
+          ? va
+          : va * (1 - mix.value) + vb * mix.value;
+    if (value === null) return null;
+    const pair = wind.value;
+    let detail = '';
+    if (windTopic.value && pair) {
+      const east = pair.u.valueAt(lon, lat);
+      const north = pair.v.valueAt(lon, lat);
+      if (east !== null && north !== null) {
+        detail = `from ${compass(windFrom(east, north))}`;
+      }
+    }
+    return { value, unit: legend.value?.unit ?? a.meta.unit, detail };
+  };
+
+  watch([layerId, model, overlay, () => enabled()], () => void reload(), {
+    immediate: true,
+  });
+
+  return {
+    topics,
+    layerId,
+    model,
+    overlay,
+    topic,
+    layer,
+    models,
+    windTopic,
+    particles,
+    days,
+    run,
+    position,
+    dayIndex,
+    frames,
+    mix,
+    wind,
+    status,
+    palette,
+    legend,
+    playback,
+    selectTopic,
+    selectLayer,
+    setModel,
+    setDay,
+    reading,
+    reload,
+  };
+}
