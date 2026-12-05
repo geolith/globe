@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.5](https://github.com/geolith/globe/compare/v0.2.4...v0.2.5) (2026-12-05)
+
+
+### Bug Fixes
+
+* mount when the caller data becomes ready ([2faa305](https://github.com/geolith/globe/commit/2faa3057247c33c2f224938e10d245fe2c1e3030))
+
 ## [0.2.4](https://github.com/geolith/globe/compare/v0.2.3...v0.2.4) (2026-12-05)
 
 
