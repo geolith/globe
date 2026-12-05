@@ -171,14 +171,77 @@ test('the slider says the day in words and the clock it is on', async ({
   page,
 }) => {
   await ready(page, 'layer=forecast-rain');
-  // 2026-12-04 is a Friday.
+  // The fixture's GFS run is 2026-12-04T18Z: its 4 Dec holds six hours, so the
+  // globe opens on the first whole day, Saturday 5 December.
   await expect(page.locator('[data-globe-day]')).toContainText(
-    /Fri.*4.*Dec|Dec.*4/,
+    /Sat.*5.*Dec|Dec.*5/,
   );
   const text = await page
     .locator('[role="slider"]')
     .getAttribute('aria-valuetext');
+  expect(text).toContain('Saturday');
   expect(text).toContain('(UTC day)');
+});
+
+test('the first day of a run says it starts part way through, and a model switch keeps the date', async ({
+  page,
+}) => {
+  await ready(page, 'layer=forecast-rain');
+  const partial = page.locator('[data-globe-partial]');
+  await expect(partial).toHaveCount(0);
+  await page.locator('[role="slider"]').focus();
+  await page.keyboard.press('Home');
+  // ECMWF opens first, and its run is 12Z.
+  await expect(partial).toContainText('starts 12:00 UTC');
+  await page.getByRole('button', { name: 'NOAA', exact: true }).click();
+  await expect(page.locator('[data-globe-stamp]')).toContainText('NOAA');
+  // The same first day on NOAA: its 18Z run holds six hours of it.
+  await expect(partial).toContainText('starts 18:00 UTC');
+  await page.getByRole('button', { name: 'ECMWF', exact: true }).click();
+  await expect(partial).toContainText('starts 12:00 UTC');
+  await page.locator('[role="slider"]').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(partial).toHaveCount(0);
+  await page.keyboard.press('ArrowRight');
+  // 6 Dec on ECMWF → NOAA is still 6 Dec.
+  const day = page.locator('[data-globe-day]');
+  await expect(day).toContainText(/Sun.*6|Dec.*6/);
+  await page.getByRole('button', { name: 'NOAA', exact: true }).click();
+  await expect(page.locator('[data-globe-stamp]')).toContainText('NOAA');
+  await expect(day).toContainText(/Sun.*6|Dec.*6/);
+});
+
+test('the credits have their own place: nothing over the map edge, a 44 px way in on a phone', async ({
+  page,
+  isMobile,
+}) => {
+  await ready(page, 'layer=forecast-rain');
+  await expect(page.locator('.globe-sources')).toHaveCount(0);
+  const button = page.getByRole('button', { name: 'Sources', exact: true });
+  const box = await button.boundingBox();
+  expect(box).not.toBeNull();
+  if (isMobile) {
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+  }
+  await button.click();
+  const card = page.locator('.globe-sources');
+  await expect(card).toBeVisible();
+  const [cardBox, dockBox, rootBox] = await Promise.all([
+    card.boundingBox(),
+    page.locator('.globe-exp-dock').boundingBox(),
+    page.locator('[data-globe-experience]').boundingBox(),
+  ]);
+  // The card sits inside the page, above the dock's last line, and the dock
+  // keeps a margin from the map's bottom edge: no credit is cut by the edge.
+  expect(cardBox!.y + cardBox!.height).toBeLessThanOrEqual(
+    dockBox!.y + dockBox!.height,
+  );
+  expect(
+    rootBox!.y + rootBox!.height - (dockBox!.y + dockBox!.height),
+  ).toBeGreaterThanOrEqual(6);
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
 });
 
 test('one thing at a time: only Wind draws particles unless asked', async ({

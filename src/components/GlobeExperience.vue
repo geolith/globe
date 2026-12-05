@@ -5,6 +5,7 @@
   import { useGlobeExperience } from '../composables/use-globe-experience';
   import { runLabel } from '../utils/dates';
   import GlobeCanvas from './GlobeCanvas.vue';
+  import GlobeDockFoot from './GlobeDockFoot.vue';
   import GlobeLegend from './GlobeLegend.vue';
   import GlobeReadout from './GlobeReadout.vue';
   import GlobeTimeSlider from './GlobeTimeSlider.vue';
@@ -60,6 +61,13 @@
     globe.run.value
       ? `${props.modelLabels[globe.model.value]} · ${runLabel(globe.run.value)}`
       : '',
+  );
+
+  // A first day that starts part way through is said so, on the day it is.
+  const partialNote = computed(() =>
+    globe.partial.value === null
+      ? ''
+      : `this day starts ${String(globe.partial.value).padStart(2, '0')}:00 UTC`,
   );
 
   watch(globe.layerId, (id) => emit('layer', id));
@@ -165,11 +173,10 @@
             @update:model-value="globe.setDay"
             @toggle="globe.playback.toggle()"
           />
+          <GlobeDockFoot :stamp="stamp" :note="partialNote">
+            <template #credit><slot name="credit" /></template>
+          </GlobeDockFoot>
         </div>
-        <p class="globe-exp-credit">
-          <span class="globe-exp-stamp" data-globe-stamp>{{ stamp }}</span>
-          <slot name="credit" />
-        </p>
       </div>
     </section>
   </div>
