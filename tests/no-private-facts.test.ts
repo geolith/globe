@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vite-plus/test';
 
 /**
@@ -31,15 +31,36 @@ const FORBIDDEN: readonly {
   { name: 'bucket variable', pattern: /R2_BUCKET|BUCKET_NAME/ },
 ];
 
-const tracked = (): string[] =>
-  execFileSync('git', ['ls-files'], { encoding: 'utf8' })
-    .split('\n')
-    .filter((path) => path.length > 0)
-    .filter((path) => !path.startsWith('.husky/_'))
-    .filter((path) => path !== 'pnpm-lock.yaml')
-    // This file names the classes, never a value: scanning it would match its
-    // own patterns and prove nothing.
-    .filter((path) => path !== 'tests/no-private-facts.test.ts');
+const SKIP = new Set(['node_modules', '.git', 'dist', 'coverage']);
+
+const walk = (dir: string, out: string[]): string[] => {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP.has(entry.name)) continue;
+    const path = dir === '.' ? entry.name : `${dir}/${entry.name}`;
+    if (entry.isDirectory()) walk(path, out);
+    else out.push(path);
+  }
+  return out;
+};
+
+/** A clean export has no `.git`: scan the tree then, and the tracked set otherwise. */
+const tracked = (): string[] => {
+  let files: string[];
+  try {
+    files = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n');
+  } catch {
+    files = walk('.', []);
+  }
+  return (
+    files
+      .filter((path) => path.length > 0)
+      .filter((path) => !path.startsWith('.husky/_'))
+      .filter((path) => path !== 'pnpm-lock.yaml')
+      // This file names the classes, never a value: scanning it would match its
+      // own patterns and prove nothing.
+      .filter((path) => path !== 'tests/no-private-facts.test.ts')
+  );
+};
 
 describe('no private facts', () => {
   it('every tracked file is free of private names, hosts, ids and emails', () => {
