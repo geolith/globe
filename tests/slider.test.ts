@@ -10,10 +10,12 @@ describe('GlobeTimeSlider', () => {
       props: { labels: LABELS, modelValue: 1, playing: false },
     });
     const thumb = wrapper.find('[role="slider"]');
-    expect(thumb.attributes('aria-valuetext')).toBe(
-      'Sunday 6 December (UTC day)',
+    // The caption follows the reader's language: en-GB writes `6 December`, en-US
+    // `December 6`. Either way the day, the month and the clock are all named.
+    expect(thumb.attributes('aria-valuetext')).toMatch(
+      /^Sunday (6 December|December 6) \(UTC day\)$/,
     );
-    expect(wrapper.text()).toContain('6 Dec');
+    expect(wrapper.text()).toMatch(/6 Dec|Dec 6/);
   });
 
   it('asks the page to play, and labels the button Pause while it plays', async () => {
