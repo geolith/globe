@@ -1,0 +1,31 @@
+# Changelog
+
+## [0.2.0](https://github.com/geolith/globe/compare/v0.1.0...v0.2.0) (2026-12-05)
+
+
+### Features
+
+* the globe component, its state and its layers ([13acf02](https://github.com/geolith/globe/commit/13acf024b8851bd7ac4ef56f17b280f16a16117b))
+
+
+### Bug Fixes
+
+* one map per globe, the field as the weather layer draws it ([6eb8dd1](https://github.com/geolith/globe/commit/6eb8dd157ba4b5324dfcdb5d1cc135fa0fd04a35))
+
+
+### Documentation
+
+* **readme:** point the gate at CI, which runs for this repo ([c481f10](https://github.com/geolith/globe/commit/c481f10fbf62ac040d6952f234b88ca48f87db50))
+* **readme:** point the gate at CI, which runs for this repo ([bb87763](https://github.com/geolith/globe/commit/bb8776303962bb8f60b15eed4c36075a376656f2))
+
+
+### Miscellaneous
+
+* release 0.2.0 ([5094584](https://github.com/geolith/globe/commit/5094584e34a72cdf90d8620d3e994e1bc6a0a693))
+* release 0.2.0 ([d428db6](https://github.com/geolith/globe/commit/d428db691c1d7279dee8b1a8cd406a86ddf904b9))
+* the repo's gates and PR templates ([3a6bbb7](https://github.com/geolith/globe/commit/3a6bbb7be614568ab74a2ce15536cb33a6bb5144))
+
+
+### Code Refactoring
+
+* components are SFCs, typechecked with vue-tsc ([dcdaaa4](https://github.com/geolith/globe/commit/dcdaaa46f160affdf2170a5e2abf9970d042eec9))
