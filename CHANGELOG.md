@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.9](https://github.com/geolith/globe/compare/v0.2.8...v0.2.9) (2026-12-05)
+
+
+### Bug Fixes
+
+* place labels are English or absent on the globe ([026fbbb](https://github.com/geolith/globe/commit/026fbbbb4f58991946ba8681d5f2bc4d8cd0e775))
+* place labels are English or absent on the globe ([07cb692](https://github.com/geolith/globe/commit/07cb6920a540da63292cdb6c5a3d811e20d16c78))
+
 ## [0.2.8](https://github.com/geolith/globe/compare/v0.2.7...v0.2.8) (2026-12-05)
 
 
