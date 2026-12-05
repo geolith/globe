@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.4](https://github.com/geolith/globe/compare/v0.2.3...v0.2.4) (2026-12-05)
+
+
+### Bug Fixes
+
+* the map mounts from a size watcher, and status is the map's own ([267e326](https://github.com/geolith/globe/commit/267e3265bfb74c7b5dbb80b60e660edd8f799ded))
+
 ## [0.2.3](https://github.com/geolith/globe/compare/v0.2.2...v0.2.3) (2026-12-05)
 
 
