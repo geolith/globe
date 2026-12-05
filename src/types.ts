@@ -1,3 +1,6 @@
+import type { Grid } from '@geoql/maplibre-gl-weather';
+import type { StyleSpecification } from 'maplibre-gl';
+
 /**
  * The forecast models the catalogue can publish a field for. The strings are the
  * dataset's own model keys, so a URL is never assembled from a display name.
@@ -76,5 +79,51 @@ export interface GlobeSelect {
 
 /** A click on a country whose numbers the caller may not show. */
 export interface GlobeLockedClick {
+  readonly country: string;
+}
+
+/** The wind pair the particle layer advects through. */
+export interface WindPair {
+  readonly u: Grid;
+  readonly v: Grid;
+}
+
+/** A district source the map may draw. */
+export interface DistrictSource {
+  readonly country: string;
+  readonly url: string;
+}
+
+/** Everything the globe draws; the page supplies all of it. */
+export interface GlobeCanvasProps {
+  readonly layers: readonly GlobeLayer[];
+  readonly dataSource: GlobeDataSource;
+  readonly style: StyleSpecification;
+  readonly status: 'loading' | 'ready' | 'empty' | 'error';
+  readonly centroid?: readonly [number, number] | null;
+  readonly reducedMotion?: boolean;
+  readonly frames?: readonly Grid[];
+  readonly mix?: number;
+  readonly palette?: readonly string[] | null;
+  readonly wind?: WindPair | null;
+  readonly district?: DistrictSource | null;
+}
+
+/** The 7-day slider: the run's own day labels, a play toggle, and a thumb. */
+export interface GlobeTimeSliderProps {
+  /** Day labels from the field index, in the run's order. */
+  readonly labels: readonly string[];
+  readonly modelValue: number;
+  readonly playing?: boolean;
+}
+
+/** The pointer readout: a value and its unit, or nothing at all. */
+export interface GlobeReadoutProps {
+  readonly value?: number | null;
+  readonly unit: string;
+}
+
+/** The locked country and the hook a page uses to open its own ask. */
+export interface GlobeLockProps {
   readonly country: string;
 }

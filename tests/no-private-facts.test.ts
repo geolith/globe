@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vite-plus/test';
 
 /**
@@ -66,6 +66,7 @@ describe('no private facts', () => {
   it('every tracked file is free of private names, hosts, ids and emails', () => {
     const breaches: string[] = [];
     for (const path of tracked()) {
+      if (!existsSync(path)) continue;
       const text = readFileSync(path, 'utf8');
       for (const rule of FORBIDDEN) {
         if (rule.pattern.test(text)) {

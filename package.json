@@ -48,7 +48,7 @@
     "lint": "vp lint",
     "format": "vp fmt --check",
     "format:fix": "vp fmt --write",
-    "typecheck": "vp check --no-fmt --no-lint"
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "reka-ui": "^2.12.0"
@@ -58,15 +58,18 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@geoql/maplibre-gl-weather": "^0.2.0",
     "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.0.11",
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
     "is-ci": "^4.1.0",
     "lint-staged": "^17.6.3",
     "maplibre-gl": "^6.21.0",
-    "typescript": "^7.0.2",
+    "typescript": "^6.0.3",
+    "unplugin-vue": "^8.0.1",
     "vite-plus": "catalog:",
-    "vue": "^3.5.47"
+    "vue": "^3.5.47",
+    "vue-tsc": "^3.3.14"
   },
   "peerDependencies": {
     "@geoql/maplibre-gl-weather": "^0.2.0",

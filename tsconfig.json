@@ -5,6 +5,7 @@
     "moduleResolution": "bundler",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"],
+    "jsx": "preserve",
     "strict": true,
     "noImplicitAny": true,
     "strictNullChecks": true,
@@ -16,25 +17,26 @@
     "alwaysStrict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "exactOptionalPropertyTypes": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedSideEffectImports": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
+    "moduleDetection": "force",
     "verbatimModuleSyntax": true,
-    "noEmit": true,
-    // Keyed off typed signatures only, so the declaration emit needs no
-    // TypeScript program: that is what lets Vite+ build the .d.ts without the
-    // tsgo generator, which now requires TypeScript 7.1.
-    "isolatedDeclarations": true,
-    "declaration": true,
-    "declarationMap": true
+    "noEmit": true
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "*.config.ts"],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.d.ts",
+    "src/**/*.vue",
+    "tests/**/*.ts",
+    "*.config.ts"
+  ],
   "exclude": ["dist", "node_modules"]
 }

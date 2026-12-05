@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vite-plus/test';
-import { GlobeTimeSlider } from '../src/components/GlobeTimeSlider';
+import GlobeTimeSlider from '../src/components/GlobeTimeSlider.vue';
 
 const LABELS = ['2026-12-05', '2026-12-06', '2026-12-07'];
 

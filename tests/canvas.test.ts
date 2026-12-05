@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vite-plus/test';
-import { GlobeCanvas } from '../src/components/GlobeCanvas';
+import GlobeCanvas from '../src/components/GlobeCanvas.vue';
 import type { GlobeDataSource, GlobeLayer } from '../src/types';
 
 const LAYERS: readonly GlobeLayer[] = [

@@ -6,21 +6,16 @@ import {
   WindParticleLayer,
 } from '@geoql/maplibre-gl-weather';
 import type { Grid } from '@geoql/maplibre-gl-weather';
-import type { GlobeDataSource } from '../types';
+import type { DistrictSource, GlobeDataSource, WindPair } from '../types';
+
+export type { DistrictSource } from '../types';
 import {
   ROTATE_DEGREES_PER_SECOND,
   openingCamera,
   shouldRotate,
 } from '../utils/camera';
 import { fieldOpacity, particleCount } from '../utils/handover';
-import type { WindPair } from './use-globe-particles';
 import { paletteFor } from '../utils/palette';
-
-/** A district source the map may draw. */
-export interface DistrictSource {
-  readonly country: string;
-  readonly url: string;
-}
 
 /** Everything the map needs from the component. */
 export interface UseGlobeMapInput {

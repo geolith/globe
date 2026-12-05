@@ -1,12 +1,8 @@
-export { GlobeCanvas } from './components/GlobeCanvas';
-export type { GlobeCanvasProps } from './components/GlobeCanvas';
-export { GlobeLock } from './components/GlobeLock';
-export type { GlobeLockProps } from './components/GlobeLock';
-export { GlobeReadout } from './components/GlobeReadout';
-export type { GlobeReadoutProps } from './components/GlobeReadout';
-export { GlobeSkeleton } from './components/GlobeSkeleton';
-export { GlobeTimeSlider } from './components/GlobeTimeSlider';
-export type { GlobeTimeSliderProps } from './components/GlobeTimeSlider';
+export { default as GlobeCanvas } from './components/GlobeCanvas.vue';
+export { default as GlobeLock } from './components/GlobeLock.vue';
+export { default as GlobeReadout } from './components/GlobeReadout.vue';
+export { default as GlobeSkeleton } from './components/GlobeSkeleton.vue';
+export { default as GlobeTimeSlider } from './components/GlobeTimeSlider.vue';
 export { useGlobeState } from './composables/use-globe-state';
 export type { Explored, GlobeState } from './composables/use-globe-state';
 export { useGlobeFields } from './composables/use-globe-fields';
@@ -19,7 +15,6 @@ export { useGlobeParticles } from './composables/use-globe-particles';
 export type {
   GlobeParticles,
   GlobeParticlesInput,
-  WindPair,
 } from './composables/use-globe-particles';
 export { useGlobeDistricts } from './composables/use-globe-districts';
 export type {
@@ -28,11 +23,7 @@ export type {
   GlobeDistrictsInput,
 } from './composables/use-globe-districts';
 export { useGlobeMap } from './composables/use-globe-map';
-export type {
-  DistrictSource,
-  GlobeMap,
-  UseGlobeMapInput,
-} from './composables/use-globe-map';
+export type { GlobeMap, UseGlobeMapInput } from './composables/use-globe-map';
 export {
   OPEN_PITCH,
   OPEN_ZOOM,
@@ -58,7 +49,13 @@ export {
   paletteFor,
 } from './utils/palette';
 export type {
+  DistrictSource,
   FieldIndexDto,
+  GlobeCanvasProps,
+  GlobeLockProps,
+  GlobeReadoutProps,
+  GlobeTimeSliderProps,
+  WindPair,
   GlobeDataSource,
   GlobeField,
   GlobeHover,

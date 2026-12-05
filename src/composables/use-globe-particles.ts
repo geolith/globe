@@ -2,14 +2,15 @@ import { ref } from 'vue';
 import type { Ref } from 'vue';
 import type { Grid } from '@geoql/maplibre-gl-weather';
 import { decodeGrid } from '@geoql/maplibre-gl-weather';
-import type { FieldIndexDto, GlobeDataSource, GlobeSelection } from '../types';
-import type { GlobeStatus } from './use-globe-fields';
+import type {
+  FieldIndexDto,
+  GlobeDataSource,
+  GlobeSelection,
+  WindPair,
+} from '../types';
 
-/** The wind pair the particle layer advects through. */
-export interface WindPair {
-  readonly u: Grid;
-  readonly v: Grid;
-}
+export type { WindPair } from '../types';
+import type { GlobeStatus } from './use-globe-fields';
 
 /** Everything `useGlobeParticles` reads. */
 export interface GlobeParticlesInput {

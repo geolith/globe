@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vite-plus/test';
-import { GlobeLock } from '../src/components/GlobeLock';
-import { GlobeReadout } from '../src/components/GlobeReadout';
+import GlobeLock from '../src/components/GlobeLock.vue';
+import GlobeReadout from '../src/components/GlobeReadout.vue';
 
 describe('GlobeReadout', () => {
   it('a readout with no value prints nothing — not NaN, not "0"', () => {
@@ -23,6 +23,6 @@ describe('GlobeLock', () => {
   it('a locked click asks for the CTA, with the country in the payload', async () => {
     const wrapper = mount(GlobeLock, { props: { country: 'de' } });
     await wrapper.find('button').trigger('click');
-    expect(wrapper.emitted('unlock-request')).toEqual([[{ country: 'de' }]]);
+    expect(wrapper.emitted('unlockRequest')).toEqual([[{ country: 'de' }]]);
   });
 });

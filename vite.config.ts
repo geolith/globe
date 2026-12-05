@@ -1,6 +1,9 @@
+import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite-plus';
+import Vue from 'unplugin-vue/rolldown';
 
 export default defineConfig({
+  plugins: [vue()],
   test: {
     environment: 'happy-dom',
     include: ['tests/**/*.test.ts'],
@@ -10,9 +13,13 @@ export default defineConfig({
     format: ['esm'],
     platform: 'neutral',
     sourcemap: true,
-    // Oxc emits the declarations (`isolatedDeclarations` in tsconfig); the tsgo
-    // generator needs TypeScript 7.1, which is still a beta.
-    dts: true,
+    plugins: [Vue({ isProduction: true })],
+    // The declarations for `.vue` come from vue-tsc through the pack's own
+    // dts pass: oxc alone cannot type an SFC.
+    dts: {
+      tsc: { vue: true },
+      tsconfig: './tsconfig.json',
+    },
     deps: {
       // Every one of these is the caller's copy: bundling a second Vue, MapLibre
       // or weather layer would fork the runtime state (house rule on duplicate
@@ -26,7 +33,7 @@ export default defineConfig({
     },
   },
   lint: {
-    plugins: ['typescript', 'import'],
+    plugins: ['typescript', 'vue', 'import'],
     ignorePatterns: ['dist', 'node_modules', 'coverage', '*.config.ts'],
     options: {
       typeAware: true,
@@ -54,6 +61,7 @@ export default defineConfig({
     bracketSpacing: true,
     arrowParens: 'always',
     endOfLine: 'lf',
+    vueIndentScriptAndStyle: true,
     ignorePatterns: [
       'dist',
       'node_modules',
