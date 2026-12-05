@@ -51,10 +51,10 @@ export function particleStyle(
 } {
   return {
     count: particleDensity(width, dpr, false),
-    speed: 0.55,
-    trail: 0.35,
-    fade: 0.6,
+    speed: 0.5,
+    trail: 0.3,
+    fade: 0.5,
     color:
-      scheme === 'dark' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(22, 36, 50, 0.7)',
+      scheme === 'dark' ? 'rgba(255, 255, 255, 0.55)' : 'rgba(22, 36, 50, 0.6)',
   };
 }
