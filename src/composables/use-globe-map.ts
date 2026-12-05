@@ -69,6 +69,7 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   let interacted = false;
   let mounting = false;
   let districtBound = false;
+  let resize: ResizeObserver | null = null;
 
   const stopRotation = (): void => {
     if (frame !== 0) cancelAnimationFrame(frame);
@@ -141,12 +142,33 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     addDistricts(instance);
   };
 
+  /**
+   * A pane can be laid out after the data arrives (a grid, a font, a tab that
+   * opens): keep watching the host and mount the moment it has a size. A host
+   * that never gets one never mounts, which is the honest outcome.
+   */
+  const watchSize = (): void => {
+    if (resize !== null || typeof ResizeObserver === 'undefined') return;
+    const host = input.host.value;
+    if (!host) return;
+    resize = new ResizeObserver(() => {
+      if (map.value !== null) return;
+      const rect = host.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      void mount();
+    });
+    resize.observe(host);
+  };
+
   const mount = async (): Promise<void> => {
     if (map.value || mounting) return;
     const host = input.host.value;
     if (!host || typeof window === 'undefined') return;
     const rect = host.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
+    if (rect.width === 0 || rect.height === 0) {
+      watchSize();
+      return;
+    }
     mounting = true;
     try {
       const { Map } = await import('maplibre-gl');
@@ -202,6 +224,8 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   watch(input.district, () => wire());
 
   const dispose = (): void => {
+    resize?.disconnect();
+    resize = null;
     stopRotation();
     field = null;
     particles = null;
