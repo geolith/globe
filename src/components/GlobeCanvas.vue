@@ -23,6 +23,7 @@
 
   const emit = defineEmits<{
     idle: [];
+    select: [areaId: string];
   }>();
 
   const host = ref<HTMLElement | null>(null);
@@ -45,6 +46,7 @@
     district,
     mountWhen,
     onIdle: () => emit('idle'),
+    onSelect: (areaId: string) => emit('select', areaId),
   });
 
   watch(

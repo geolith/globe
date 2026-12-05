@@ -7,15 +7,18 @@ import {
 } from '@geoql/maplibre-gl-weather';
 import type { Grid } from '@geoql/maplibre-gl-weather';
 import type { DistrictSource, GlobeDataSource, WindPair } from '../types';
-
-export type { DistrictSource } from '../types';
 import {
   ROTATE_DEGREES_PER_SECOND,
   openingCamera,
   shouldRotate,
 } from '../utils/camera';
-import { fieldOpacity, particleCount } from '../utils/handover';
+import { fieldOpacity } from '../utils/handover';
 import { paletteFor } from '../utils/palette';
+import { maskDryRain } from '../utils/field-frames';
+import { particleDensity } from '../utils/particles';
+import { addDistrictLayers, bindDistrictClicks } from '../utils/districts';
+
+export type { DistrictSource } from '../types';
 
 /** Everything the map needs from the component. */
 export interface UseGlobeMapInput {
@@ -32,6 +35,8 @@ export interface UseGlobeMapInput {
   /** True once the caller's data is ready; the map mounts then. */
   readonly mountWhen: Ref<boolean>;
   readonly onIdle: () => void;
+  /** A district click, by the area's own UUID. */
+  readonly onSelect?: (areaId: string) => void;
 }
 
 /** The map handle and its lifecycle. */
@@ -41,12 +46,20 @@ export interface GlobeMap {
   dispose(): void;
 }
 
-const DEFAULT_FIELD_OPACITY = 0.85;
+const FIELD_ID = 'globe-field';
+const FIELD_OPACITY = 0.85;
+const PARTICLES_ID = 'globe-particles';
+/** Rain under this many millimetres is dry: no-data, not a white wash. */
+const DRY_RAIN_MM = 1;
 
 /**
- * The map's lifecycle and its layers. Mounts only when its host measures non
- * zero in both axes, so a hidden page (or a test with no layout) mounts
- * nothing and logs nothing.
+ * The map's lifecycle and its layers.
+ *
+ * MapLibre 6 refuses `setProjection` until a style is loaded, so the globe is
+ * converted on `load` and again on `style.load` (a new style drops both the
+ * projection and every custom layer). A mount can never run twice, and every
+ * add is guarded by the layer's existence, so N mounts and any number of prop
+ * changes leave exactly one map and one canvas.
  */
 export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   const map = shallowRef<MapLibreMap | null>(null);
@@ -54,7 +67,8 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   let particles: WindParticleLayer | null = null;
   let frame = 0;
   let interacted = false;
-  let wired = false;
+  let mounting = false;
+  let districtBound = false;
 
   const stopRotation = (): void => {
     if (frame !== 0) cancelAnimationFrame(frame);
@@ -70,23 +84,29 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     frame = requestAnimationFrame(rotate);
   };
 
+  /** The projection, once the style can take it. */
+  const project = (instance: MapLibreMap): void => {
+    if (!instance.isStyleLoaded()) return;
+    instance.setProjection({ type: 'globe' });
+  };
+
   const addField = (instance: MapLibreMap): void => {
     const frames = input.frames.value;
-    if (frames.length === 0 || field) return;
+    if (frames.length === 0) return;
+    if (field && instance.getLayer(FIELD_ID)) {
+      field.setFrames(maskDryRain(frames, DRY_RAIN_MM), input.mix.value);
+      return;
+    }
     const first = frames[0];
     const palette = input.palette ?? paletteFor(first?.meta.field ?? 'rain');
     field = new WeatherFieldLayer({
-      frames,
+      id: FIELD_ID,
+      frames: maskDryRain(frames, DRY_RAIN_MM),
       mix: input.mix.value,
       palette,
-      opacity: DEFAULT_FIELD_OPACITY,
+      opacity: FIELD_OPACITY,
     });
-    instance.addLayer(field);
-    instance.on('zoom', () => {
-      field?.setOpacity(
-        DEFAULT_FIELD_OPACITY * fieldOpacity(instance.getZoom()),
-      );
-    });
+    if (!instance.getLayer(FIELD_ID)) instance.addLayer(field);
   };
 
   const addParticles = (instance: MapLibreMap): void => {
@@ -95,95 +115,97 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     const width = input.host.value?.clientWidth ?? 0;
     const dpr = globalThis.devicePixelRatio ?? 1;
     particles = new WindParticleLayer({
+      id: PARTICLES_ID,
       u: wind.u,
       v: wind.v,
-      count: particleCount(width, dpr, input.reducedMotion),
+      count: particleDensity(width, dpr, input.reducedMotion),
       animated: !input.reducedMotion,
     });
-    instance.addLayer(particles);
+    if (!instance.getLayer(PARTICLES_ID)) instance.addLayer(particles);
   };
 
   const addDistricts = (instance: MapLibreMap): void => {
     const district = input.district.value;
     if (!district) return;
-    const sourceId = `globe-districts-${district.country}`;
-    if (instance.getSource(sourceId)) return;
-    instance.addSource(sourceId, { type: 'vector', tiles: [district.url] });
-    instance.addLayer({
-      id: `${sourceId}-fill`,
-      type: 'fill',
-      source: sourceId,
-      paint: {
-        'fill-color': paletteFor('rain')[3] ?? '#4292c6',
-        // The handover ramp, read by MapLibre at paint time.
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 6.5, 0, 8, 1],
-      },
-    });
+    const ids = addDistrictLayers(instance, district.country, district.url);
+    if (districtBound || !input.onSelect) return;
+    districtBound = true;
+    bindDistrictClicks(instance, ids.fill, input.onSelect);
   };
 
   const wire = (): void => {
     const instance = map.value;
-    if (!instance || !wired) return;
+    if (!instance || !instance.isStyleLoaded()) return;
     addField(instance);
     addParticles(instance);
     addDistricts(instance);
   };
 
   const mount = async (): Promise<void> => {
-    if (map.value) return;
+    if (map.value || mounting) return;
     const host = input.host.value;
     if (!host || typeof window === 'undefined') return;
     const rect = host.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
-
-    const { Map } = await import('maplibre-gl');
-    const camera = openingCamera(input.centroid);
-    const created = new Map({
-      container: host,
-      style: input.style,
-      center: camera.center,
-      zoom: camera.zoom,
-      pitch: camera.pitch,
-      attributionControl: false,
-    });
-    // MapLibre 6 sets the projection on the map, not in its options: a globe
-    // draws with projectTile(), the mercator prelude never runs.
-    created.setProjection({ type: 'globe' });
-    map.value = created;
-    created.once('idle', () => {
-      wired = true;
-      wire();
-      input.onIdle();
-    });
-    const stop = (): void => {
-      interacted = true;
-      stopRotation();
-    };
-    const canvas = created.getCanvas();
-    canvas.addEventListener('pointerdown', stop, { once: true });
-    canvas.addEventListener('wheel', stop, { once: true });
-    canvas.addEventListener('touchstart', stop, { once: true });
-    if (shouldRotate(input.reducedMotion, interacted)) {
-      frame = requestAnimationFrame(rotate);
+    mounting = true;
+    try {
+      const { Map } = await import('maplibre-gl');
+      if (map.value) return;
+      const camera = openingCamera(input.centroid);
+      const created = new Map({
+        container: host,
+        style: input.style,
+        center: camera.center,
+        zoom: camera.zoom,
+        // Below 0 a globe collapses to a point and MapLibre asks for a tile at
+        // y = Infinity; the world view is zoom 0 and the floor.
+        minZoom: 0,
+        pitch: camera.pitch,
+        attributionControl: false,
+      });
+      map.value = created;
+      created.on('load', () => {
+        project(created);
+        wire();
+        input.onIdle();
+      });
+      created.on('style.load', () => {
+        // A new style drops every custom layer and the click bindings that
+        // name them; wire them again, once.
+        districtBound = false;
+        project(created);
+        wire();
+      });
+      created.on('zoom', () => {
+        if (!field) return;
+        field.setOpacity(FIELD_OPACITY * fieldOpacity(created.getZoom()));
+      });
+      const stop = (): void => {
+        interacted = true;
+        stopRotation();
+      };
+      const canvas = created.getCanvas();
+      canvas.addEventListener('pointerdown', stop, { once: true });
+      canvas.addEventListener('wheel', stop, { once: true });
+      canvas.addEventListener('touchstart', stop, { once: true });
+      if (shouldRotate(input.reducedMotion, interacted)) {
+        frame = requestAnimationFrame(rotate);
+      }
+    } finally {
+      mounting = false;
     }
   };
 
-  watch(input.frames, () => {
-    if (field) field.setFrames(input.frames.value, input.mix.value);
-    else wire();
-  });
+  watch(input.frames, () => wire());
   watch(input.mix, (value) => field?.setMix(value));
   watch(input.wind, () => wire());
   watch(input.district, () => wire());
-  watch(input.mountWhen, (ready) => {
-    if (ready) void mount();
-  });
 
   const dispose = (): void => {
     stopRotation();
     field = null;
     particles = null;
-    wired = false;
+    districtBound = false;
     map.value?.remove();
     map.value = null;
   };
