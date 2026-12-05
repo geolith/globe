@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/geolith/globe/compare/v0.2.0...v0.2.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* export the frame, density and district helpers ([22359b6](https://github.com/geolith/globe/commit/22359b6fa062372a29b8d9cb51c21a61cce85443))
+
 ## [0.2.0](https://github.com/geolith/globe/compare/v0.1.0...v0.2.0) (2026-12-05)
 
 
