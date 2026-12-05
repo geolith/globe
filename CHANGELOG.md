@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/geolith/globe/compare/v0.2.1...v0.2.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* mount the globe when the host gains a size ([b5c100b](https://github.com/geolith/globe/commit/b5c100b9c0ef0c0f2ef2e217aadc65ac99692aac))
+
 ## [0.2.1](https://github.com/geolith/globe/compare/v0.2.0...v0.2.1) (2026-12-05)
 
 
