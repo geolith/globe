@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.10](https://github.com/geolith/globe/compare/v0.2.9...v0.2.10) (2026-12-05)
+
+
+### Bug Fixes
+
+* english place labels keep the style valid ([9533aac](https://github.com/geolith/globe/commit/9533aac4d0ef6294d5170c53588caa504ddfe014))
+* english place labels keep the style valid ([90de245](https://github.com/geolith/globe/commit/90de24586c07c704bc0b84dd0c46e1819cecd4d0))
+
 ## [0.2.9](https://github.com/geolith/globe/compare/v0.2.8...v0.2.9) (2026-12-05)
 
 
