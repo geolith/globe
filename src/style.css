@@ -379,24 +379,59 @@
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
-.globe-exp-stamp,
-.globe-exp-credit {
+.globe-exp-stamp {
   margin: 0;
+  min-width: 0;
   color: var(--_muted);
+  font-family: var(--_mono);
   font-size: 0.6875rem;
+  letter-spacing: 0.02em;
   line-height: 1.3;
 }
-.globe-exp-stamp {
-  display: block;
-  font-family: var(--_mono);
-  letter-spacing: 0.02em;
+
+/* The dock's last line: the run on screen, and the way to the credits. */
+.globe-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
-.globe-exp-credit {
-  padding-inline: 0.125rem;
-  text-shadow: 0 0 6px var(--_solid);
+.globe-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-top: 1px solid var(--_line);
+  padding-top: 0.125rem;
 }
-.globe-exp-credit:empty {
-  display: none;
+.globe-sources-btn {
+  flex: none;
+  min-height: var(--_target);
+  min-width: var(--_target);
+  padding-inline: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--_ink);
+  font: inherit;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.globe-sources-btn:focus-visible {
+  outline: 2px solid var(--_accent);
+  outline-offset: -2px;
+}
+.globe-sources {
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--_line);
+  border-radius: var(--_radius);
+  background: var(--_solid);
+  color: var(--_muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+.globe-sources a {
+  color: var(--_ink);
 }
 
 /* District panel: a sheet over the dock on a phone, a card at the right on a

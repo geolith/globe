@@ -48,3 +48,22 @@ export function dayLong(iso: string, locale?: string): string {
     .replace(',', '');
   return `${text} (UTC day)`;
 }
+
+/**
+ * The UTC hour a day's data starts at, when the run that made it began part way
+ * through that day; `null` for a whole day. A run's first date holds only the
+ * hours after the run: rain is an accumulation since the run, a maximum or a
+ * minimum sees the hours left.
+ */
+export function partialFrom(run: string, day: string): number | null {
+  const match = RUN.exec(run);
+  if (match === null || match[1] !== day) return null;
+  const hour = Number(match[2]);
+  return hour > 0 ? hour : null;
+}
+
+/** The index of the first whole day, so two models open on comparable ground. */
+export function firstFullDay(run: string, days: readonly string[]): number {
+  const at = days.findIndex((day) => partialFrom(run, day) === null);
+  return at < 0 ? 0 : at;
+}

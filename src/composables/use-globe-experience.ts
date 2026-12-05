@@ -12,6 +12,7 @@ import { useGlobePlayback } from './use-globe-playback';
 import type { Playback } from './use-globe-playback';
 import type { GlobeStatus } from './use-globe-fields';
 import { compass, windFrom } from '../utils/wind-speed';
+import { firstFullDay, partialFrom } from '../utils/dates';
 import { legendFor, valuePalette } from '../utils/ramps';
 import type { Legend } from '../utils/ramps';
 import { topicsOf } from '../utils/topics';
@@ -52,6 +53,8 @@ export interface GlobeExperience {
   readonly days: Ref<readonly string[]>;
   readonly run: Ref<string>;
   readonly position: Ref<number>;
+  /** The UTC hour the day on screen starts at, or null for a whole day. */
+  readonly partial: ComputedRef<number | null>;
   readonly dayIndex: ComputedRef<number>;
   readonly frames: Ref<readonly Grid[]>;
   readonly mix: Ref<number>;
@@ -124,6 +127,10 @@ export function useGlobeExperience(
   const dayIndex = computed(() =>
     Math.min(Math.floor(position.value + 1e-6), last.value),
   );
+  const partial = computed(() => {
+    const day = days.value[dayIndex.value];
+    return day === undefined ? null : partialFrom(run.value, day);
+  });
   const palette = computed(() => {
     const first = frames.value[0];
     return first ? valuePalette(first.meta) : null;
@@ -136,8 +143,12 @@ export function useGlobeExperience(
 
   let ticket = 0;
 
-  /** Loads the pair of frames for a whole day, and swaps them in together. */
-  const show = async (day: number): Promise<void> => {
+  /**
+   * Loads the pair of frames for a day, and swaps them in together. `day` is an
+   * index, or a UTC date (kept across a model switch: the other model's list may
+   * start on another date), or nothing for the opening day: the first whole one.
+   */
+  const show = async (day?: number | string): Promise<void> => {
     if (!enabled() || layer.value === null) return;
     const mine = ++ticket;
     const field = layer.value.fields[0];
@@ -150,7 +161,13 @@ export function useGlobeExperience(
         current,
         windTopic.value ? 'wind-u' : field,
       );
-      const whole = Math.min(Math.max(day, 0), dto.days.length - 1);
+      const wanted =
+        typeof day === 'number'
+          ? day
+          : typeof day === 'string' && dto.days.includes(day)
+            ? dto.days.indexOf(day)
+            : firstFullDay(dto.run, dto.days);
+      const whole = Math.min(Math.max(wanted, 0), dto.days.length - 1);
       const first = dto.days[whole];
       const second = dto.days[Math.min(whole + 1, dto.days.length - 1)];
       if (first === undefined || second === undefined) {
@@ -192,7 +209,8 @@ export function useGlobeExperience(
     show,
   });
 
-  const reload = (): Promise<void> => show(Math.floor(position.value));
+  const reload = (): Promise<void> =>
+    show(days.value[Math.floor(position.value)]);
 
   const selectLayer = (id: string): void => {
     const next = input.layers.find((entry) => entry.id === id);
@@ -267,6 +285,7 @@ export function useGlobeExperience(
     days,
     run,
     position,
+    partial,
     dayIndex,
     frames,
     mix,
