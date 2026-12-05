@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.8](https://github.com/geolith/globe/compare/v0.2.7...v0.2.8) (2026-12-05)
+
+
+### Bug Fixes
+
+* the first day says where it starts, the credits have a place, models keep the date ([46fb63d](https://github.com/geolith/globe/commit/46fb63da196061b10ba09485e3a050c33aa0a4e9))
+* the first day says where it starts, the credits have a place, models keep the date ([2251b75](https://github.com/geolith/globe/commit/2251b75542bf8e2901ec7e9c8d45fccef790c90c))
+
 ## [0.2.7](https://github.com/geolith/globe/compare/v0.2.6...v0.2.7) (2026-12-05)
 
 
