@@ -85,7 +85,8 @@
   let resize: ResizeObserver | null = null;
 
   onMounted(() => {
-    if (props.status === 'ready') void globe.mount();
+    // The composable mounts when mountWhen flips (and keeps watching the host's
+    // size), so a pane that is laid out later still draws.
     if (typeof ResizeObserver === 'undefined') return;
     resize = new ResizeObserver(() => {
       if (props.status !== 'ready' || globe.map.value !== null) return;

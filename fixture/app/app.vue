@@ -88,8 +88,6 @@
     if (map !== null) consoleMounts.value += 1;
   });
 
-  const status = computed(() => consoleStatus.value);
-
   // Data first (as the console's fetch does), then the grid sizes the pane a
   // beat later — the sequence that left the live console with 0 canvases.
   let timers: ReturnType<typeof setTimeout>[] = [];
@@ -130,11 +128,11 @@
     <h1>globe fixture</h1>
 
     <section id="console-shape">
-      <p>console shape · status {{ status }} · mounts {{ consoleMounts }}</p>
+      <p>console shape · mounts {{ consoleMounts }}</p>
       <div
         ref="consoleHost"
         data-console-host
-        :data-globe-status="status"
+        :data-globe-status="consoleStatus"
         :data-globe-mounts="consoleMounts"
         :data-globe-error="consoleError ?? ''"
         :style="{ height: `${consolePane}px`, width: '640px' }"

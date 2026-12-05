@@ -235,6 +235,20 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     }
   };
 
+  // Mount when the caller says its data is ready, and again if the host ref
+  // arrives later: a stage that mounts while its data is still loading must
+  // still draw when the data lands. Nothing else calls mount().
+  watch(
+    input.mountWhen,
+    (ready) => {
+      if (ready) void mount();
+    },
+    { immediate: true },
+  );
+  watch(input.host, () => {
+    if (input.mountWhen.value) void mount();
+  });
+
   watch(input.frames, () => wire());
   watch(input.mix, (value) => field?.setMix(value));
   watch(input.wind, () => wire());
