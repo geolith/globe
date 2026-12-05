@@ -1,0 +1,297 @@
+# AGENTS.md — @geolith/globe
+
+One MapLibre globe component, shared by geolith.app and the console:
+`CLAUDE.md` is a symlink to this file.
+
+It draws a weather field, wind particles and districts, and it decides nothing
+about money, plans or countries: the caller supplies the catalogue layers, every
+URL, and whether a country may show district numbers.
+
+## Commands (the gate list)
+
+| Command          | What it must do                     |
+| ---------------- | ----------------------------------- |
+| `pnpm test`      | unit tests, exit 0                  |
+| `pnpm build`     | `dist/index.js` + `dist/index.d.ts` |
+| `pnpm lint`      | oxlint through Vite+, exit 0        |
+| `pnpm format`    | oxfmt check, exit 0                 |
+| `pnpm typecheck` | `tsc` on `src` and `tests`, exit 0  |
+
+GitHub Actions billing is off for the `geolith` org, so the local gates are the
+gate: paste their exit codes in every PR. Commits: conventional, lowercase,
+GPG-signed, `Signed-off-by` added by the commit-msg hook. Branch
+`<type>/<kebab-case>`, PR merged with a merge commit.
+
+## Contract
+
+- **No host, bucket, account id or key in this repo.** The component takes a
+  `GlobeDataSource`; `tests/no-private-facts.test.ts` fails on a private name, a
+  home path, a personal email, an account id or a bucket variable.
+- **No catalogue list typed here.** Layers, models and day labels arrive from
+  the caller's catalogue and the run's index; a label is never composed in a
+  component.
+- **A locked country reaches no geometry.** `useGlobeDistricts.layerFor` answers
+  `null`, so the canvas mounts no district source for it.
+- **India is the Survey of India boundary** in every product; this package draws
+  what its caller's tiles contain and adds no border of its own.
+- **Components ship unstyled by utility classes.** They carry class hooks and
+  `data-globe*` attributes; the consuming app owns colour, spacing and type.
+  That is why the slider is the reka-ui primitive without Tailwind classes.
+
+## Rules that break silently
+
+1. A globe custom layer must use `shaderData.vertexShaderPrelude` with
+   `projectTile()`; `mainMatrix` is the mercator path. (The weather package
+   already does this — never re-wrap its layers.)
+2. MapLibre 6 sets the projection with `map.setProjection({ type: 'globe' })`;
+   there is no `projection` option.
+3. Mount the map only when the host measures non-zero in both axes: a hidden
+   container otherwise logs a WebGL context error instead of waiting.
+
+<!-- house:js:start v=e78dbbf943a27533a5a8dba69fd1992583ea89b58bb1d46490840d2c4c7c48f9 -->
+
+# House rules — JavaScript / TypeScript / Nuxt repos
+
+The shared constitution for every geolith JavaScript repo. Synced by
+`scripts/sync-agents.ts` into each repo's `AGENTS.md` between the `house:js` start marker
+(which carries a sha256 of this block) and its end marker. Do not edit a synced copy: edit
+this file, run the sync, review the diff.
+
+The repo's own section in its `AGENTS.md` carries its facts (paths, commands, deploy
+script, worker names) and wins where this block has nothing to say. `CLAUDE.md` is a
+symlink to `AGENTS.md`, never a second copy.
+
+`Guard:` names the test, lint or script that fails on a violation. `Guard: none` means
+review is the only enforcement today; the sync report lists those rules.
+
+## §0 Priority
+
+1. **This block wins over any installed skill.** The skills in scope — `vue-best-practices`,
+   `nuxt-best-practices`, `design-discipline`, the property's own design skill — are
+   defaults; where one disagrees with a rule here, the rule here is the answer.
+   Guard: review-only — precedence over a document is a judgement, not a property of the
+   code; the drift test proves only that the rule is present.
+2. **The conflict table stays short and real.** A row earns its place only when the
+   conflict actually cost time: registry component before a hand-written port; TanStack
+   DB/Query before `useFetch`/`useAsyncData`; `useState` before `provide/inject`;
+   `@nuxtjs/color-mode` before any VueUse colour mode. Guard: review-only — whether a
+   conflict earned a row is a judgement.
+
+## §1 Hard legal and owner rules
+
+3. **India is always the Survey of India map.** Tiles, geocodes, maps and copy draw the
+   SOI boundary; Gilgit, Muzaffarabad and Aksai Chin resolve to India, and no foreign
+   name for Indian ground appears in an answer. The decision lives in one place and is
+   never re-made locally. Guard: the repo's India boundary tests (literal points).
+4. **No account identifier, bucket name, worker name, internal host or home-directory
+   path in a tracked file.** A value that differs per machine or per account is read at
+   run time, never typed. Guard: `no-private-facts.test.ts`, `file-tree.test.ts`.
+5. **A secret never reaches a command line, a URL, an error message or output.** Read it
+   inside the process; a key travels in a header; to confirm a value, print its length and
+   last four characters. Guard: `scripts/deploy.sh` bundle-leak check, review.
+6. **One git-ignored `.env` in the main checkout, mode 600, shared by every worktree; no
+   setting or secret lives in a home-directory config folder.** A second `.env` is a
+   defect, not a convenience. Guard: `file-tree.test.ts`.
+7. **Licence wording: FSL-1.1-ALv2 is source-available, never "open source".** Guard: none.
+
+## §2 Types and code shape
+
+8. **Types live in a types directory** — `app/types/` for UI, `shared/types/` or
+   `packages/shared` for an API contract, `types/` in a plain TypeScript repo — never
+   inline in a `.vue`, composable, endpoint or util. Guard: `file-tree.test.ts`,
+   `repo-rules.test.ts`.
+9. **No `any`, no `@ts-ignore`, no `@ts-expect-error`, no `eslint-disable`, no `_`-prefixed
+   "unused", no lowered lint level, no skipped test, no retry wrapper.** Fix the cause; a
+   suppression is a rejection criterion. Guard: `.oxlintrc.json` covers `any`; the rest is
+   review.
+10. **One alias per boundary, declared once.** `#shared`, `~/types`, `~~/server` name a
+    boundary; a cross-package import goes through the package entry, never a deep relative
+    path. Guard: `.oxlintrc.json` import rules.
+11. **No barrel `index.ts` in an auto-imported directory** and no inline `import()` in a
+    type position. Guard: `file-tree.test.ts`.
+12. **A value that a table owns is read from the table, never typed again** — plans and
+    allowances from the plans module, design values from tokens, analytics events from the
+    event map, countries and regions from the closed list. Guard: `plans.test.ts`,
+    `dataset-country-count.test.ts`.
+13. **A constant that must never move carries a comment saying why it is fixed**
+    (cache-key versions, protocol limits, geometry constants).
+    Guard: the `js.13` guard in `house-guards.test.ts`.
+
+## §3 Nuxt and Vue runtime
+
+14. **Every env read goes through `validateEnv()` (envalid) into `useRuntimeConfig()`.**
+    `shared/utils/environment.ts` + `shared/types/environment.ts`, the `NUXT_` prefix
+    (`NUXT_PUBLIC_` for what a browser may see), `.env.example` and `validateEnv()` naming
+    the same variables. `process.env` appears only in that contract and in the repo's
+    binding accessor. Guard: `env-names.test.ts`, `.oxlintrc.json`
+    (`node/no-process-env`).
+15. **Cloudflare bindings come from the repo's accessor, never from `.cloudflare` at a
+    call site.** Guard: `.oxlintrc.json` (`no-restricted-properties`).
+16. **State: TanStack DB for CRUD, TanStack Query for read-only views, `useState` for
+    SSR-safe global state.** No new Pinia store.
+    Guard: the `js.16` guard in `house-guards.test.ts`.
+17. **A TanStack DB collection is created in a composable, one instance per key, and passed
+    directly to `useLiveQuery`.** A collection built inside a component or wrapped in a
+    function loses its subscription and its cache.
+    Guard: the `js.17` guard in `house-guards.test.ts` (a repo without the stack has
+    nothing to check).
+18. **`collection.update(id, draft => …)` uses the callback form**, and a query or
+    collection hook is called during setup and stored in a `shallowRef` for later use.
+    Guard: the `js.18` guard in `house-guards.test.ts` (the callback form; setup placement
+    is review).
+19. **Read a hook's return value before destructuring it.** Never destructure from memory
+    or from a table in a doc; the shape is the source of truth. Guard: `tsc`.
+20. **`computed` for derived state; `watch` only for a side effect.** Guard: none.
+21. **VueUse is the helper library for media queries, listeners and storage — except colour
+    mode, which is `@nuxtjs/color-mode` with cookie storage and its guard test.** VueUse's
+    own colour scheme is a second state that flashes the wrong theme during hydration.
+    Guard: `color-mode-source.test.ts`.
+22. **Validate at every boundary, once.** Zod v4 syntax only (`z.email()`, not
+    `z.string().email()`), `getValidatedQuery`/`readValidatedBody` (never `getQuery`/
+    `readBody`), typed at the edge, never re-validated deeper. Guard: none for the query
+    helpers; Zod deprecations fail `tsc`.
+23. **Every public API endpoint carries `defineRouteMeta` at the top level and lives under
+    the versioned prefix.** A session-authenticated console route may omit the meta block
+    and name the OpenAPI document that is its contract instead. Guard: none.
+24. **Auth is never hand-checked in a handler** — use the context user / `requireUser`; a
+    webhook signature is verified before anything is stored. Guard: review.
+25. **Errors cross the boundary as `createError({ statusCode, statusMessage })`.** A raw
+    upstream body or a URL carrying a query string never reaches the client.
+    Guard: the `js.25` guard in `house-guards.test.ts` (no `message`, `stack`, `cause` or
+    computed `data`).
+26. **Time comes from the date helpers: `utcNow()`, `utcToday()`, a range helper; a
+    calendar date is resolved in the owner's timezone.** A bare `new Date().toISOString()`
+    for a stored or compared date is a bug. The documented exceptions are an epoch
+    argument, a user CSV wall-clock value and an HTTP-date header (parsed with the `Date`
+    constructor, never an ISO parser).
+    Guard: the `js.26` guard in `house-guards.test.ts` (no local date components, no locale
+    format without `timeZone`).
+27. **Never keep a promise, stream or I/O object across requests; keep only settled
+    values.** Await inside the request that starts the work, then keep the result. A
+    promise held at module scope answers 500 on a cold isolate under a burst and never to
+    a sequential client. Guard: `worker-state.test.ts` (a reviewed-safe list names each
+    exception).
+28. **Every cached door declares its `Cache-Control`, and its key holds every input** —
+    cookie, header, query, and a version. Cookie-dependent HTML is never SWR-cached. Guard:
+    `page-cache.test.ts`.
+
+## §4 UI
+
+29. **One pinned visual direction per property, recorded in the repo's own section; tokens
+    only** — no raw hex, no Tailwind default palette, no pure `#000`/`#fff`. The palette
+    itself is owned by the brand repo, never restated. Guard: `doctor.config.jsonc`
+    (vendored `ui/` exempt), `ui-registry.test.ts`.
+30. **Reuse before rewrite: the registry component, then the icon set, then the canonical
+    helper.** A fork of a registry component carries a reason and lives outside `ui/`.
+    Guard: `ui-registry.test.ts`.
+31. **Tailwind canonical classes:** `size-N` when both axes are equal, `bg-linear-*` not
+    `bg-gradient-*`, `outline-hidden` not `outline-none`. Guard: `.oxlintrc.json` plugin.
+32. **Components stay under ~100 lines**, a filename does not repeat its folder prefix,
+    emits are kebab-case, and no multi-parameter inline arrow sits in a template. Guard:
+    none.
+33. **Typography floors: body at least 16 px, measure 45–90 characters, at most three text
+    faces (display, text, editorial serif) plus one monospace, left-aligned body text.**
+    Guard: the `js.33` guard in `house-guards.test.ts` (no shrunk root size, no fourth text
+    face); the measure is review.
+34. **Check an interaction surface against Laws of UX** — Fitts's target size, Hick's
+    choice count, proximity grouping, chunking, Doherty under 400 ms.
+    Guard: review-only — six laws are judgement; the UI sweep covers focus, overflow and
+    contrast only.
+35. **Accessibility is not optional:** WCAG AA text contrast, a visible focus ring,
+    `prefers-reduced-motion` respected. Guard: the doctor gate, the UI sweep.
+
+## §5 Honesty and evidence
+
+36. **Claims match the code:** every number, limit and feature on a page comes from the
+    repo that backs it or from a measurement. Guard: `claims`/`plans` tests per repo.
+37. **Derive UI facts from the source of truth** — a count, a price, a coverage list is
+    read from the table or generated index that owns it, never retyped in a template.
+    Guard: `dataset-country-count.test.ts`, `plans.test.ts`.
+38. **Measure, then claim:** a latency, size, CPU or cost number names the file and the
+    date it was measured on.
+    Guard: review-only — the provenance of a prose number is not parseable; the plans and
+    allowances half is guarded by the plans test.
+39. **Agent discovery is honest:** a well-known document describes only a service that
+    answers, and a published copy is generated from its source. Guard:
+    `agent-skills.test.ts`.
+
+## §6 Tests and gates
+
+40. **No tautological tests.** An assertion on a value the test just built, or an
+    expectation computed by calling the code under test, is a rejection criterion.
+    Expected values come from outside: fixture bytes, a spec, another implementation, an
+    invariant. Guard: review.
+41. **Tests answer from real files through the real runtime** — a real archive, a real
+    worker, a real browser; never a mock of the thing under test. Guard: review.
+42. **Gates run on a clean export of the commit**, never the working tree, and are judged
+    by exit code, never by grepping output. Guard: the repo's clean-gate script.
+43. **Deploy only through `scripts/deploy.sh`** — never `wrangler deploy` directly, never
+    chain a gate and a deploy with `;`, roll back on a failed live check, never leave
+    `main` ahead of live. Guard: `deploy.sh`.
+44. **A merged UI fix is not done until the post-deploy sweep passes** at 390 and 1440 px,
+    light and dark, JavaScript on and off. Guard: `deploy.sh` (`tests/e2e/ui-sweep`).
+
+## §7 Repo hygiene
+
+45. **No `.mjs`, `.cjs`, `.mts` or `.cts` files, no `wrangler*` file, no Python.** Worker
+    config lives in code. Guard: `file-tree.test.ts`, `no-wrangler-files.test.ts`.
+46. **No ad-hoc scripts.** A guard is linter config, a file-tree rule is a test, a browser
+    check is a test, a build step lives beside what it serves, and a deploy is
+    `scripts/deploy.sh`. Guard: `file-tree.test.ts`, `repo-rules.test.ts`.
+47. **Conventional commits, lowercase subject, lowercase PR title, branch
+    `<type>/<kebab-case>`, GPG-signed commits, merge commit** (never squash). Guard:
+    `commitlint`, `lint-branch.yml`, `lint-pr.yml`, `bin/pr-check`.
+48. **A new repo passes the house stack checklist below before its first PR.** Guard: none.
+
+## House stack checklist
+
+Every geolith repo carries the same stack. Check a new repo against this list before its
+first PR. References: `geoql/doctor` (newest JS), `vinayakkulkarni/tileserver-rs` (Rust).
+
+Workflows are kept so a repo is ready the day Actions billing is on, but **the local gates
+are the gate**: paste their output in every PR. Dependabot runs on GitHub-hosted runners
+and does not need billing.
+
+**Repo files**
+
+- [ ] `.github/dependabot.yml`: one entry per ecosystem (`github-actions`, `npm` for
+      pnpm, `cargo`), daily 00:00, assignee `vinayakkulkarni`, prefix `fix` / `chore`,
+      groups for packages that bump together
+- [ ] `.github/workflows/`: `automerger.yml`, `lint-pr.yml`, `lint-branch.yml`,
+      `release-please.yml`, `coverage.yml` and a CI workflow (`ci.yml` or `pipeline.yml`)
+- [ ] `release-please-config.json` + `.release-please-manifest.json`
+- [ ] `codecov.yml` (or `.github/codecov.yml`)
+- [ ] `.github/CODEOWNERS` (`* @vinayakkulkarni`)
+- [ ] `.github/ISSUE_TEMPLATE/{bug_report,feature_request,config}.yml`
+- [ ] `.github/pull_request_template.md`
+- [ ] `.husky/pre-commit` (lint-staged) and `.husky/commit-msg` (Signed-off-by trailer +
+      commitlint)
+- [ ] `commitlint.config.js` (`@commitlint/config-conventional`)
+- [ ] `lint-staged.config.ts`
+- [ ] `.editorconfig`, `.npmrc`, `.nvmrc` (`26`)
+- [ ] `LICENSE` / `LICENSE.md` and a matching `license` in `package.json`
+- [ ] `AGENTS.md` (+ `CLAUDE.md` a symlink to it) and a `README.md`
+- [ ] `.gitignore` ignores `/.worktrees/`, `/.data/`, `node_modules/`, `coverage/`,
+      build output, `.env`
+- [ ] No `.mjs` / `.cjs` files and no `wrangler.jsonc` (Worker config lives in
+      `nuxt.config.ts` / `nitro.config.ts` / `vite.config.ts`)
+
+**package.json (root)**
+
+- [ ] `"private": true`, `"type": "module"`, `license`, `repository`, `author`
+- [ ] `"engines": { "node": ">=26" }` and `devEngines.runtime` node `>=26.x`
+- [ ] `"packageManager": "pnpm@<current>"`, same pnpm across the org
+- [ ] `"prepare": "is-ci || husky"`
+- [ ] Workspace deps through `catalog:` in `pnpm-workspace.yaml`
+- [ ] Scripts: `lint`, `format:check`, `typecheck`, `test`, `build` (`coverage` where
+      there are tests)
+
+**GitHub settings** (`gh api repos/geolith/<repo>`)
+
+- [ ] Description, homepage and topics set
+- [ ] `delete_branch_on_merge`, `allow_auto_merge` and `allow_update_branch` on
+- [ ] Dependabot alerts (`PUT .../vulnerability-alerts`) and security updates
+      (`PUT .../automated-security-fixes`) on
+- [ ] Secret scanning and push protection on where the plan allows it
+
+<!-- house:js:end -->

@@ -1,0 +1,21 @@
+packages: []
+
+overrides:
+  # Keep `vite` (peer/type-only in this workspace) on the same instance as Vite+
+  # so there is never a split Vite copy.
+  vite@*: 'catalog:'
+
+peerDependencyRules:
+  allowedVersions:
+    # vite-plus-core satisfies vitest's `vite` peer (it IS the Vite 8 fork).
+    vite: '*'
+  allowAny:
+    - vite
+
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
+
+minimumReleaseAgeExclude:
+  - '@geoql/maplibre-gl-weather@0.2.0'
+  - maplibre-gl@6.21.0

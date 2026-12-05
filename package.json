@@ -1,0 +1,86 @@
+{
+  "name": "@geolith/globe",
+  "version": "0.1.0",
+  "private": false,
+  "description": "One MapLibre globe component: weather fields, wind particles and districts",
+  "keywords": [
+    "districts",
+    "globe",
+    "maplibre",
+    "particles",
+    "weather",
+    "wind"
+  ],
+  "homepage": "https://geolith.app",
+  "bugs": {
+    "url": "https://geolith.app/about"
+  },
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Vinayak Kulkarni",
+    "url": "https://vinayakkulkarni.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/geolith/globe.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prepare": "is-ci || husky",
+    "build": "vp pack",
+    "test": "vp test run",
+    "lint": "vp lint",
+    "format": "vp fmt --check",
+    "format:fix": "vp fmt --write",
+    "typecheck": "vp check --no-fmt --no-lint"
+  },
+  "dependencies": {
+    "reka-ui": "^2.12.0"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@geoql/maplibre-gl-weather": "^0.2.0",
+    "@types/node": "^26.6.11",
+    "@vue/test-utils": "^2.6.0",
+    "happy-dom": "^21.0.4",
+    "husky": "^9.1.7",
+    "is-ci": "^4.1.0",
+    "lint-staged": "^17.6.3",
+    "maplibre-gl": "^6.21.0",
+    "typescript": "^7.0.2",
+    "vite-plus": "catalog:",
+    "vue": "^3.5.47"
+  },
+  "peerDependencies": {
+    "@geoql/maplibre-gl-weather": "^0.2.0",
+    "maplibre-gl": ">=6.21.0",
+    "vue": "^3.5.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=26.x"
+    }
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@12.15.0"
+}
