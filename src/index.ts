@@ -42,6 +42,15 @@ export {
   particleCount,
 } from './utils/handover';
 export {
+  AREA_SOURCE_LAYER,
+  addDistrictLayers,
+  areaIdOf,
+  bindDistrictClicks,
+} from './utils/districts';
+export type { DistrictLayerIds } from './utils/districts';
+export { maskDryRain } from './utils/field-frames';
+export { PARTICLE_DENSITY, particleDensity } from './utils/particles';
+export {
   FIELD_PALETTES,
   RAIN_RAMP,
   TEMPERATURE_RAMP,
