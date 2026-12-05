@@ -25,7 +25,9 @@ export default defineConfig({
     command:
       'pnpm --filter @geolith/globe-fixture run build && pnpm --filter @geolith/globe-fixture exec nuxt preview --port 4319',
     url: 'http://127.0.0.1:4319',
-    reuseExistingServer: true,
+    // Never reuse: another worker's server on this port would answer for a
+    // build that is not this tree's.
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 });

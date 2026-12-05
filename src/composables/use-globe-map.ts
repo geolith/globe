@@ -1,6 +1,10 @@
-import { shallowRef, watch } from 'vue';
-import type { Ref } from 'vue';
-import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
+import { shallowRef, toValue, watch } from 'vue';
+import type { MaybeRefOrGetter, Ref } from 'vue';
+import type {
+  Map as MapLibreMap,
+  MapMouseEvent,
+  StyleSpecification,
+} from 'maplibre-gl';
 import {
   WeatherFieldLayer,
   WindParticleLayer,
@@ -12,31 +16,47 @@ import {
   openingCamera,
   shouldRotate,
 } from '../utils/camera';
-import { fieldOpacity } from '../utils/handover';
 import { paletteFor } from '../utils/palette';
-import { maskDryRain } from '../utils/field-frames';
-import { particleDensity } from '../utils/particles';
-import { addDistrictLayers, bindDistrictClicks } from '../utils/districts';
+import { particleStyle } from '../utils/particles';
+import {
+  addDistrictLayers,
+  bindDistrictClicks,
+  removeDistrictLayers,
+} from '../utils/districts';
+import type { DistrictLayerIds, GlobeScheme } from '../utils/districts';
+import { beforeFirstOf } from '../utils/layer-order';
 
 export type { DistrictSource } from '../types';
+
+/** A point the pointer (or a tap) is on. */
+export interface GlobePoint {
+  readonly lon: number;
+  readonly lat: number;
+}
 
 /** Everything the map needs from the component. */
 export interface UseGlobeMapInput {
   readonly host: Ref<HTMLElement | null>;
-  readonly style: StyleSpecification;
-  readonly centroid: readonly [number, number] | null;
+  readonly style: MaybeRefOrGetter<StyleSpecification>;
+  readonly scheme?: MaybeRefOrGetter<GlobeScheme>;
+  readonly centroid: MaybeRefOrGetter<readonly [number, number] | null>;
   readonly reducedMotion: boolean;
-  readonly source: GlobeDataSource;
-  readonly frames: Ref<readonly Grid[]>;
-  readonly mix: Ref<number>;
-  readonly palette: readonly string[] | null;
-  readonly wind: Ref<WindPair | null>;
-  readonly district: Ref<DistrictSource | null>;
+  readonly source?: GlobeDataSource;
+  readonly frames: Readonly<Ref<readonly Grid[]>>;
+  readonly mix: Readonly<Ref<number>>;
+  /** Stops for the field; null draws the family ramp of the first frame. */
+  readonly palette: MaybeRefOrGetter<readonly string[] | null>;
+  readonly wind: Readonly<Ref<WindPair | null>>;
+  /** False hides the particles without losing the wind grids. */
+  readonly particles?: MaybeRefOrGetter<boolean>;
+  readonly district: Readonly<Ref<DistrictSource | null>>;
   /** True once the caller's data is ready; the map mounts then. */
-  readonly mountWhen: Ref<boolean>;
+  readonly mountWhen: Readonly<Ref<boolean>>;
   readonly onIdle: () => void;
   /** A district click, by the area's own UUID. */
   readonly onSelect?: (areaId: string) => void;
+  /** The pointer over the globe (a tap on a phone); null when it leaves. */
+  readonly onPoint?: (point: GlobePoint | null) => void;
 }
 
 /** The map's own state, never the caller's data state. */
@@ -49,15 +69,17 @@ export interface GlobeMap {
   readonly status: Ref<MapStatus>;
   /** The reason, when `status` is `'error'`. */
   readonly error: Ref<string | null>;
+  /** The map's zoom, for a host that wants to show or hide something. */
+  readonly zoom: Ref<number>;
+  /** The ids of the style's layers, space-separated; what the map holds. */
+  readonly layers: Ref<string>;
   mount(): Promise<void>;
   dispose(): void;
 }
 
 const FIELD_ID = 'globe-field';
-const FIELD_OPACITY = 0.85;
 const PARTICLES_ID = 'globe-particles';
-/** Rain under this many millimetres is dry: no-data, not a white wash. */
-const DRY_RAIN_MM = 1;
+const FIELD_OPACITY = 0.9;
 
 /**
  * The map's lifecycle and its layers.
@@ -67,18 +89,34 @@ const DRY_RAIN_MM = 1;
  * projection and every custom layer). A mount can never run twice, and every
  * add is guarded by the layer's existence, so N mounts and any number of prop
  * changes leave exactly one map and one canvas.
+ *
+ * The weather sits before the basemap's first label, so place names stay
+ * readable over it. A palette change rebuilds the field (the layer cannot swap
+ * its ramp); new frames, a new wind pair and a hidden particle layer are
+ * updates, not rebuilds.
  */
 export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   const map = shallowRef<MapLibreMap | null>(null);
   const status = shallowRef<MapStatus>('loading');
   const error = shallowRef<string | null>(null);
+  const zoom = shallowRef(0);
+  const layers = shallowRef('');
   let field: WeatherFieldLayer | null = null;
+  let fieldKey = '';
   let particles: WindParticleLayer | null = null;
+  let districtIds: DistrictLayerIds | null = null;
+  let districtKey = '';
+  let districtCountry = '';
+  let unbindDistricts: (() => void) | null = null;
   let frame = 0;
   let interacted = false;
   let mounting = false;
-  let districtBound = false;
+  // The style's own JSON is in (not its tiles): layers may be added. `isStyleLoaded()`
+  // is false whenever any tile is in flight, which skipped every wire.
+  let styleReady = false;
   let resize: ResizeObserver | null = null;
+
+  const scheme = (): GlobeScheme => toValue(input.scheme) ?? 'light';
 
   const stopRotation = (): void => {
     if (frame !== 0) cancelAnimationFrame(frame);
@@ -96,59 +134,119 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
 
   /** The projection, once the style can take it. */
   const project = (instance: MapLibreMap): void => {
-    if (!instance.isStyleLoaded()) return;
+    if (!styleReady) return;
     instance.setProjection({ type: 'globe' });
   };
 
+  const paletteOf = (frames: readonly Grid[]): readonly string[] =>
+    toValue(input.palette) ?? paletteFor(frames[0]?.meta.field ?? 'rain');
+
   const addField = (instance: MapLibreMap): void => {
     const frames = input.frames.value;
-    if (frames.length === 0) return;
-    if (field && instance.getLayer(FIELD_ID)) {
-      field.setFrames(maskDryRain(frames, DRY_RAIN_MM), input.mix.value);
+    if (frames.length === 0) {
+      if (field && instance.getLayer(FIELD_ID)) instance.removeLayer(FIELD_ID);
+      field = null;
+      fieldKey = '';
       return;
     }
-    const first = frames[0];
-    const palette = input.palette ?? paletteFor(first?.meta.field ?? 'rain');
+    const palette = paletteOf(frames);
+    const key = `${palette[0]}${palette[128]}${palette[255]}${palette.length}`;
+    if (field && instance.getLayer(FIELD_ID) && key === fieldKey) {
+      field.setFrames(frames, input.mix.value);
+      return;
+    }
+    if (instance.getLayer(FIELD_ID)) instance.removeLayer(FIELD_ID);
     field = new WeatherFieldLayer({
       id: FIELD_ID,
-      frames: maskDryRain(frames, DRY_RAIN_MM),
+      frames,
       mix: input.mix.value,
       palette,
       opacity: FIELD_OPACITY,
     });
-    if (!instance.getLayer(FIELD_ID)) instance.addLayer(field);
+    fieldKey = key;
+    const overlays = [PARTICLES_ID];
+    if (districtIds) overlays.push(districtIds.fill, districtIds.line);
+    instance.addLayer(field, beforeFirstOf(instance, overlays));
   };
 
   const addParticles = (instance: MapLibreMap): void => {
     const wind = input.wind.value;
-    if (!wind || particles) return;
+    const show = toValue(input.particles) ?? true;
+    if (!wind || !show || input.reducedMotion) {
+      if (particles && instance.getLayer(PARTICLES_ID)) {
+        instance.removeLayer(PARTICLES_ID);
+      }
+      particles = null;
+      return;
+    }
+    if (particles && instance.getLayer(PARTICLES_ID)) {
+      particles.setWind(wind.u, wind.v);
+      return;
+    }
     const width = input.host.value?.clientWidth ?? 0;
     const dpr = globalThis.devicePixelRatio ?? 1;
     particles = new WindParticleLayer({
       id: PARTICLES_ID,
       u: wind.u,
       v: wind.v,
-      count: particleDensity(width, dpr, input.reducedMotion),
-      animated: !input.reducedMotion,
+      ...particleStyle(width, dpr, scheme()),
     });
-    if (!instance.getLayer(PARTICLES_ID)) instance.addLayer(particles);
+    const overlays = districtIds ? [districtIds.fill, districtIds.line] : [];
+    instance.addLayer(particles, beforeFirstOf(instance, overlays));
   };
 
+  const dropDistricts = (instance: MapLibreMap): void => {
+    unbindDistricts?.();
+    unbindDistricts = null;
+    if (districtCountry !== '') removeDistrictLayers(instance, districtCountry);
+    districtIds = null;
+    districtKey = '';
+    districtCountry = '';
+  };
+
+  /** A district source is its country and its tile template, both. */
   const addDistricts = (instance: MapLibreMap): void => {
     const district = input.district.value;
+    const key = district ? `${district.country}|${district.url}` : '';
+    if (key === districtKey) return;
+    if (districtCountry !== '') dropDistricts(instance);
     if (!district) return;
-    const ids = addDistrictLayers(instance, district.country, district.url);
-    if (districtBound || !input.onSelect) return;
-    districtBound = true;
-    bindDistrictClicks(instance, ids.fill, input.onSelect);
+    districtIds = addDistrictLayers(
+      instance,
+      district.country,
+      district.url,
+      scheme(),
+      beforeFirstOf(instance, []),
+    );
+    districtCountry = district.country;
+    districtKey = key;
+    if (input.onSelect) {
+      unbindDistricts = bindDistrictClicks(
+        instance,
+        districtIds.fill,
+        input.onSelect,
+      );
+    }
+  };
+
+  const readLayers = (instance: MapLibreMap): void => {
+    // `getStyle()` leaves custom layers out; `getLayersOrder()` does not.
+    layers.value = instance.getLayersOrder().join(' ');
   };
 
   const wire = (): void => {
     const instance = map.value;
-    if (!instance || !instance.isStyleLoaded()) return;
-    addField(instance);
-    addParticles(instance);
-    addDistricts(instance);
+    if (!instance || !styleReady) return;
+    try {
+      addField(instance);
+      addParticles(instance);
+      addDistricts(instance);
+    } catch (cause) {
+      // A layer the GPU or the data refused is reported, never swallowed.
+      error.value = String(cause).slice(0, 200);
+      console.error('globe layers', cause);
+    }
+    readLayers(instance);
   };
 
   /**
@@ -169,6 +267,17 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     resize.observe(host);
   };
 
+  const wirePointer = (instance: MapLibreMap): void => {
+    if (!input.onPoint) return;
+    const report = input.onPoint;
+    const touch = globalThis.matchMedia?.('(hover: none)').matches ?? false;
+    // A phone has no hover: a tap is the reading, kept until the next one.
+    instance.on(touch ? 'click' : 'mousemove', (event: MapMouseEvent) => {
+      report({ lon: event.lngLat.lng, lat: event.lngLat.lat });
+    });
+    if (!touch) instance.on('mouseout', () => report(null));
+  };
+
   const mount = async (): Promise<void> => {
     if (map.value || mounting) return;
     const host = input.host.value;
@@ -184,10 +293,11 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     try {
       const { Map } = await import('maplibre-gl');
       if (map.value) return;
-      const camera = openingCamera(input.centroid);
+      const centroid = toValue(input.centroid);
+      const camera = openingCamera(centroid);
       const created = new Map({
         container: host,
-        style: input.style,
+        style: toValue(input.style),
         center: camera.center,
         zoom: camera.zoom,
         // Below 0 a globe collapses to a point and MapLibre asks for a tile at
@@ -198,22 +308,32 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       });
       map.value = created;
       created.on('load', () => {
+        styleReady = true;
         project(created);
         wire();
+        zoom.value = created.getZoom();
         status.value = 'ready';
         input.onIdle();
       });
       created.on('style.load', () => {
         // A new style drops every custom layer and the click bindings that
         // name them; wire them again, once.
-        districtBound = false;
+        styleReady = true;
+        field = null;
+        fieldKey = '';
+        particles = null;
+        districtIds = null;
+        districtKey = '';
+        districtCountry = '';
+        unbindDistricts = null;
         project(created);
         wire();
       });
       created.on('zoom', () => {
-        if (!field) return;
-        field.setOpacity(FIELD_OPACITY * fieldOpacity(created.getZoom()));
+        zoom.value = created.getZoom();
       });
+      created.on('idle', () => readLayers(created));
+      wirePointer(created);
       const stop = (): void => {
         interacted = true;
         stopRotation();
@@ -222,6 +342,9 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       canvas.addEventListener('pointerdown', stop, { once: true });
       canvas.addEventListener('wheel', stop, { once: true });
       canvas.addEventListener('touchstart', stop, { once: true });
+      // A country in view is a country to look at: the globe turns only when
+      // it has no place to show.
+      if (centroid !== null) interacted = true;
       if (shouldRotate(input.reducedMotion, interacted)) {
         frame = requestAnimationFrame(rotate);
       }
@@ -253,6 +376,32 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   watch(input.mix, (value) => field?.setMix(value));
   watch(input.wind, () => wire());
   watch(input.district, () => wire());
+  watch(
+    () => toValue(input.particles),
+    () => wire(),
+  );
+  watch(
+    () => toValue(input.palette),
+    () => wire(),
+  );
+  watch(
+    () => toValue(input.style),
+    (next) => {
+      // A theme change is a new style: MapLibre drops the custom layers and
+      // `style.load` wires them again.
+      styleReady = false;
+      map.value?.setStyle(next, { diff: false });
+    },
+  );
+  watch(
+    () => toValue(input.centroid),
+    (next) => {
+      const instance = map.value;
+      if (!instance || next === null) return;
+      const camera = openingCamera(next);
+      instance.flyTo({ center: camera.center, zoom: camera.zoom });
+    },
+  );
 
   const dispose = (): void => {
     status.value = 'loading';
@@ -260,12 +409,15 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     resize?.disconnect();
     resize = null;
     stopRotation();
+    unbindDistricts = null;
     field = null;
     particles = null;
-    districtBound = false;
+    districtIds = null;
+    districtKey = '';
+    districtCountry = '';
     map.value?.remove();
     map.value = null;
   };
 
-  return { map, status, error, mount, dispose };
+  return { map, status, error, zoom, layers, mount, dispose };
 }

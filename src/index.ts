@@ -1,4 +1,22 @@
 export { default as GlobeCanvas } from './components/GlobeCanvas.vue';
+export { default as GlobeExperience } from './components/GlobeExperience.vue';
+export { default as GlobeLegend } from './components/GlobeLegend.vue';
+export { default as GlobeSegmented } from './components/GlobeSegmented.vue';
+export { default as GlobeToolbar } from './components/GlobeToolbar.vue';
+export { useGlobeExperience } from './composables/use-globe-experience';
+export type {
+  GlobeExperience as GlobeExperienceState,
+  GlobeExperienceInput,
+  GlobeReading,
+} from './composables/use-globe-experience';
+export type { GlobePoint } from './composables/use-globe-map';
+export { legendFor, valuePalette } from './utils/ramps';
+export type { Legend, LegendTick } from './utils/ramps';
+export { speedGrid, SPEED_SCALE, compass, windFrom } from './utils/wind-speed';
+export { dayLabel, dayLong, runLabel } from './utils/dates';
+export { topicsOf } from './utils/topics';
+export type { GlobeTopic } from './utils/topics';
+export type { GlobeScheme } from './utils/districts';
 export { default as GlobeLock } from './components/GlobeLock.vue';
 export { default as GlobeReadout } from './components/GlobeReadout.vue';
 export { default as GlobeSkeleton } from './components/GlobeSkeleton.vue';
@@ -61,6 +79,7 @@ export type {
   DistrictSource,
   FieldIndexDto,
   GlobeCanvasProps,
+  GlobeExperienceProps,
   GlobeLockProps,
   GlobeReadoutProps,
   GlobeTimeSliderProps,

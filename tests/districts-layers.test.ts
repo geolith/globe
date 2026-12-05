@@ -51,6 +51,8 @@ describe('the district click', () => {
       ) => {
         if (event === 'click' && layer === 'fill') box.handler = callback;
       },
+      off: () => undefined,
+      setFeatureState: () => undefined,
       getCanvas: () => ({ style: {} }),
     } as unknown as MapLibreMap;
     bindDistrictClicks(map, 'fill', (id) => picked.push(id));

@@ -27,16 +27,34 @@ GPG-signed, `Signed-off-by` added by the commit-msg hook. Branch
 - **No host, bucket, account id or key in this repo.** The component takes a
   `GlobeDataSource`; `tests/no-private-facts.test.ts` fails on a private name, a
   home path, a personal email, an account id or a bucket variable.
-- **No catalogue list typed here.** Layers, models and day labels arrive from
-  the caller's catalogue and the run's index; a label is never composed in a
-  component.
+- **No catalogue list typed here.** Layers, topics, variants and model names
+  arrive from the caller's catalogue, and days, the run and the source credit
+  from the run's index. A component formats what it is given (a UTC day as
+  `Sat 5 Dec`, a run as `4 Dec, 12:00 UTC`); it never invents a name or a list.
+- **The index is the API's own file, snake case** (`lon_min`, `lat_max`,
+  `built_at`, `credit`, `licence`). `tests/live-contract.test.ts` reads a byte
+  for byte copy of the live GFS rain index; a test index written in the
+  package's own spelling cannot see a contract break (it hid one for a day: every
+  live field was one flat colour).
+- **Colour is by value, not by byte.** The builder quantises each field linearly
+  over the run's range, so `valuePalette` builds the 256-stop palette per grid
+  from its scale and offset, with alpha (needs `@geoql/maplibre-gl-weather`
+  > = 0.2.2, which honours a ramp stop's alpha). Dry rain is transparent, never a
+  > no-data byte (its edge blends through the whole ramp under bilinear filtering).
+- **One thing at a time.** A topic shows its own field; particles belong to Wind
+  and to the reader's overlay switch, and never run for a reader who prefers
+  reduced motion. `tests/e2e/experience.spec.ts` bounds the lit share of the
+  canvas (12 %).
 - **A locked country reaches no geometry.** `useGlobeDistricts.layerFor` answers
   `null`, so the canvas mounts no district source for it.
 - **India is the Survey of India boundary** in every product; this package draws
   what its caller's tiles contain and adds no border of its own.
-- **Components ship unstyled by utility classes.** They carry class hooks and
-  `data-globe*` attributes; the consuming app owns colour, spacing and type.
-  That is why the slider is the reka-ui primitive without Tailwind classes.
+- **The experience ships its own plain CSS** (`@geolith/globe/style.css`, no
+  utility classes, container queries on the component's own width). Colour comes
+  from the host's shadcn-style tokens (`--card`, `--foreground`, `--border`,
+  `--primary` …) with an oklch fallback; a host overrides one value with a
+  `--globe-*` variable. One control, one look, in every host. The class hooks
+  and `data-globe*` attributes stay the QA contract.
 
 ## Rules that break silently
 
@@ -47,6 +65,12 @@ GPG-signed, `Signed-off-by` added by the commit-msg hook. Branch
    there is no `projection` option.
 3. Mount the map only when the host measures non-zero in both axes: a hidden
    container otherwise logs a WebGL context error instead of waiting.
+4. `map.isStyleLoaded()` is false whenever any tile is in flight: never gate
+   `addLayer` on it (the weather was silently never added). The style's own
+   `style.load` is the signal. `setStyle` takes `{ diff: false }`, or no
+   `style.load` fires and the custom layers are not re-added.
+5. `map.getStyle().layers` leaves custom layers out; use `getLayersOrder()`.
+   Add the weather before the basemap's first symbol layer so labels stay on top.
 
 <!-- house:js:start v=e78dbbf943a27533a5a8dba69fd1992583ea89b58bb1d46490840d2c4c7c48f9 -->
 

@@ -2,11 +2,14 @@
   import { computed } from 'vue';
   import { SliderRange, SliderRoot, SliderThumb, SliderTrack } from 'reka-ui';
   import type { GlobeTimeSliderProps } from '../types';
+  import { dayLabel, dayLong } from '../utils/dates';
 
   /**
-   * The time axis of the globe. The label is the index's label (a UTC day),
-   * never a date computed here, and it is the slider's `aria-valuetext`, so a
-   * screen reader and the visible caption read the same value.
+   * The time axis of the globe: a play button, the slider, and the day in words
+   * (`Sat 5 Dec`). The days are the run's own index days, UTC calendar days, so
+   * a label is exact; the slider's `aria-valuetext` carries the long form that
+   * names the clock. `modelValue` may be fractional while a play loop eases from
+   * one day to the next.
    */
   const props = withDefaults(defineProps<GlobeTimeSliderProps>(), {
     playing: false,
@@ -17,7 +20,15 @@
     toggle: [];
   }>();
 
-  const label = computed((): string => props.labels[props.modelValue] ?? '');
+  const shown = computed((): number =>
+    Math.min(
+      Math.round(props.modelValue),
+      Math.max(props.labels.length - 1, 0),
+    ),
+  );
+  const iso = computed((): string => props.labels[shown.value] ?? '');
+  const short = computed((): string => (iso.value ? dayLabel(iso.value) : ''));
+  const long = computed((): string => (iso.value ? dayLong(iso.value) : ''));
 
   const onUpdate = (value: number[] | undefined): void => {
     const next = value?.[0];
@@ -32,9 +43,13 @@
       class="globe-slider-play"
       :aria-label="playing ? 'Pause' : 'Play'"
       :aria-pressed="playing"
+      data-globe-play
       @click="emit('toggle')"
     >
-      {{ playing ? 'Pause' : 'Play' }}
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="globe-slider-icon">
+        <path v-if="playing" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+        <path v-else d="M8 5.5v13l11-6.5z" />
+      </svg>
     </button>
     <SliderRoot
       class="globe-slider-root"
@@ -49,9 +64,15 @@
       <SliderThumb
         class="globe-slider-thumb"
         aria-label="Forecast day"
-        :aria-valuetext="label"
+        :aria-valuetext="long"
       />
     </SliderRoot>
-    <span class="globe-slider-label">{{ label }}</span>
+    <time
+      class="globe-slider-label"
+      data-globe-day
+      :datetime="iso"
+      :title="long"
+      >{{ short }}</time
+    >
   </div>
 </template>

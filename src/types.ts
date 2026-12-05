@@ -22,6 +22,16 @@ export interface GlobeLayer {
   readonly models: readonly GlobeModel[];
   /** Fields this layer draws; empty for a district layer. */
   readonly fields: readonly GlobeField[];
+  /**
+   * The catalogue's topic id. Layers that share one are variants of a topic
+   * (Max and Min of the temperature forecast); a layer with none is a topic
+   * of its own.
+   */
+  readonly topic?: string;
+  /** The topic's own name, the one a control shows. */
+  readonly topicLabel?: string;
+  /** The variant's name inside its topic (`'Max'`, `'Min'`). */
+  readonly variant?: string;
 }
 
 /**
@@ -55,13 +65,17 @@ export interface FieldIndexDto {
   readonly days: readonly string[];
   readonly width: number;
   readonly height: number;
-  readonly lonMin: number;
-  readonly latMax: number;
+  readonly lon_min: number;
+  readonly lat_max: number;
   readonly step: number;
   readonly scale: number;
   readonly offset: number;
   readonly unit: string;
-  readonly builtAt: string;
+  readonly built_at: string;
+  /** The source's own credit line, verbatim from the builder. */
+  readonly credit?: string;
+  /** The licence the source's terms name. */
+  readonly licence?: string;
 }
 
 /** A pointer value read from the field, or null where the grid has no data. */
@@ -100,13 +114,35 @@ export interface GlobeCanvasProps {
   readonly dataSource: GlobeDataSource;
   readonly style: StyleSpecification;
   readonly status: 'loading' | 'ready' | 'empty' | 'error';
+  readonly scheme?: 'light' | 'dark';
   readonly centroid?: readonly [number, number] | null;
   readonly reducedMotion?: boolean;
   readonly frames?: readonly Grid[];
   readonly mix?: number;
   readonly palette?: readonly string[] | null;
   readonly wind?: WindPair | null;
+  /** False keeps the wind grids but hides the particles. */
+  readonly particles?: boolean;
   readonly district?: DistrictSource | null;
+}
+
+/** Everything the whole experience needs from its host. */
+export interface GlobeExperienceProps {
+  /** The catalogue's layers (a topic's variants share a `topic`). */
+  readonly layers: readonly GlobeLayer[];
+  /** How a model is written for a reader; the catalogue's words. */
+  readonly modelLabels: Readonly<Record<GlobeModel, string>>;
+  readonly dataSource: GlobeDataSource;
+  readonly fetchJson: (url: string) => Promise<unknown>;
+  readonly fetchBytes: (url: string) => Promise<Uint8Array>;
+  readonly style: StyleSpecification;
+  readonly scheme?: 'light' | 'dark';
+  readonly centroid?: readonly [number, number] | null;
+  readonly district?: DistrictSource | null;
+  readonly reducedMotion?: boolean;
+  /** False holds every read and the map (a page with no pass yet). */
+  readonly enabled?: boolean;
+  readonly start?: { readonly layerId?: string; readonly model?: GlobeModel };
 }
 
 /** The 7-day slider: the run's own day labels, a play toggle, and a thumb. */
@@ -121,6 +157,8 @@ export interface GlobeTimeSliderProps {
 export interface GlobeReadoutProps {
   readonly value?: number | null;
   readonly unit: string;
+  /** A second fact about the point (`from NW` for wind). */
+  readonly detail?: string;
 }
 
 /** The locked country and the hook a page uses to open its own ask. */

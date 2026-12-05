@@ -1,4 +1,5 @@
 import { particleCount } from './handover';
+import type { GlobeScheme } from './districts';
 
 /**
  * How much of the particle budget the field may carry.
@@ -7,10 +8,8 @@ import { particleCount } from './handover';
  * field hidden so only the wind shows): the share of canvas pixels carrying a
  * stroke is 1.1 % at 200 particles, 8.2 % at 4 200, 8.9 % at 8 000, 9.3 % at
  * 14 700 and 9.9 % at 42 000. The curve is flat above ~4 000: 42 000 buys
- * 1.7 points of coverage for ten times the work. `0.15` spends 6 300 at a
- * desktop width and ~1 100 on a phone, just above the knee; the console's own
- * report (a full budget became a white sheet on a phone) is the same finding
- * from the other side. A host that wants more can pass its own count.
+ * 1.7 points of coverage for ten times the work. A host that wants more can
+ * pass its own count.
  */
 export const PARTICLE_DENSITY = 0.15;
 
@@ -28,4 +27,34 @@ export function particleDensity(
     1,
     Math.round(particleCount(width, dpr, false) * PARTICLE_DENSITY),
   );
+}
+
+/**
+ * The wind particles' look: thin, short, translucent, fading trails.
+ *
+ * The layer's own defaults (0.9 s of trail, 90 % white) read as long bright
+ * streaks over a basemap; here a stroke lives a third of a second, moves at
+ * half the default speed and is drawn at about half strength. Ink on a light
+ * basemap, chalk on a dark one, so the flow reads on both. The lit-pixel share
+ * of the whole canvas is bounded by a test (`tests/e2e/particles.spec.ts`).
+ */
+export function particleStyle(
+  width: number,
+  dpr: number,
+  scheme: GlobeScheme,
+): {
+  count: number;
+  speed: number;
+  trail: number;
+  fade: number;
+  color: string;
+} {
+  return {
+    count: particleDensity(width, dpr, false),
+    speed: 0.55,
+    trail: 0.35,
+    fade: 0.6,
+    color:
+      scheme === 'dark' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(22, 36, 50, 0.7)',
+  };
 }

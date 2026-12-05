@@ -10,15 +10,15 @@ const INDEX: FieldIndexDto = {
   days: ['2026-12-05', '2026-12-06'],
   width: 2,
   height: 2,
-  lonMin: -1,
-  latMax: 1,
+  lon_min: -1,
+  lat_max: 1,
   step: 0.25,
   // value = offset + byte * scale; the bytes below are 0..3, so the cells are
   // 10, 10.5, 11 and 11.5 mm — arithmetic from outside the decoder.
   scale: 0.5,
   offset: 10,
   unit: 'mm',
-  builtAt: '2026-12-05T00:05:00Z',
+  built_at: '2026-12-05T00:05:00Z',
 };
 
 const B_GZ = new Uint8Array([0, 1, 2, 3]);
