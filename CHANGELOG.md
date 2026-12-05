@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.6](https://github.com/geolith/globe/compare/v0.2.5...v0.2.6) (2026-12-05)
+
+
+### Features
+
+* one globe experience with a readable field, one thing at a time ([75c8f4d](https://github.com/geolith/globe/commit/75c8f4d1a081abd090d01a8f6993ef6b2ab67086))
+* one globe experience with a readable field, one thing at a time ([4914dab](https://github.com/geolith/globe/commit/4914dab1594ce0c3c1b67816a241a2b0ec17283c))
+
 ## [0.2.5](https://github.com/geolith/globe/compare/v0.2.4...v0.2.5) (2026-12-05)
 
 
