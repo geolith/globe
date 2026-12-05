@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/geolith/globe/compare/v0.2.2...v0.2.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* watch the host size in the composable, not only in the canvas ([f8d0bfb](https://github.com/geolith/globe/commit/f8d0bfb9ec44dda71b4890676c5fd1e59626aebf))
+
 ## [0.2.2](https://github.com/geolith/globe/compare/v0.2.1...v0.2.2) (2026-12-05)
 
 
