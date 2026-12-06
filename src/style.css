@@ -8,10 +8,10 @@
  * container-aware: it lays out by its own width, never the viewport's.
  */
 .globe-exp {
-  --_surface: var(
-    --globe-surface,
-    color-mix(in oklab, var(--card, oklch(0.97 0.004 100)) 90%, transparent)
-  );
+  /* Text the user has to read sits on an opaque surface: basemap labels must
+     never show through a legend or a button. A host may soften it with
+     --globe-surface, at its own contrast risk. */
+  --_surface: var(--globe-surface, var(--_solid));
   --_solid: var(--globe-solid, var(--card, oklch(0.97 0.004 100)));
   --_ink: var(--globe-ink, var(--foreground, oklch(0.22 0.012 250)));
   --_muted: var(--globe-muted, var(--muted-foreground, oklch(0.5 0.01 250)));
@@ -53,9 +53,20 @@
   container: globe / inline-size;
 }
 
-/* The map fills the section; everything else floats over it or around it. */
-.globe-exp-stage,
-.globe-canvas {
+/* A phone: the choices above the map, the legend and the time below it, the map
+   between them with nothing on it. The wide layout (below) lets them float. */
+.globe-exp {
+  display: flex;
+  flex-direction: column;
+}
+.globe-exp-stage {
+  position: relative;
+  order: 1;
+  flex: 1 1 0;
+  min-height: 0;
+}
+/* The canvas on its own (no experience around it) fills its parent. */
+.globe-canvas:not(.globe-exp-stage) {
   position: absolute;
   inset: 0;
 }
@@ -66,27 +77,30 @@
 .globe-exp-stage .maplibregl-canvas {
   outline: none;
 }
-
-/* Controls over the map are translucent glass; they never hide the map. */
 .globe-exp-top,
 .globe-exp-low {
-  position: absolute;
-  inset-inline: var(--_gap);
+  position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
   gap: var(--_gap);
-  pointer-events: none;
+  padding: var(--_gap);
+  background: var(--_solid);
 }
 .globe-exp-top {
-  top: var(--_gap);
+  order: 0;
+  border-bottom: 1px solid var(--_line);
 }
 .globe-exp-low {
-  bottom: var(--_gap);
+  order: 2;
+  border-top: 1px solid var(--_line);
 }
-.globe-exp-top > *,
-.globe-exp-low > * {
-  pointer-events: auto;
+.globe-exp-top .globe-toolbar,
+.globe-exp-low .globe-exp-dock {
+  border: 0;
+}
+.globe-exp-low .globe-exp-dock {
+  padding: 0;
 }
 
 /* ─── Segmented control ───────────────────────────────────────────────── */
@@ -98,8 +112,6 @@
   background: var(--_surface);
   border: 1px solid var(--_line);
   border-radius: var(--_radius);
-  -webkit-backdrop-filter: blur(10px) saturate(1.1);
-  backdrop-filter: blur(10px) saturate(1.1);
 }
 .globe-toolbar > .globe-seg + .globe-seg {
   border-top: 1px solid var(--_line);
@@ -140,9 +152,13 @@
 .globe-seg-item:hover {
   background: var(--_sunk);
 }
+/* The chosen item is ink on the surface (a 13:1 pair from the host's own
+   foreground and card), with the brand colour as a rule under it. A brand colour
+   as a fill cannot be trusted to reach 4.5:1 with any text. */
 .globe-seg-item[data-state='on'] {
-  background: var(--_accent);
-  color: var(--_accent-ink);
+  background: var(--_ink);
+  color: var(--_solid);
+  box-shadow: inset 0 -3px 0 var(--_accent);
 }
 .globe-seg-item:focus-visible {
   outline: 2px solid var(--_accent);
@@ -171,8 +187,13 @@
 }
 
 /* ─── Readout, notes ──────────────────────────────────────────────────── */
+/* On a phone they sit on the map's bottom edge, just above the dock: the map
+   does not resize when a value appears. */
 .globe-readout,
 .globe-exp-note {
+  position: absolute;
+  bottom: calc(100% + var(--_gap));
+  inset-inline-start: var(--_gap);
   align-self: flex-start;
   margin: 0;
   padding: 0.375rem 0.625rem;
@@ -182,8 +203,6 @@
   background: var(--_surface);
   border: 1px solid var(--_line);
   border-radius: var(--_radius);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
 .globe-readout-value {
   font-family: var(--_mono);
@@ -198,9 +217,10 @@
   font: inherit;
   min-height: var(--_target);
   padding-inline: 0.75rem;
-  color: var(--_accent-ink);
-  background: var(--_accent);
+  color: var(--_solid);
+  background: var(--_ink);
   border: 0;
+  border-bottom: 3px solid var(--_accent);
   border-radius: var(--_radius);
   cursor: pointer;
 }
@@ -214,8 +234,6 @@
   background: var(--_surface);
   border: 1px solid var(--_line);
   border-radius: var(--_radius);
-  -webkit-backdrop-filter: blur(12px) saturate(1.1);
-  backdrop-filter: blur(12px) saturate(1.1);
 }
 .globe-legend {
   display: flex;
@@ -325,9 +343,10 @@
   width: var(--_target);
   height: var(--_target);
   padding: 0;
-  color: var(--_accent-ink);
-  background: var(--_accent);
+  color: var(--_solid);
+  background: var(--_ink);
   border: 0;
+  border-bottom: 3px solid var(--_accent);
   border-radius: var(--_radius);
   cursor: pointer;
 }
@@ -479,9 +498,52 @@
   }
 }
 
-/* Wide: the choices run in one row at the top, the dock is a card at the
-   bottom left, and the district panel is a card at the right. */
+/* Wide: the map fills the section; the choices run in one row over its top
+   left, the dock is a card at the bottom left, the district panel a card at the
+   right. The cards are opaque, so what they carry stays readable. */
 @container globe (min-width: 44rem) {
+  .globe-exp-stage {
+    position: absolute;
+    inset: 0;
+    order: 0;
+  }
+  .globe-exp-top,
+  .globe-exp-low {
+    position: absolute;
+    inset-inline: var(--_gap);
+    padding: 0;
+    background: none;
+    border: 0;
+    pointer-events: none;
+  }
+  .globe-exp-top {
+    top: var(--_gap);
+  }
+  .globe-exp-low {
+    bottom: var(--_gap);
+    inset-inline: var(--_gap) auto;
+    width: min(26rem, calc(100% - 1rem));
+  }
+  .globe-exp-top > *,
+  .globe-exp-low > * {
+    pointer-events: auto;
+  }
+  .globe-exp-top .globe-toolbar,
+  .globe-exp-low .globe-exp-dock {
+    border: 1px solid var(--_line);
+  }
+  .globe-exp-low .globe-exp-dock {
+    padding: 0.5rem 0.625rem 0.375rem;
+    /* The card is opaque; this blur never shows. It keeps the card its own
+       compositing surface: without it, Chromium 1440 left a card-sized
+       rectangle of the WebGL map undrawn at the top left (a test holds it). */
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .globe-readout,
+  .globe-exp-note {
+    position: static;
+  }
   .globe-toolbar {
     flex-direction: row;
     align-self: flex-start;
@@ -496,10 +558,6 @@
   .globe-seg-item {
     flex: 0 0 auto;
     padding-inline: 1rem;
-  }
-  .globe-exp-low {
-    inset-inline: var(--_gap) auto;
-    width: min(26rem, calc(100% - 1rem));
   }
   .globe-exp-panel {
     inset: var(--_gap) var(--_gap) auto auto;

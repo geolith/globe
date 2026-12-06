@@ -336,3 +336,142 @@ test('a play loop moves the day and ends where it should', async ({ page }) => {
     .not.toBe(first);
   await page.getByRole('button', { name: 'Pause' }).click();
 });
+
+/** Contrast ratio of two CSS colours, read through a canvas so any colour syntax
+ *  the engine understands (oklch, color-mix) resolves to sRGB first. */
+async function readable(
+  page: Page,
+  textSelector: string,
+  surfaceSelector: string,
+): Promise<{ ratio: number; surfaceAlpha: number }> {
+  return page.evaluate(
+    ([textSel, surfaceSel]) => {
+      const context = document
+        .createElement('canvas')
+        .getContext('2d', { willReadFrequently: true })!;
+      const rgba = (css: string): number[] => {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = '#000';
+        context.fillStyle = css;
+        context.fillRect(0, 0, 1, 1);
+        return [...context.getImageData(0, 0, 1, 1).data];
+      };
+      const luminance = ([r, g, b]: number[]): number => {
+        const lin = (v: number): number => {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * lin(r!) + 0.7152 * lin(g!) + 0.0722 * lin(b!);
+      };
+      const text = document.querySelector(textSel as string)!;
+      const surface = document.querySelector(surfaceSel as string)!;
+      const ink = rgba(getComputedStyle(text).color);
+      const ground = rgba(getComputedStyle(surface).backgroundColor);
+      const [hi, lo] = [luminance(ink), luminance(ground)].sort(
+        (a, b) => b - a,
+      );
+      return {
+        ratio: (hi! + 0.05) / (lo! + 0.05),
+        surfaceAlpha: ground[3]! / 255,
+      };
+    },
+    [textSelector, surfaceSelector],
+  );
+}
+
+for (const scheme of ['dark', 'light'] as const) {
+  test(`${scheme}: the legend and the controls are opaque, so labels never show through their text`, async ({
+    page,
+  }) => {
+    await ready(page, 'layer=forecast-rain', scheme);
+    for (const [name, text, surface] of [
+      ['legend ticks', '.globe-legend-ticks li', '.globe-exp-dock'],
+      ['legend unit', '[data-globe-unit]', '.globe-exp-dock'],
+      [
+        'unselected buttons',
+        ".globe-toolbar .globe-seg-item:not([data-state='on'])",
+        '.globe-toolbar',
+      ],
+      [
+        'selected button',
+        ".globe-toolbar .globe-seg-item[data-state='on']",
+        ".globe-toolbar .globe-seg-item[data-state='on']",
+      ],
+      ['play button', '.globe-slider-play', '.globe-slider-play'],
+    ] as const) {
+      const { ratio, surfaceAlpha } = await readable(page, text, surface);
+      expect(surfaceAlpha, `${name}: panel is see-through`).toBeGreaterThan(
+        0.99,
+      );
+      expect(
+        ratio,
+        `${name}: contrast ${ratio.toFixed(2)}:1`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+}
+
+test('on a phone the controls sit above and below the map, never on it', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'the phone layout');
+  await ready(page, 'layer=forecast-tmax');
+  const boxes = await page.evaluate(() => {
+    const rect = (selector: string) => {
+      const box = document.querySelector(selector)!.getBoundingClientRect();
+      return { top: box.top, bottom: box.bottom, height: box.height };
+    };
+    return {
+      map: rect('[data-globe-host]'),
+      toolbar: rect('.globe-toolbar'),
+      dock: rect('.globe-exp-dock'),
+      viewport: innerHeight,
+    };
+  });
+  const over = (a: { top: number; bottom: number }, b: typeof a): number =>
+    Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  expect(over(boxes.toolbar, boxes.map), 'the toolbar covers the map').toBe(0);
+  expect(
+    over(boxes.dock, boxes.map),
+    'the legend and slider cover the map',
+  ).toBe(0);
+  // Map first: what is left for the map is most of the screen.
+  expect(boxes.map.height / boxes.viewport).toBeGreaterThanOrEqual(0.5);
+});
+
+test('the map is drawn right up to the cards over it: no rectangle of it goes missing', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the cards only float over the map on a wide view');
+  await ready(page, 'layer=wind&country=us');
+  // Chromium 1440 left the dock's own area, drawn at the top left, as one flat
+  // colour (nothing of the map) once the dock stopped being its own compositing
+  // surface. The region is 260 × 100 CSS px inside the globe's disc.
+  const flat = await page.evaluate(
+    async (image) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${image}`;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = 260;
+      canvas.height = 100;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(img, 150, 70, 260, 100, 0, 0, 260, 100);
+      const { data } = context.getImageData(0, 0, 260, 100);
+      const [r, g, b] = [data[0]!, data[1]!, data[2]!];
+      let same = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (
+          Math.abs(data[i]! - r) < 3 &&
+          Math.abs(data[i + 1]! - g) < 3 &&
+          Math.abs(data[i + 2]! - b) < 3
+        )
+          same += 1;
+      return same / (260 * 100);
+    },
+    (await page.screenshot()).toString('base64'),
+  );
+  expect(flat, 'a flat block where the map should be').toBeLessThan(0.9);
+});
