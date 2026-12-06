@@ -53,8 +53,12 @@ export function particleStyle(
     count: particleDensity(width, dpr, false),
     speed: 0.5,
     trail: 0.3,
-    fade: 0.5,
+    // A stroke is drawn as colour × alpha and laid over the map: white over a
+    // dark map is a strong lift at 0.275, but a dark stroke over a pale map
+    // only darkens it by the same 0.3 and read as 0.7 % of the canvas against
+    // 7.5 % in the dark. The ink gets more weight so both schemes read alike.
+    fade: scheme === 'dark' ? 0.5 : 0.85,
     color:
-      scheme === 'dark' ? 'rgba(255, 255, 255, 0.55)' : 'rgba(22, 36, 50, 0.6)',
+      scheme === 'dark' ? 'rgba(255, 255, 255, 0.55)' : 'rgba(12, 24, 36, 0.9)',
   };
 }

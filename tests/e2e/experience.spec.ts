@@ -11,8 +11,12 @@ import type { Page } from '@playwright/test';
  */
 const GROUND: number[] = [0x10, 0x18, 0x1d];
 
-async function ready(page: Page, query = ''): Promise<void> {
-  await page.goto(`/experience?scheme=dark&${query}`);
+async function ready(
+  page: Page,
+  query = '',
+  scheme: 'dark' | 'light' = 'dark',
+): Promise<void> {
+  await page.goto(`/experience?scheme=${scheme}&${query}`);
   await expect(page.locator('[data-globe-experience]')).toHaveAttribute(
     'data-globe-state',
     'ready',
@@ -282,6 +286,28 @@ for (const view of ['', 'country=us']) {
     }
   });
 }
+
+test('particles are as visible on a light basemap as on a dark one', async ({
+  page,
+}) => {
+  const share = async (scheme: 'dark' | 'light'): Promise<number> => {
+    await ready(page, 'layer=wind&country=us', scheme);
+    await page.waitForTimeout(2500);
+    const moving = await shot(page);
+    await ready(page, 'layer=wind&motion=reduce&country=us', scheme);
+    const still = await shot(page);
+    const { changed, total } = await compare(page, moving, still);
+    return changed / total;
+  };
+  const dark = await share('dark');
+  const light = await share('light');
+  console.error(
+    `particles on dark ${(dark * 100).toFixed(2)} %, on light ${(light * 100).toFixed(2)} %`,
+  );
+  expect(light, 'ink strokes must show on a light map').toBeGreaterThan(0.01);
+  expect(light).toBeGreaterThan(dark / 3);
+  expect(light, 'and no denser than the 12 % bound').toBeLessThanOrEqual(0.12);
+});
 
 test('switching the model changes the field, not just the label', async ({
   page,
