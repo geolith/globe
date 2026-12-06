@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.12](https://github.com/geolith/globe/compare/v0.2.11...v0.2.12) (2026-12-06)
+
+
+### Bug Fixes
+
+* an opaque legend, and on a phone the map has nothing on it ([17b5b0e](https://github.com/geolith/globe/commit/17b5b0e9faa96607ed005fba9e102a56ebe8d674))
+* an opaque legend, and on a phone the map has nothing on it ([ef4e0e8](https://github.com/geolith/globe/commit/ef4e0e8fc5ed596c0ba0a817659c47ca37cf7d81))
+
 ## [0.2.11](https://github.com/geolith/globe/compare/v0.2.10...v0.2.11) (2026-12-06)
 
 
