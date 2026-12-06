@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.11](https://github.com/geolith/globe/compare/v0.2.10...v0.2.11) (2026-12-06)
+
+
+### Bug Fixes
+
+* wind strokes read on a light basemap ([90c4295](https://github.com/geolith/globe/commit/90c429525a28b7636a3a227e2f5f7ca578adfaef))
+* wind strokes read on a light basemap ([18ea7e6](https://github.com/geolith/globe/commit/18ea7e668459c17f802c83bd139e2a96638e0b95))
+
 ## [0.2.10](https://github.com/geolith/globe/compare/v0.2.9...v0.2.10) (2026-12-05)
 
 
