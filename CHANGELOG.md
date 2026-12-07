@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.16](https://github.com/geolith/globe/compare/v0.2.15...v0.2.16) (2026-12-07)
+
+
+### Bug Fixes
+
+* the globe holds still on a known country, so a tap lands on it ([3bee6d7](https://github.com/geolith/globe/commit/3bee6d7c5588bd4d5526de5610287b2b9ab20324))
+* the globe holds still on a known country, so a tap lands on it ([782b1fc](https://github.com/geolith/globe/commit/782b1fc5d49f4088d8a07a370c94572c8cd1c5e3))
+
 ## [0.2.15](https://github.com/geolith/globe/compare/v0.2.14...v0.2.15) (2026-12-07)
 
 
