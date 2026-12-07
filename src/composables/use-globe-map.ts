@@ -20,6 +20,7 @@ import {
   immersiveCountryZoom,
   immersiveOpening,
   tapZoom,
+  turnsOnOpen,
   ROTATE_DEGREES_PER_SECOND,
   openingCamera,
   shouldRotate,
@@ -435,10 +436,15 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     canvas.addEventListener('pointerdown', stop, { once: true });
     canvas.addEventListener('wheel', stop, { once: true });
     canvas.addEventListener('touchstart', stop, { once: true });
-    // A non-immersive pane with a country holds still on it. An immersive one
-    // opens on the country as a globe (immersiveOpening) and keeps turning
-    // slowly until the first touch; reduced motion never turns.
-    if (centroid !== null && !input.immersive) interacted = true;
+    // A known country holds the globe still on it (the country stays under
+    // the finger); with none the globe turns slowly until the first touch.
+    if (
+      !turnsOnOpen({
+        reducedMotion: input.reducedMotion,
+        country: centroid !== null,
+      })
+    )
+      interacted = true;
     if (input.immersive && centroid !== null) {
       created.jumpTo(immersiveOpening(centroid, width));
     }

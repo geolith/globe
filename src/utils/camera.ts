@@ -123,3 +123,16 @@ export function tapZoom(zoom: number, hitDistrict: boolean): number | null {
   if (hitDistrict || zoom >= DISTRICT_TAP_ZOOM) return null;
   return 3.4;
 }
+
+/**
+ * Whether a globe turns once it opens. Over a known country it holds still:
+ * the country stays in the middle, and a tap there lands on it. With no
+ * country it turns slowly, so a still visitor sees a planet; never under
+ * reduced motion.
+ */
+export function turnsOnOpen(input: {
+  readonly reducedMotion: boolean;
+  readonly country: boolean;
+}): boolean {
+  return !input.reducedMotion && !input.country;
+}
