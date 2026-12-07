@@ -249,12 +249,12 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       return;
     }
     const fadeNow = particleFade();
-    if (
-      particles &&
-      instance.getLayer(PARTICLES_ID) &&
-      fadeNow === particlesFade
-    ) {
+    // An opacity change keeps the layer and its trails (setOpacity, weather
+    // 0.2.3): only a missing layer is built.
+    if (particles && instance.getLayer(PARTICLES_ID)) {
       particles.setWind(wind.u, wind.v);
+      if (fadeNow !== particlesFade) particles.setOpacity(fadeNow);
+      particlesFade = fadeNow;
       return;
     }
     if (particles && instance.getLayer(PARTICLES_ID)) {
@@ -269,8 +269,8 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       u: wind.u,
       v: wind.v,
       ...style,
-      fade: fadeNow * style.fade,
     });
+    particles.setOpacity(fadeNow);
     particlesFade = fadeNow;
     // Over the field and the districts, under the labels.
     instance.addLayer(particles, beforeFirstOf(instance, []));

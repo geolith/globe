@@ -4,20 +4,22 @@
   /**
    * A clicked place: one row per visible layer with its value there, then the
    * host's own actions (a download, or the line that says why it is locked).
-   * Close, Esc and Back are the host's (it owns the address).
+   * Close, Esc and Back are the host's (it owns the address). `headless`
+   * drops the title and the close when the host's own sheet carries both.
    */
   defineProps<{
     title: string;
     subtitle?: string;
     rows: readonly PointRow[];
     loading?: boolean;
+    headless?: boolean;
   }>();
   const emit = defineEmits<{ close: [] }>();
 </script>
 
 <template>
   <section class="wb-point" aria-live="polite">
-    <header class="wb-point-head">
+    <header v-if="!headless" class="wb-point-head">
       <div>
         <h2 class="wb-point-title">{{ title }}</h2>
         <p v-if="subtitle" class="wb-point-sub">{{ subtitle }}</p>
@@ -47,6 +49,7 @@
         <dd>{{ loading ? '…' : (row.value ?? 'No reading') }}</dd>
       </div>
     </dl>
+    <slot name="series" />
     <div class="wb-point-actions"><slot /></div>
   </section>
 </template>

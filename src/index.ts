@@ -113,6 +113,7 @@ export type { GlobeLayers, GlobeLayerSlot } from './types';
 export { default as WorkbenchLayerList } from './workbench/LayerList.vue';
 export { default as WorkbenchGallery } from './workbench/DataGallery.vue';
 export { default as WorkbenchPointPanel } from './workbench/PointPanel.vue';
+export { default as WorkbenchDayStrip } from './workbench/DayStrip.vue';
 export { default as WorkbenchBasemap } from './workbench/BasemapCard.vue';
 export {
   drawOrder,
@@ -128,6 +129,7 @@ export {
 } from './workbench/opacity-bridge';
 export type {
   GalleryItem,
+  DayValue,
   PointRow,
   QueryInput,
   StackResult,

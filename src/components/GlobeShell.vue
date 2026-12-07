@@ -106,6 +106,14 @@
     if (narrow.value) panelOpen.value = false;
     emit('close');
   }
+  // On a phone an open area is the sheet's whole state: the sheet's one ×
+  // (or its grip) closes the area, not just the sheet.
+  watch(panelOpen, (open) => {
+    if (open === false && selected.value !== null && narrow.value)
+      closeDetail();
+  });
+  /** On a phone, the sheet shows the area alone, titled by the host. */
+  const detailSheet = computed(() => narrow.value && selected.value !== null);
 
   const map = useGlobeMap({
     host,
@@ -369,6 +377,11 @@
     </p>
 
     <GlobePanel ref="panel" v-model:open="panelOpen" :title="title">
+      <template v-if="detailSheet && selected" #header>
+        <slot name="detail-header" :area-id="selected">
+          <h3 class="globe-panel-title">{{ title }}</h3>
+        </slot>
+      </template>
       <template #peek="{ open: openPanel }">
         <button type="button" class="globe-peek-topic" @click="openPanel()">
           {{ api.topicLabel }}
@@ -386,12 +399,14 @@
           </svg>
         </button>
       </template>
-      <div class="globe-shell-controls">
+      <div v-if="!detailSheet" class="globe-shell-controls">
         <slot name="controls" v-bind="api" />
       </div>
-      <div class="globe-shell-time"><slot name="time" v-bind="api" /></div>
+      <div v-if="!detailSheet" class="globe-shell-time">
+        <slot name="time" v-bind="api" />
+      </div>
       <GlobeLegend
-        v-if="narrow && globe.legend.value"
+        v-if="narrow && !detailSheet && globe.legend.value"
         class="globe-shell-sheet-legend"
         :legend="globe.legend.value"
         :variants="[]"

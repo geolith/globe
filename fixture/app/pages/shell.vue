@@ -256,6 +256,11 @@
               A long layer list
             </div>
           </template>
+          <template #detail-header>
+            <h3 class="demo-detail-title" data-demo-detail-title>
+              Nashik, Maharashtra
+            </h3>
+          </template>
           <template #detail="{ close }">
             <div class="demo-panel">
               <button type="button" class="demo-close" @click="close">
