@@ -1,0 +1,338 @@
+<script setup lang="ts">
+  import { computed, onBeforeUnmount, ref, watch } from 'vue';
+  import {
+    VControlLegend,
+    VControlNavigation,
+    VControlScale,
+    VMap,
+    VSky,
+  } from '@geoql/v-maplibre';
+  import type { GradientLegendItem } from '@geoql/v-maplibre';
+  import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
+  import type { GlobeShellProps } from '../types';
+  import type { GlobePoint } from '../composables/use-globe-map';
+  import { useGlobeMap } from '../composables/use-globe-map';
+  import { useGlobeExperience } from '../composables/use-globe-experience';
+  import { immersiveOpening } from '../utils/camera';
+  import { englishLabels } from '../utils/labels';
+  import { dayLabel, runLabel } from '../utils/dates';
+  import GlobePanel from './GlobePanel.vue';
+
+  /**
+   * The map as the page: `VMap` from `@geoql/v-maplibre` with the globe
+   * projection and its sky, the library's own controls (navigation, scale, a
+   * gradient legend), and the weather drawn as custom layers inside it. What a
+   * host shows on top is slots: a place picker, a call to action, the controls
+   * of its choice, the time bar and the detail of an area. On a narrow pane the
+   * controls, the time and the detail live in one bottom sheet whose collapsed
+   * row keeps the map at least 80 % of the stage; on a wide one they float.
+   */
+  const props = withDefaults(defineProps<GlobeShellProps>(), {
+    scheme: 'light',
+    centroid: null,
+    district: null,
+    reducedMotion: false,
+    enabled: true,
+    start: undefined,
+    navigation: true,
+  });
+
+  const emit = defineEmits<{
+    layer: [layerId: string];
+    model: [model: string];
+    day: [index: number];
+    select: [areaId: string];
+    close: [];
+    ready: [];
+    interact: [kind: 'topic' | 'model' | 'day' | 'play' | 'district'];
+  }>();
+
+  const globe = useGlobeExperience({
+    layers: props.layers,
+    source: props.dataSource,
+    fetchJson: props.fetchJson,
+    fetchBytes: props.fetchBytes,
+    reducedMotion: props.reducedMotion,
+    enabled: () => props.enabled,
+    start: props.start,
+  });
+
+  const host = ref<HTMLElement | null>(null);
+  const point = ref<GlobePoint | null>(null);
+  const selected = ref<string | null>(null);
+  const panelOpen = ref<boolean | undefined>(undefined);
+  const panel = ref<{ narrow: boolean } | null>(null);
+  const narrow = computed(() => panel.value?.narrow ?? false);
+
+  const pick = (areaId: string): void => {
+    selected.value = areaId;
+    interacted('district');
+    emit('select', areaId);
+    if (narrow.value) panelOpen.value = true;
+  };
+  function closeDetail(): void {
+    if (selected.value === null) return;
+    selected.value = null;
+    if (narrow.value) panelOpen.value = false;
+    emit('close');
+  }
+
+  const map = useGlobeMap({
+    host,
+    style: () => props.style,
+    scheme: () => props.scheme,
+    centroid: () => props.centroid,
+    reducedMotion: props.reducedMotion,
+    immersive: true,
+    source: props.dataSource,
+    frames: globe.frames,
+    mix: globe.mix,
+    palette: () => globe.palette.value,
+    wind: globe.wind,
+    particles: () => globe.particles.value,
+    district: computed(() => props.district),
+    // VMap makes the map; this composable only adopts and wires it.
+    mountWhen: computed(() => false),
+    onIdle: () => undefined,
+    onSelect: pick,
+    onPoint: (p) => (point.value = p),
+  });
+
+  // The map is made once, at the camera the page opens on; the style is
+  // English-labelled like every map of the product.
+  const width = (): number =>
+    host.value?.clientWidth ?? globalThis.innerWidth ?? 1024;
+  const opening = immersiveOpening(props.centroid, width());
+  const options = {
+    style: englishLabels(props.style),
+    center: opening.center,
+    zoom: opening.zoom,
+    pitch: opening.pitch,
+    minZoom: 0,
+    attributionControl: false,
+  } as unknown as MapOptions;
+  const loaded = (instance: MapLibreMap): void => map.adopt(instance, true);
+  onBeforeUnmount(() => map.dispose());
+
+  // The sky behind the planet: dark space with a thin atmosphere at the rim.
+  const sky = computed(() =>
+    props.scheme === 'dark'
+      ? {
+          'sky-color': '#0b1020',
+          'horizon-color': '#1d2a4a',
+          'atmosphere-blend': 0.9,
+        }
+      : {
+          'sky-color': '#9cc3e6',
+          'horizon-color': '#e8f1f8',
+          'atmosphere-blend': 0.8,
+        },
+  );
+
+  // The library's gradient legend, fed with the field's own ramp and unit.
+  const legendItem = computed<GradientLegendItem | null>(() => {
+    const legend = globe.legend.value;
+    if (legend === null) return null;
+    const first = legend.ticks[0];
+    const last = legend.ticks.at(-1);
+    return {
+      min: 0,
+      max: 1,
+      colors: legend.stops.map((s) => s.color),
+      stops: legend.stops.map((s) => s.at),
+      minLabel: first ? `${first.label} ${legend.unit}` : legend.unit,
+      maxLabel: last?.label ?? '',
+    };
+  });
+
+  let readyTold = false;
+  watch(
+    map.status,
+    (status) => {
+      if (status !== 'ready' || readyTold) return;
+      readyTold = true;
+      emit('ready');
+    },
+    { immediate: true },
+  );
+  watch(globe.layerId, (id) => emit('layer', id));
+  watch(globe.model, (id) => emit('model', id));
+  watch(
+    () => Math.floor(globe.position.value + 1e-6),
+    (index) => {
+      if (!globe.playback.playing.value) emit('day', index);
+    },
+  );
+  const told = new Set<string>();
+  function interacted(
+    kind: 'topic' | 'model' | 'day' | 'play' | 'district',
+  ): void {
+    if (told.has(kind)) return;
+    told.add(kind);
+    emit('interact', kind);
+  }
+
+  const reading = computed(() =>
+    point.value ? globe.reading(point.value.lon, point.value.lat) : null,
+  );
+  const shortDay = computed(() => {
+    const iso = globe.days.value[Math.round(globe.position.value)];
+    return iso ? dayLabel(iso) : '';
+  });
+  const stamp = computed(() =>
+    globe.run.value
+      ? `${props.modelLabels[globe.model.value]} · ${runLabel(globe.run.value)}`
+      : '',
+  );
+
+  /** What every slot receives: the state and the actions of the globe. */
+  const api = computed(() => ({
+    topics: globe.topics,
+    topicId: globe.topic.value?.id ?? '',
+    topicLabel: globe.topic.value?.label ?? '',
+    variants: globe.topic.value?.layers ?? [],
+    layerId: globe.layerId.value,
+    models: globe.models.value,
+    model: globe.model.value,
+    modelLabels: props.modelLabels,
+    days: globe.days.value,
+    position: globe.position.value,
+    playing: globe.playback.playing.value,
+    shortDay: shortDay.value,
+    stamp: stamp.value,
+    legend: globe.legend.value,
+    reading: reading.value,
+    status: globe.status.value,
+    selectTopic: (id: string) => {
+      interacted('topic');
+      globe.selectTopic(id);
+    },
+    selectLayer: (id: string) => {
+      interacted('topic');
+      globe.selectLayer(id);
+    },
+    setModel: (id: string) => {
+      interacted('model');
+      globe.setModel(id as never);
+    },
+    setDay: (index: number) => {
+      interacted('day');
+      globe.setDay(index);
+    },
+    togglePlay: () => {
+      interacted('play');
+      globe.playback.toggle();
+    },
+  }));
+
+  defineExpose({ select: pick, closeDetail: () => closeDetail() });
+</script>
+
+<template>
+  <div
+    ref="host"
+    class="globe-shell"
+    :class="{ dark: scheme === 'dark' }"
+    :data-globe-state="globe.status.value"
+    :data-globe-layer="globe.layerId.value"
+    :data-globe-model="globe.model.value"
+    :data-globe-frames="globe.frames.value.length"
+    :data-globe-zoom="map.zoom.value.toFixed(1)"
+    :data-globe-layers="map.layers.value"
+    data-globe-experience
+    data-globe-host
+    data-globe-shell
+  >
+    <VMap
+      class="globe-shell-map"
+      :options="options"
+      projection="globe"
+      @loaded="loaded"
+    >
+      <VSky :sky="sky" />
+      <VControlNavigation
+        v-if="navigation"
+        position="bottom-right"
+        :options="{ showCompass: false }"
+      />
+      <VControlScale position="bottom-right" />
+      <VControlLegend
+        v-if="legendItem"
+        type="gradient"
+        position="bottom-left"
+        :layer-ids="['globe-field']"
+        :items="[legendItem]"
+        :title="api.topicLabel"
+      >
+        <slot name="legend" v-bind="api" />
+      </VControlLegend>
+    </VMap>
+
+    <div class="globe-shell-top">
+      <div class="globe-shell-place"><slot name="place" v-bind="api" /></div>
+      <div v-if="$slots['cta']" class="globe-cta" data-globe-cta>
+        <slot name="cta" v-bind="api" />
+      </div>
+    </div>
+    <div class="globe-exp-lock"><slot name="lock" v-bind="api" /></div>
+    <p
+      v-if="globe.status.value === 'error' || globe.status.value === 'empty'"
+      class="globe-exp-note"
+      data-globe-note
+    >
+      {{
+        globe.status.value === 'error'
+          ? 'The forecast did not load.'
+          : 'No forecast for this layer yet.'
+      }}
+      <button
+        v-if="globe.status.value === 'error'"
+        type="button"
+        class="globe-exp-retry"
+        @click="globe.reload()"
+      >
+        Try again
+      </button>
+    </p>
+
+    <GlobePanel ref="panel" v-model:open="panelOpen" :title="title">
+      <template #peek="{ open: openPanel }">
+        <button type="button" class="globe-peek-topic" @click="openPanel()">
+          {{ api.topicLabel }}
+        </button>
+        <span class="globe-peek-day" data-globe-day-short>{{ shortDay }}</span>
+        <button
+          type="button"
+          class="globe-peek-play"
+          :aria-label="api.playing ? 'Pause' : 'Play the week'"
+          @click="api.togglePlay()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path v-if="api.playing" d="M7 5h4v14H7zM13 5h4v14h-4z" />
+            <path v-else d="M8 5v14l11-7z" />
+          </svg>
+        </button>
+      </template>
+      <div class="globe-shell-controls">
+        <slot name="controls" v-bind="api" />
+      </div>
+      <div class="globe-shell-time"><slot name="time" v-bind="api" /></div>
+      <div
+        v-if="selected && narrow"
+        class="globe-shell-detail"
+        data-globe-panel
+      >
+        <slot name="detail" :area-id="selected" :close="closeDetail" />
+      </div>
+      <slot name="more" v-bind="api" />
+    </GlobePanel>
+    <aside
+      v-if="selected && !narrow"
+      class="globe-shell-card"
+      data-globe-panel
+      aria-label="Area"
+    >
+      <slot name="detail" :area-id="selected" :close="closeDetail" />
+    </aside>
+  </div>
+</template>

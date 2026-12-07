@@ -175,6 +175,9 @@ importers:
 
   .:
     dependencies:
+      '@geoql/v-maplibre':
+        specifier: 4.0.2
+        version: 4.0.2(vue@3.5.47(typescript@6.0.3))
       reka-ui:
         specifier: ^2.12.0
         version: 2.12.0(vue@3.5.47(typescript@6.0.3))
@@ -691,6 +694,78 @@ packages:
     engines: {node: '>=24.0.0'}
     peerDependencies:
       maplibre-gl: '>=6.21.0'
+
+  '@geoql/v-maplibre@4.0.2':
+    resolution: {integrity: sha512-NxploPH6zVzSgZLS1S3sIuFr2Yt6pfiAFRoQ3REdQ191hySC9oMBoKUvNi3K9nqx4LeHhbXkPFJUJX3C9xAAJQ==}
+    peerDependencies:
+      3d-tiles-renderer: ^0.5.0
+      3d-tiles-rendererjs-3dgs-plugin: ^0.3.0
+      '@deck.gl/aggregation-layers': ^9.3.0
+      '@deck.gl/core': ^9.3.0
+      '@deck.gl/geo-layers': ^9.3.0
+      '@deck.gl/layers': ^9.3.0
+      '@deck.gl/mapbox': ^9.3.0
+      '@deck.gl/mesh-layers': ^9.3.0
+      '@developmentseed/deck.gl-geotiff': ^0.10.0
+      '@developmentseed/deck.gl-raster': ^0.10.0
+      '@developmentseed/deck.gl-zarr': ^0.10.0
+      '@developmentseed/geotiff': ^0.10.0
+      '@developmentseed/proj': ^0.10.0
+      '@dvt3d/maplibre-three-plugin': ^1.7.0
+      '@geoql/maplibre-gl-starfield': ^0.1.0
+      '@sparkjsdev/spark': ^2.3.0
+      apache-arrow: ^17.0.0
+      gaussian-splat-lite: ^1.0.0
+      maplibre-gl-lidar: ^0.21.2 || ^0.22.0
+      maplibre-gl-wind: ^0.2.0
+      three: '>=0.186.0'
+      vue: ^3.5.0
+      zarrita: ^0.7.0
+    peerDependenciesMeta:
+      3d-tiles-renderer:
+        optional: true
+      3d-tiles-rendererjs-3dgs-plugin:
+        optional: true
+      '@deck.gl/aggregation-layers':
+        optional: true
+      '@deck.gl/core':
+        optional: true
+      '@deck.gl/geo-layers':
+        optional: true
+      '@deck.gl/layers':
+        optional: true
+      '@deck.gl/mapbox':
+        optional: true
+      '@deck.gl/mesh-layers':
+        optional: true
+      '@developmentseed/deck.gl-geotiff':
+        optional: true
+      '@developmentseed/deck.gl-raster':
+        optional: true
+      '@developmentseed/deck.gl-zarr':
+        optional: true
+      '@developmentseed/geotiff':
+        optional: true
+      '@developmentseed/proj':
+        optional: true
+      '@dvt3d/maplibre-three-plugin':
+        optional: true
+      '@geoql/maplibre-gl-starfield':
+        optional: true
+      '@sparkjsdev/spark':
+        optional: true
+      apache-arrow:
+        optional: true
+      gaussian-splat-lite:
+        optional: true
+      maplibre-gl-lidar:
+        optional: true
+      maplibre-gl-wind:
+        optional: true
+      three:
+        optional: true
+      zarrita:
+        optional: true
 
   '@internationalized/date@3.12.4':
     resolution: {integrity: sha512-M1dEn4c1U1HsSlaVR8upZtSqvXrTkHDfv18H01uCSJyjVLDxnBR38v/fMxecmlwXKR4i9HeZcmgQAPE6A+aGJQ==}
@@ -3277,6 +3352,9 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
+  pmtiles@4.5.0:
+    resolution: {integrity: sha512-CBeD4SoUluFziGdy/8k7FOjQxQy486n+929W/tWophauvMICpkZ26vGBWhDt/6b1FZQWNaf4jFdT/5+q0Wii5w==}
+
   pngjs@7.0.0:
     resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
     engines: {node: '>=14.19.0'}
@@ -4597,6 +4675,17 @@ snapshots:
   '@geoql/maplibre-gl-weather@0.2.2(maplibre-gl@6.21.0)':
     dependencies:
       maplibre-gl: 6.21.0
+
+  '@geoql/v-maplibre@4.0.2(vue@3.5.47(typescript@6.0.3))':
+    dependencies:
+      maplibre-gl: 6.21.0
+      pmtiles: 4.5.0
+      vue: 3.5.47(typescript@6.0.3)
+    transitivePeerDependencies:
+      - '@types/react'
+      - immer
+      - react
+      - use-sync-external-store
 
   '@internationalized/date@3.12.4':
     dependencies:
@@ -7528,6 +7617,10 @@ snapshots:
   playwright@1.65.2:
     dependencies:
       playwright-core: 1.65.2
+
+  pmtiles@4.5.0:
+    dependencies:
+      fflate: 0.8.3
 
   pngjs@7.0.0: {}
 

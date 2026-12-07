@@ -188,3 +188,38 @@ export interface GlobeReadoutProps {
 export interface GlobeLockProps {
   readonly country: string;
 }
+
+/** The map's view as a page's address keeps it (country, layer, model, day, open area). */
+export interface MapView {
+  readonly country: string | null;
+  readonly layer: string | null;
+  readonly model: string | null;
+  readonly day: number | null;
+  /** The area whose detail is open, or null. */
+  readonly area: string | null;
+}
+
+/** A change to some keys of the view; null removes a key. */
+export type MapViewPatch = { readonly [K in keyof MapView]?: MapView[K] };
+
+/** What a page gives the map shell (`GlobeShell`). */
+export interface GlobeShellProps {
+  readonly layers: readonly GlobeLayer[];
+  readonly modelLabels: Readonly<Record<GlobeModel, string>>;
+  readonly dataSource: GlobeDataSource;
+  readonly fetchJson: GlobeExperienceProps['fetchJson'];
+  readonly fetchBytes: GlobeExperienceProps['fetchBytes'];
+  readonly style: GlobeExperienceProps['style'];
+  readonly scheme?: GlobeExperienceProps['scheme'];
+  /** The visitor's (or the chosen) country, `[lon, lat]`; the globe opens on it. */
+  readonly centroid?: readonly [number, number] | null;
+  readonly district?: DistrictSource | null;
+  readonly reducedMotion?: boolean;
+  /** False holds every data request (a host waiting for a pass). */
+  readonly enabled?: boolean;
+  readonly start?: GlobeExperienceProps['start'];
+  /** The panel's title (a narrow pane shows it in the open sheet). */
+  readonly title?: string;
+  /** The library's zoom buttons; a phone pinches, so a host may turn them off. */
+  readonly navigation?: boolean;
+}

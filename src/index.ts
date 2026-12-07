@@ -96,3 +96,8 @@ export type {
   GlobeSelection,
 } from './types';
 export { englishLabels } from './utils/labels';
+export { default as GlobeShell } from './components/GlobeShell.vue';
+export { default as GlobePanel } from './components/GlobePanel.vue';
+export { readView, writeView, historyStep } from './utils/view-state';
+export { matchCountries } from './utils/countries';
+export type { GlobeShellProps, MapView, MapViewPatch } from './types';

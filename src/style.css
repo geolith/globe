@@ -924,3 +924,229 @@
 .globe-immersive .globe-seg-rest {
   display: none;
 }
+
+/* ─── Shell: VMap is the stage ──────────────────────────────────────────── */
+.globe-shell {
+  --_solid: var(--globe-solid, var(--card, oklch(0.97 0.004 100)));
+  --_ink: var(--globe-ink, var(--foreground, oklch(0.22 0.012 250)));
+  --_muted: var(--globe-muted, var(--muted-foreground, oklch(0.5 0.01 250)));
+  --_line: var(--globe-line, var(--border, oklch(0.84 0.005 250)));
+  --_accent: var(--globe-accent, var(--primary, oklch(0.55 0.1 160)));
+  --_gap: 0.75rem;
+  --_peek: 4.5rem;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container: globe / inline-size;
+  color: var(--_ink);
+  background: oklch(0.14 0.02 255);
+}
+.globe-shell-map,
+.globe-shell-map.v-map-container {
+  position: absolute;
+  inset: 0;
+}
+@container globe (max-width: 47.99rem) {
+  /* The collapsed sheet sits under the map, never over it. */
+  .globe-shell-map,
+  .globe-shell-map.v-map-container {
+    bottom: var(--_peek);
+  }
+}
+.globe-shell-top {
+  position: absolute;
+  z-index: 4;
+  inset: var(--_gap) var(--_gap) auto var(--_gap);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--_gap);
+  pointer-events: none;
+}
+.globe-shell-top > * {
+  pointer-events: auto;
+}
+.globe-shell .globe-cta {
+  position: static;
+  transform: none;
+  max-width: 14rem;
+}
+.globe-shell-card {
+  position: absolute;
+  z-index: 5;
+  inset: var(--_gap) var(--_gap) auto auto;
+  width: 22rem;
+  max-height: calc(100% - 2 * var(--_gap));
+  overflow: auto;
+  background: var(--_solid);
+  border: 1px solid var(--_line);
+}
+
+/* The panel (mapcn-vue MapPanel's layout). */
+.globe-panel-side {
+  position: absolute;
+  z-index: 4;
+  top: 4.25rem;
+  left: var(--_gap);
+  width: 18rem;
+  max-height: calc(100% - 6rem);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--_solid);
+  border: 1px solid var(--_line);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
+}
+.globe-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.globe-panel-title {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--_muted);
+}
+.globe-panel-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgb(0 0 0 / 0.4);
+}
+.globe-panel-sheet {
+  position: absolute;
+  z-index: 6;
+  inset: auto 0 0 0;
+  max-height: var(--_peek);
+  overflow: hidden;
+  background: var(--_solid);
+  border-top: 1px solid var(--_line);
+}
+.globe-panel-sheet.is-open {
+  max-height: 70%;
+  overflow-y: auto;
+}
+.globe-panel-grip {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.globe-panel-grip span {
+  width: 2.5rem;
+  height: 0.25rem;
+  background: var(--_line);
+}
+.globe-panel-sheet .globe-panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0 1rem 0.5rem;
+  background: var(--_solid);
+  border-bottom: 1px solid var(--_line);
+}
+.globe-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 1rem;
+}
+.globe-panel-close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--_ink);
+  cursor: pointer;
+}
+.globe-panel-close svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.globe-panel-peek {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: calc(var(--_peek) - 1.25rem);
+  padding: 0 0.75rem;
+}
+.globe-peek-topic {
+  flex: 1;
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--_ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.globe-peek-day {
+  color: var(--_muted);
+  font-size: 0.875rem;
+}
+.globe-peek-play {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: var(--_ink);
+  color: var(--_solid);
+  cursor: pointer;
+}
+.globe-peek-play svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: currentColor;
+}
+
+/* The library's controls in the product's voice: square, solid, hairline. */
+.globe-shell .maplibregl-ctrl-group,
+.globe-shell .v-legend-control {
+  border-radius: 0;
+  background: var(--_solid);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  box-shadow: none;
+}
+.globe-shell .maplibregl-ctrl-group button {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.globe-shell.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+.globe-shell .v-legend-control {
+  min-width: 13rem;
+  max-width: 16rem;
+}
+.globe-shell .v-legend-control-header {
+  color: var(--_ink);
+}
+.globe-shell .v-legend-control-gradient-labels {
+  color: var(--_muted);
+}
+.globe-shell .maplibregl-ctrl-scale {
+  background: var(--_solid);
+  color: var(--_ink);
+  border-color: var(--_ink);
+}
+@container globe (max-width: 47.99rem) {
+  .globe-shell .maplibregl-ctrl-bottom-left .v-legend-control {
+    margin: 0 0 0.5rem 0.5rem;
+  }
+}

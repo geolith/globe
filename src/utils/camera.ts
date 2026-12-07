@@ -81,10 +81,32 @@ export function immersiveCamera(
  * Where a country is looked at (on arrival and once another is chosen): still a
  * globe, with its curve and the sky in view, the country in the middle, and the
  * reader free to zoom in. At zoom z a globe's disc is about 512 * 2^z / PI px
- * across, so 1.9 gives a phone a 612 px disc (sky above and below it) and 2.6
+ * across, so 1.2 gives a phone a 375 px disc (the whole planet, sky all round) and 2.6
  * gives a wide pane a 989 px one (sky at both sides). Wider panes look a little
  * closer, because a desktop shows the same disc with more room around it.
  */
 export function immersiveCountryZoom(width: number): number {
-  return width < 700 ? 1.9 : 2.6;
+  return width < 700 ? 1.2 : 2.6;
+}
+
+/**
+ * Where an immersive globe opens: on the visitor's country, still a globe (the
+ * country zoom keeps the curve and the sky in view), kept off the poles so the
+ * disc reads as a planet. The world when the country is unknown.
+ */
+export function immersiveOpening(
+  centroid: readonly [number, number] | null,
+  width: number,
+): OpeningCamera {
+  if (centroid === null)
+    return {
+      center: [WORLD_CENTRE[0], WORLD_CENTRE[1]],
+      zoom: immersiveCountryZoom(width),
+      pitch: OPEN_PITCH,
+    };
+  return {
+    center: [centroid[0], Math.max(-35, Math.min(45, centroid[1]))],
+    zoom: immersiveCountryZoom(width),
+    pitch: OPEN_PITCH,
+  };
 }
