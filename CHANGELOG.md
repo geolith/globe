@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.4](https://github.com/geolith/globe/compare/v0.3.3...v0.3.4) (2026-12-07)
+
+
+### Bug Fixes
+
+* the map credit starts closed (one tap opens it) ([f6f5964](https://github.com/geolith/globe/commit/f6f59642730a4c0120a1424d829083e359830481))
+* the map credit starts closed (one tap opens it) ([82d4f46](https://github.com/geolith/globe/commit/82d4f4608c6f64e1d8405d019b45e38892950d48))
+
 ## [0.3.3](https://github.com/geolith/globe/compare/v0.3.2...v0.3.3) (2026-12-07)
 
 
