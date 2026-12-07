@@ -70,3 +70,19 @@ describe('a tap on the far globe', () => {
     expect(camera.tapZoom(6, false)).toBeNull();
   });
 });
+
+describe('when the globe turns', () => {
+  it('holds still on a known country, so the place under the finger is the country', () => {
+    expect(camera.turnsOnOpen({ reducedMotion: false, country: true })).toBe(
+      false,
+    );
+  });
+  it('turns slowly over the world when no country is known, never under reduced motion', () => {
+    expect(camera.turnsOnOpen({ reducedMotion: false, country: false })).toBe(
+      true,
+    );
+    expect(camera.turnsOnOpen({ reducedMotion: true, country: false })).toBe(
+      false,
+    );
+  });
+});
