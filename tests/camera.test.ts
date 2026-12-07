@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+import * as camera from '../src/utils/camera';
 import {
   immersiveCountryZoom,
   openingCamera,
@@ -28,12 +29,31 @@ describe('opening camera', () => {
 
 describe('where a country is looked at', () => {
   it('keeps the curve of the Earth and the sky in view, wider panes a little closer', () => {
-    // A globe's disc is about 512 * 2^z / PI px across: at 1.9 a phone (393 px)
-    // sees most of a disc 612 px wide with sky above and below it; at 2.6 a
+    // A globe's disc is about 512 * 2^z / PI px across: at 1.2 a phone (393 px)
+    // sees the whole 375 px disc with sky all round it; at 2.6 a
     // 1440 px desktop sees a 989 px disc with sky at both sides.
-    expect(immersiveCountryZoom(393)).toBe(1.9);
+    expect(immersiveCountryZoom(393)).toBe(1.2);
     expect(immersiveCountryZoom(1440)).toBe(2.6);
-    expect(immersiveCountryZoom(699)).toBe(1.9);
+    expect(immersiveCountryZoom(699)).toBe(1.2);
     expect(immersiveCountryZoom(700)).toBe(2.6);
+  });
+});
+
+describe('the immersive opening', () => {
+  it("opens on the visitor's country as a globe: centred on it, curve and sky in view", () => {
+    const { immersiveOpening } = camera;
+    expect(immersiveOpening([78.9, 22.6], 393)).toEqual({
+      center: [78.9, 22.6],
+      zoom: 1.2,
+      pitch: 0,
+    });
+    expect(immersiveOpening([78.9, 22.6], 1440).zoom).toBe(2.6);
+  });
+
+  it('keeps a far-north or far-south country off the pole, and opens on the world without one', () => {
+    const { immersiveOpening } = camera;
+    expect(immersiveOpening([-42, 72], 393).center).toEqual([-42, 45]);
+    expect(immersiveOpening([170, -45], 393).center).toEqual([170, -35]);
+    expect(immersiveOpening(null, 1440).center).toEqual([0, 20]);
   });
 });

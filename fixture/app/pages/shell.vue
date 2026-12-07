@@ -1,0 +1,286 @@
+<script setup lang="ts">
+  import {
+    GlobeCountryChip,
+    GlobeSegmented,
+    GlobeShell,
+    GlobeTimeSlider,
+  } from '@geolith/globe';
+  import '@geoql/v-maplibre/style.css';
+  import type { GlobeLayer, GlobeModel } from '@geolith/globe';
+  import type { StyleSpecification } from 'maplibre-gl';
+  import 'maplibre-gl/dist/maplibre-gl.css';
+  import '@geolith/globe/style.css';
+
+  // The experience exactly as a host mounts it: catalogue layers with topics
+  // and variants, the host's model names, same-origin grid routes. Query:
+  // ?scheme=light|dark &layout=dock|stack|rail &country=us|in|world
+  // &basemap=demo (a live basemap, for looking) &layer= &model=
+  const route = useRoute();
+  const scheme = computed(() =>
+    route.query.scheme === 'light' ? 'light' : 'dark',
+  );
+  const layout = computed(() => {
+    const value = route.query.layout;
+    return value === 'stack' || value === 'rail' ? value : 'dock';
+  });
+  const PLACES: Record<string, [number, number]> = {
+    us: [-98.5, 39.8],
+    in: [78.9, 22.6],
+    de: [10.4, 51.1],
+    br: [-52, -10],
+    au: [134, -25],
+  };
+  const centroid = computed(
+    () => picked.value ?? PLACES[String(route.query.country)] ?? null,
+  );
+
+  const both: GlobeModel[] = ['ecmwf-ifs', 'gfs'];
+  const LAYERS: readonly GlobeLayer[] = [
+    {
+      id: 'forecast-rain',
+      label: 'Rain forecast',
+      kind: 'field',
+      models: both,
+      fields: ['rain'],
+      topic: 'rain-forecast',
+      topicLabel: 'Rain forecast',
+    },
+    {
+      id: 'forecast-tmax',
+      label: 'Temperature forecast',
+      kind: 'field',
+      models: both,
+      fields: ['tmax'],
+      topic: 'temperature-forecast',
+      topicLabel: 'Temperature forecast',
+      variant: 'Max',
+    },
+    {
+      id: 'forecast-tmin',
+      label: 'Temperature forecast',
+      kind: 'field',
+      models: both,
+      fields: ['tmin'],
+      topic: 'temperature-forecast',
+      topicLabel: 'Temperature forecast',
+      variant: 'Min',
+    },
+    {
+      id: 'wind',
+      label: 'Wind forecast',
+      kind: 'field',
+      models: both,
+      fields: ['wind-u'],
+      topic: 'wind-forecast',
+      topicLabel: 'Wind forecast',
+    },
+  ];
+  const MODEL_LABELS: Record<GlobeModel, string> = {
+    'ecmwf-ifs': 'ECMWF',
+    gfs: 'NOAA',
+  };
+  const SOURCE = {
+    indexUrl: (model: string, field: string) =>
+      `/data/fields/${model}/${field}/index.json`,
+    gridUrl: (model: string, field: string, run: string, day: string) =>
+      `/data/fields/${model}/${field}/${run}/${day}`,
+  };
+  const fetchJson = async (url: string): Promise<unknown> => {
+    const r = await fetch(url);
+    if (!r.ok) throw Object.assign(new Error(url), { status: r.status });
+    return r.json();
+  };
+  const fetchBytes = async (url: string): Promise<Uint8Array> => {
+    const r = await fetch(url);
+    if (!r.ok) throw Object.assign(new Error(url), { status: r.status });
+    return new Uint8Array(await r.arrayBuffer());
+  };
+
+  const GROUND = { light: '#e9ece8', dark: '#10181d' } as const;
+  const bare = (): StyleSpecification => ({
+    version: 8,
+    sources: {
+      labels: {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      },
+    },
+    layers: [
+      {
+        id: 'ground',
+        type: 'background',
+        paint: { 'background-color': GROUND[scheme.value] },
+      },
+      // An empty label layer: the weather must be drawn before it.
+      { id: 'labels', type: 'symbol', source: 'labels' },
+    ],
+  });
+
+  const style = shallowRef<StyleSpecification>(bare());
+  onMounted(async () => {
+    if (route.query.basemap !== 'demo') return;
+    const base = (await (
+      await fetch('https://demotiles.maplibre.org/style.json')
+    ).json()) as StyleSpecification;
+    const dark = scheme.value === 'dark';
+    style.value = {
+      ...base,
+      layers: base.layers.map((layer) => {
+        const paint = {
+          ...(layer.paint as Record<string, unknown> | undefined),
+        };
+        if (layer.type === 'background')
+          paint['background-color'] = dark ? '#0c1318' : '#dfe6e8';
+        if (layer.id === 'coastline')
+          paint['line-color'] = dark ? '#566872' : '#7c8b92';
+        if (layer.id === 'countries-boundary')
+          paint['line-color'] = dark ? '#3a4a53' : '#a6b1b6';
+        if (layer.id === 'countries-fill')
+          paint['fill-color'] = dark ? '#16222a' : '#eef0ec';
+        if (layer.type === 'symbol') {
+          paint['text-color'] = dark ? '#d9dfe2' : '#26333b';
+          paint['text-halo-color'] = dark ? '#0c1318' : '#f2f4f1';
+          paint['text-halo-width'] = 1.4;
+        }
+        return { ...layer, paint } as typeof layer;
+      }),
+    };
+  });
+  const reduced = ref(false);
+  onMounted(() => {
+    reduced.value =
+      route.query.motion === 'reduce' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  const COUNTRIES = [
+    { code: 'in', name: 'India', note: 'districts' },
+    { code: 'us', name: 'United States', note: 'districts' },
+    { code: 'de', name: 'Germany' },
+    { code: 'br', name: 'Brazil' },
+    { code: 'au', name: 'Australia' },
+  ];
+  const exp = useTemplateRef<{ select: (id: string) => void }>('exp');
+  const frame = computed(() => String(route.query.frame ?? ''));
+  onMounted(() => {
+    if (route.query.select === '1')
+      setTimeout(
+        () => exp.value?.select('demo-district'),
+        Number(route.query.after ?? 4000),
+      );
+  });
+  const late = route.query.late === '1';
+  const enabledNow = ref(!late);
+  onMounted(() => {
+    if (late) setTimeout(() => (enabledNow.value = true), 1500);
+  });
+  const lastDay = ref(-1);
+  const closed = ref(0);
+  const told = ref<string[]>([]);
+  const country = ref(String(route.query.country ?? 'in'));
+  const picked = ref<readonly [number, number] | null>(null);
+  const onCountry = (code: string): void => {
+    country.value = code;
+    picked.value = PLACES[code] ?? null;
+  };
+</script>
+
+<template>
+  <main
+    class="exp-page"
+    :class="{ dark: scheme === 'dark' }"
+    :data-scheme="scheme"
+  >
+    <ClientOnly>
+      <div class="shell-frame">
+        <GlobeShell
+          ref="exp"
+          :layers="LAYERS"
+          :model-labels="MODEL_LABELS"
+          :data-source="SOURCE"
+          :fetch-json="fetchJson"
+          :fetch-bytes="fetchBytes"
+          :style="style"
+          :scheme="scheme"
+          :centroid="centroid"
+          :reduced-motion="reduced"
+          :start="{ layerId: String($route.query.layer ?? 'forecast-rain') }"
+          title="Forecast"
+        >
+          <template #place>
+            <GlobeCountryChip
+              :countries="COUNTRIES"
+              :country="country"
+              @pick="onCountry"
+            />
+          </template>
+          <template #cta>
+            <a class="globe-cta-link" href="#free"
+              ><strong>Free plan, no card</strong
+              ><span>Open this map in your console</span></a
+            >
+          </template>
+          <template #controls="g">
+            <GlobeSegmented
+              :items="g.topics.map((t) => ({ id: t.id, label: t.label }))"
+              :model-value="g.topicId"
+              label="Topic"
+              compact
+              @update:model-value="g.selectTopic"
+            />
+          </template>
+          <template #legend="g">
+            <label class="shell-model"
+              >Model
+              <select
+                :value="g.model"
+                @change="g.setModel(($event.target as HTMLSelectElement).value)"
+              >
+                <option v-for="m in g.models" :key="m" :value="m">
+                  {{ g.modelLabels[m] }}
+                </option>
+              </select>
+            </label>
+          </template>
+          <template #time="g">
+            <GlobeTimeSlider
+              :labels="g.days"
+              :model-value="g.position"
+              :playing="g.playing"
+              @update:model-value="g.setDay"
+              @toggle="g.togglePlay"
+            />
+          </template>
+          <template #detail="{ close }">
+            <div class="demo-panel">
+              <button type="button" class="demo-close" @click="close">
+                Close
+              </button>
+              <h3>Nashik, Maharashtra</h3>
+            </div>
+          </template>
+        </GlobeShell>
+      </div>
+    </ClientOnly>
+  </main>
+</template>
+
+<style>
+  .shell-frame {
+    position: fixed;
+    inset: 0;
+  }
+  .shell-model {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+  }
+  .shell-model select {
+    min-height: 2.75rem;
+  }
+  .demo-panel {
+    padding: 1rem;
+  }
+</style>
