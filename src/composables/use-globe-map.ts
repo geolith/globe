@@ -19,6 +19,7 @@ import type {
 import {
   immersiveCountryZoom,
   immersiveOpening,
+  tapZoom,
   ROTATE_DEGREES_PER_SECOND,
   openingCamera,
   shouldRotate,
@@ -408,6 +409,24 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     });
     created.on('idle', () => readLayers(created));
     wirePointer(created);
+    // From far out a district is a few pixels: a tap that finds none flies
+    // in to the place, so the next tap can open one.
+    created.on('click', (event: MapMouseEvent) => {
+      const fill = districtIds?.fill;
+      const hit =
+        fill !== undefined && created.getLayer(fill) !== undefined
+          ? created.queryRenderedFeatures(event.point, { layers: [fill] })
+              .length > 0
+          : false;
+      const next = tapZoom(created.getZoom(), hit);
+      if (next === null) return;
+      created.flyTo({
+        center: event.lngLat,
+        zoom: next,
+        duration: input.reducedMotion ? 0 : 1200,
+        essential: false,
+      });
+    });
     const stop = (): void => {
       interacted = true;
       stopRotation();

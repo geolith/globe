@@ -53,14 +53,11 @@
     "format:fix": "vp fmt --write",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
-  "dependencies": {
-    "@geoql/v-maplibre": "4.0.2",
-    "reka-ui": "^2.12.0"
-  },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@geoql/maplibre-gl-weather": "^0.2.2",
+    "@geoql/v-maplibre": "^4.0.2",
     "@maplibre/maplibre-gl-style-spec": "^27.1.0",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
@@ -71,6 +68,7 @@
     "is-ci": "^4.1.0",
     "lint-staged": "^17.6.3",
     "maplibre-gl": "^6.21.0",
+    "reka-ui": "^2.12.0",
     "typescript": "^6.0.3",
     "unplugin-vue": "^8.0.1",
     "vite-plus": "catalog:",
@@ -79,7 +77,9 @@
   },
   "peerDependencies": {
     "@geoql/maplibre-gl-weather": "^0.2.2",
+    "@geoql/v-maplibre": "^4.0.2",
     "maplibre-gl": ">=6.21.0",
+    "reka-ui": "^2.12.0",
     "vue": "^3.5.0"
   },
   "devEngines": {

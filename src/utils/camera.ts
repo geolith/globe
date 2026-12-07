@@ -110,3 +110,16 @@ export function immersiveOpening(
     pitch: OPEN_PITCH,
   };
 }
+
+/** Closer than this, districts are big enough to tap one. */
+export const DISTRICT_TAP_ZOOM = 3;
+
+/**
+ * Where a tap takes the camera. From far out a district is a few pixels, so a
+ * tap that finds none flies in to the place at country zoom (the next tap opens
+ * a district); a tap on a district, or close in, leaves the camera alone.
+ */
+export function tapZoom(zoom: number, hitDistrict: boolean): number | null {
+  if (hitDistrict || zoom >= DISTRICT_TAP_ZOOM) return null;
+  return 3.4;
+}

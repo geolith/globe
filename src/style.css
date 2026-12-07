@@ -951,10 +951,13 @@
   inset: 0;
 }
 @container globe (max-width: 47.99rem) {
-  /* The collapsed sheet sits under the map, never over it. */
-  .globe-shell-map,
-  .globe-shell-map.v-map-container {
-    bottom: var(--_peek);
+  /* The collapsed sheet sits under the map, never over it: the map, and with
+     it every corner control, ends where the peek row begins. */
+  .globe-shell .globe-shell-map,
+  .globe-shell .globe-shell-map.v-map-container {
+    position: absolute;
+    inset: 0 0 var(--_peek) 0;
+    height: auto;
   }
 }
 .globe-shell-top {
@@ -993,7 +996,8 @@
   top: 4.25rem;
   left: var(--_gap);
   width: 18rem;
-  max-height: calc(100% - 6rem);
+  /* Never down to the legend: it ends a gap above the bottom-left controls. */
+  max-height: calc(100% - 4.25rem - var(--globe-corner-bl, 0px) - 1.5rem);
   overflow: auto;
   display: flex;
   flex-direction: column;
@@ -1163,4 +1167,24 @@
   position: absolute;
   z-index: 4;
   inset: 4.25rem var(--_gap) auto auto;
+}
+
+/* The library's controls read Tailwind theme names; point them at ours. */
+.globe-shell {
+  --color-card: var(--_solid);
+  --color-card-foreground: var(--_ink);
+  --color-foreground: var(--_ink);
+  --color-muted-foreground: var(--_muted);
+  --color-border: var(--_line);
+  --color-accent: color-mix(in oklch, var(--_ink) 8%, var(--_solid));
+  --color-secondary: color-mix(in oklch, var(--_ink) 8%, var(--_solid));
+  --color-primary: var(--_accent);
+}
+.globe-shell .v-legend-control > :last-child:not(.v-legend-control-content) {
+  padding: 0 0.75rem 0.75rem;
+}
+/* The detail card never covers the call to action, nor the zoom buttons. */
+.globe-shell-top:has(.globe-cta) ~ .globe-shell-card {
+  top: 5.5rem;
+  max-height: calc(100% - 5.5rem - 7rem);
 }
