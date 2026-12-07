@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.6](https://github.com/geolith/globe/compare/v0.3.5...v0.3.6) (2026-12-07)
+
+
+### Bug Fixes
+
+* the map credit is open on load and collapses after 5 s or on a map interaction ([408dd76](https://github.com/geolith/globe/commit/408dd76581a037e75790df788b6f49f50800d622))
+* the map credit is open on load and collapses after 5 s or on a map interaction ([85f9672](https://github.com/geolith/globe/commit/85f96722d1b2cf5a9c4207d3e0e1f9abaab7534a))
+
 ## [0.3.5](https://github.com/geolith/globe/compare/v0.3.4...v0.3.5) (2026-12-07)
 
 
