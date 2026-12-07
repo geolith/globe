@@ -58,7 +58,12 @@
         <path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" />
       </svg>
     </button>
-    <div v-if="open" class="globe-country-pop" role="dialog" aria-label="Country">
+    <div
+      v-if="open"
+      class="globe-country-pop"
+      role="dialog"
+      aria-label="Country"
+    >
       <input
         ref="input"
         v-model="query"
@@ -71,13 +76,24 @@
         @keydown.enter.prevent="shown[0] && pick(shown[0].code)"
       />
       <ul class="globe-country-list" role="listbox">
-        <li v-for="c in shown" :key="c.code" role="option" :aria-selected="c.code === country">
-          <button type="button" class="globe-country-item" @click="pick(c.code)">
+        <li
+          v-for="c in shown"
+          :key="c.code"
+          role="option"
+          :aria-selected="c.code === country"
+        >
+          <button
+            type="button"
+            class="globe-country-item"
+            @click="pick(c.code)"
+          >
             {{ c.name }}
             <span v-if="c.note" class="globe-country-note">{{ c.note }}</span>
           </button>
         </li>
-        <li v-if="shown.length === 0" class="globe-country-empty">No such country</li>
+        <li v-if="shown.length === 0" class="globe-country-empty">
+          No such country
+        </li>
       </ul>
     </div>
   </div>

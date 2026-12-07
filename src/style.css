@@ -793,6 +793,42 @@
   inset: 4rem var(--_gap) auto var(--_gap);
 }
 
+/* A host's one always-visible call to action (a slot, so the globe names no
+   product): top-right, beside the place chip, on every width. */
+.globe-cta {
+  position: absolute;
+  z-index: 4;
+  inset: var(--_gap) var(--_gap) auto auto;
+  max-width: calc(100% - 9.5rem - 2 * var(--_gap));
+}
+.globe-cta-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.875rem;
+  background: var(--_solid);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  border-radius: var(--_radius);
+  text-decoration: none;
+  box-shadow: inset 0 -3px 0 var(--_accent);
+}
+.globe-cta-link strong {
+  font-size: 0.875rem;
+  line-height: 1.1;
+}
+.globe-cta-link span {
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--_muted);
+}
+.globe-cta-link:focus-visible {
+  outline: 2px solid var(--_accent);
+  outline-offset: 2px;
+}
+
 /* Wide: a left rail (≤ 20rem) and the time docked bottom-centre. */
 @container globe (min-width: 44rem) {
   .globe-sheet {

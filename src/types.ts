@@ -152,7 +152,12 @@ export interface GlobeExperienceProps {
   readonly reducedMotion?: boolean;
   /** False holds every read and the map (a page with no pass yet). */
   readonly enabled?: boolean;
-  readonly start?: { readonly layerId?: string; readonly model?: GlobeModel };
+  readonly start?: {
+    readonly layerId?: string;
+    readonly model?: GlobeModel;
+    /** The day on screen, as an index into the run's days. */
+    readonly day?: number;
+  };
   /**
    * The immersive layout: the map is the page, one control cluster floats on it
    * (a bottom sheet on a phone, a rail and a time bar when wide) and the country

@@ -52,7 +52,9 @@
       <button
         type="button"
         class="globe-sheet-grip"
-        :aria-label="detent === 'collapsed' ? 'Open the controls' : 'Close the controls'"
+        :aria-label="
+          detent === 'collapsed' ? 'Open the controls' : 'Close the controls'
+        "
         :aria-expanded="detent !== 'collapsed'"
         @pointerdown="down"
         @pointerup="up"
@@ -61,7 +63,11 @@
         <span aria-hidden="true"></span>
       </button>
       <div class="globe-sheet-row" data-globe-collapsed-row>
-        <button type="button" class="globe-sheet-topic" @click="detent = 'half'">
+        <button
+          type="button"
+          class="globe-sheet-topic"
+          @click="detent = 'half'"
+        >
           {{ topic }}
         </button>
         <span class="globe-sheet-day" data-globe-day-short>{{ day }}</span>

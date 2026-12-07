@@ -360,6 +360,14 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
         unbindDistricts = null;
         project(created);
         wire();
+        // The layers are on the map: that is a map that can be looked at. The
+        // `load` event also waits for every tile of the opening view, which on
+        // a country-zoom opening (many basemap tiles, a busy link) can be many
+        // seconds, with the skeleton's label showing through the field.
+        if (status.value === 'loading') {
+          zoom.value = created.getZoom();
+          status.value = 'ready';
+        }
       });
       created.on('zoom', () => {
         zoom.value = created.getZoom();
@@ -377,6 +385,21 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       // A country in view is a country to look at: the globe turns only when
       // it has no place to show.
       if (centroid !== null && !input.immersive) interacted = true;
+      // An immersive globe with a country opens on it: a short flight in from
+      // the whole planet (the opening is the peak of the visit), then it holds
+      // still. A reader who prefers less motion gets the same place at once.
+      if (centroid !== null && input.immersive) {
+        interacted = true;
+        const aim = immersiveCamera(centroid, rect.width);
+        setTimeout(() => {
+          created.flyTo({
+            center: aim.center,
+            zoom: immersiveCountryZoom(rect.width),
+            duration: 2800,
+            essential: false,
+          });
+        }, 500);
+      }
       if (shouldRotate(input.reducedMotion, interacted)) {
         frame = requestAnimationFrame(rotate);
       }
