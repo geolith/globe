@@ -767,7 +767,11 @@
   display: block;
 }
 .globe-sheet[data-detent='full'] .globe-sheet-body {
-  max-height: 80dvh;
+  max-height: 56dvh;
+}
+.globe-sheet[data-detent='full'] .globe-sheet-controls,
+.globe-sheet[data-detent='full'] .globe-sheet-time {
+  display: none;
 }
 .globe-sheet .globe-toolbar,
 .globe-sheet .globe-exp-dock {
@@ -833,15 +837,24 @@
     flex: 1 1 0;
     padding-inline: 0.5rem;
   }
+  .globe-sheet[data-detent='full'] .globe-sheet-controls {
+    display: flex;
+  }
+  .globe-sheet[data-detent='full'] .globe-sheet-time {
+    display: block;
+  }
   .globe-sheet-time {
     position: absolute;
     z-index: 4;
     inset: auto auto var(--_gap) 50%;
     transform: translateX(-50%);
-    width: min(38rem, calc(100% - 25rem));
+    width: min(38rem, calc(100% - 46rem));
     padding: 0.5rem 0.75rem;
     background: var(--_solid);
     border: 1px solid var(--_line);
+  }
+  .globe-sheet[data-detent='full'] .globe-sheet-time {
+    inset-inline-start: calc(50% - 12rem);
   }
   .globe-sheet-more {
     position: absolute;

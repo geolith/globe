@@ -87,6 +87,8 @@
     // A district's detail lives in the sheet, never further down the page.
     if (props.immersive) detent.value = 'full';
   };
+  // A host (and a test) can open a district's detail without a map tap.
+  defineExpose({ select: pick });
   const shortDay = computed(() => {
     const iso = globe.days.value[Math.round(globe.position.value)];
     return iso ? dayLabel(iso) : '';

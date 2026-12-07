@@ -77,5 +77,11 @@ export function immersiveCamera(
   return { center: centre, zoom: Math.min(zoom, 2.2), pitch: OPEN_PITCH };
 }
 
-/** Where a country is looked at once it is chosen. */
-export const IMMERSIVE_COUNTRY_ZOOM = 3.1;
+/**
+ * Where a country is looked at once it is chosen: close enough that the
+ * district lines are drawn (they fade in from zoom 2.6), and wider panes look
+ * closer (a phone shows a country's width, a desktop its districts).
+ */
+export function immersiveCountryZoom(width: number): number {
+  return Math.min(4.6, Math.max(3.4, 3.4 + 0.45 * Math.log2(width / 393)));
+}

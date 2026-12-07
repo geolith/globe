@@ -12,7 +12,7 @@ import {
 import type { Grid } from '@geoql/maplibre-gl-weather';
 import type { DistrictSource, GlobeDataSource, WindPair } from '../types';
 import {
-  IMMERSIVE_COUNTRY_ZOOM,
+  immersiveCountryZoom,
   ROTATE_DEGREES_PER_SECOND,
   immersiveCamera,
   openingCamera,
@@ -437,7 +437,9 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       const camera = openingCamera(next);
       instance.flyTo({
         center: camera.center,
-        zoom: input.immersive ? IMMERSIVE_COUNTRY_ZOOM : camera.zoom,
+        zoom: input.immersive
+          ? immersiveCountryZoom(instance.getContainer().clientWidth)
+          : camera.zoom,
         speed: 0.8,
         curve: 1.4,
         essential: false,

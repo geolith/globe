@@ -154,6 +154,12 @@ const COUNTRIES = [
   { code: 'br', name: 'Brazil' },
   { code: 'au', name: 'Australia' },
 ];
+const exp = useTemplateRef<{ select: (id: string) => void }>('exp');
+const frame = computed(() => String(route.query.frame ?? ''));
+onMounted(() => {
+  if (route.query.select === '1')
+    setTimeout(() => exp.value?.select('demo-district'), Number(route.query.after ?? 4000));
+});
 const country = ref(String(route.query.country ?? 'in'));
 const picked = ref<readonly [number, number] | null>(null);
 const onCountry = (code: string): void => {
@@ -165,12 +171,14 @@ const onCountry = (code: string): void => {
 <template>
   <main
     class="exp-page"
+    :data-frame="frame"
     :class="{ dark: scheme === 'dark' }"
     :data-scheme="scheme"
   >
     <ClientOnly>
       <div class="exp-frame">
         <GlobeExperience
+          ref="exp"
           :layers="LAYERS"
           :model-labels="MODEL_LABELS"
           :data-source="SOURCE"
@@ -190,6 +198,27 @@ const onCountry = (code: string): void => {
             >Forecasts: NOAA GFS (public domain), ECMWF IFS (CC BY
             4.0).</template
           >
+          <template #panel="{ close }">
+            <div class="demo-panel">
+              <button type="button" class="demo-close" @click="close">Close</button>
+              <h3>Nashik, Maharashtra</h3>
+              <p class="demo-big">42 mm <span>rain, Mon 7 Dec</span></p>
+              <ol class="demo-days">
+                <li v-for="(v, i) in [42, 18, 6, 0, 0, 3, 11]" :key="i">
+                  <span>{{ ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i] }}</span>
+                  <i :style="{ width: v * 2 + 'px' }"></i>{{ v }}
+                </li>
+              </ol>
+              <button type="button" class="demo-dl">Download this district (JSON)</button>
+            </div>
+          </template>
+          <template #more>
+            <div class="demo-panel">
+              <h3>Downloads</h3>
+              <p>India · rainfall, greenness · CSV, Parquet, GeoJSON</p>
+              <button type="button" class="demo-dl">Download country CSV</button>
+            </div>
+          </template>
         </GlobeExperience>
       </div>
     </ClientOnly>
@@ -197,6 +226,26 @@ const onCountry = (code: string): void => {
 </template>
 
 <style>
+  .demo-panel { padding: 1rem; display: grid; gap: 0.5rem; }
+  .demo-panel h3 { margin: 0; font-size: 1rem; }
+  .demo-big { font-size: 2rem; font-weight: 700; margin: 0; }
+  .demo-big span { font-size: 0.8rem; font-weight: 400; color: var(--muted-foreground); }
+  .demo-days { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.8rem; }
+  .demo-days li { display: flex; align-items: center; gap: 0.5rem; }
+  .demo-days span { width: 2rem; color: var(--muted-foreground); }
+  .demo-days i { display: block; height: 8px; background: var(--primary); }
+  .demo-dl, .demo-close { min-height: 2.75rem; border: 1px solid var(--border); background: var(--foreground); color: var(--card); font: inherit; }
+  .demo-close { justify-self: end; background: none; color: var(--foreground); }
+  /* A console frame around the experience: sidebar, top bar, content bleed. */
+  .exp-page[data-frame='console'] .exp-frame { display: grid; grid-template-columns: 15rem 1fr; grid-template-rows: 3.5rem 1fr; height: 100dvh; }
+  .exp-page[data-frame='console'] .exp-frame::before { content: 'geolith cloud'; grid-row: 1 / 3; padding: 1rem; font-size: 0.9rem; font-weight: 700; background: var(--card); border-right: 1px solid var(--border); }
+  .exp-page[data-frame='console'] .exp-frame > * { grid-column: 2; grid-row: 2; min-height: 0; }
+  .exp-page[data-frame='console'] .exp-frame::after { content: 'Data'; grid-column: 2; grid-row: 1; display: flex; align-items: center; padding: 0 1rem; font-weight: 600; border-bottom: 1px solid var(--border); background: var(--background); order: -1; }
+  @media (max-width: 760px) {
+    .exp-page[data-frame='console'] .exp-frame { grid-template-columns: 1fr; }
+    .exp-page[data-frame='console'] .exp-frame::before { display: none; }
+    .exp-page[data-frame='console'] .exp-frame > *, .exp-page[data-frame='console'] .exp-frame::after { grid-column: 1; }
+  }
   body {
     margin: 0;
   }
