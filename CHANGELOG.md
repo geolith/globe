@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/geolith/globe/compare/v0.2.17...v0.3.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* GlobePanel, GlobeTimeSlider, GlobeTimeSliderProps, WorkbenchLayerList, applyOpacity, applyVisibility and canSetOpacity are removed; use VMapPanel, VControlTime, useLayerControl with slotAdapter. Peer @geoql/v-maplibre ^4.1.0.
+
+### Features
+
+* build on @geoql/v-maplibre 4.1.0 (VMapPanel, VControlTime, layer adapters) ([5c2e0d5](https://github.com/geolith/globe/commit/5c2e0d5837626522899dafa9f7e1ef4619a1d124))
+
 ## [0.2.17](https://github.com/geolith/globe/compare/v0.2.16...v0.2.17) (2026-12-07)
 
 
