@@ -32,9 +32,9 @@ const stop = (at: number, hex: string, alpha: number): Anchor => ({
 
 /** Millimetres per day. Dry is transparent; heavy rain is deep and opaque. */
 const RAIN: readonly Anchor[] = [
-  stop(0.5, '#8ecae6', 0),
-  stop(1, '#8ecae6', 0.3),
-  stop(2, '#5bb3e8', 0.5),
+  stop(0.5, '#4f9fe0', 0),
+  stop(1, '#4f9fe0', 0.6),
+  stop(2, '#3f8fe0', 0.62),
   stop(5, '#2f8fe0', 0.65),
   stop(10, '#2563d1', 0.75),
   stop(20, '#4a3fc4', 0.82),
@@ -62,8 +62,8 @@ const TEMPERATURE: readonly Anchor[] = [
 const WIND: readonly Anchor[] = [
   stop(0, '#9ad0e0', 0),
   stop(3, '#9ad0e0', 0.1),
-  stop(6, '#7fc9c0', 0.2),
-  stop(10, '#b7d96a', 0.28),
+  stop(6, '#5fb8a8', 0.3),
+  stop(10, '#a6cf4f', 0.4),
   stop(15, '#f2c14e', 0.36),
   stop(20, '#ef8a3d', 0.44),
   stop(30, '#d6453a', 0.52),
