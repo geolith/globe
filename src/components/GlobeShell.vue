@@ -8,12 +8,20 @@
     VSky,
   } from '@geoql/v-maplibre';
   import type { GradientLegendItem } from '@geoql/v-maplibre';
+  import '@geoql/v-maplibre/style.css';
   import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
-  import type { GlobeShellProps } from '../types';
   import type { GlobePoint } from '../composables/use-globe-map';
   import { useGlobeMap } from '../composables/use-globe-map';
   import { useGlobeExperience } from '../composables/use-globe-experience';
   import { immersiveOpening } from '../utils/camera';
+  import {
+    initialLayers,
+    setLayer,
+    setOpacity,
+    setVisible,
+    showTopic,
+  } from '../utils/layer-model';
+  import type { GlobeLayers, GlobeLayerSlot, GlobeShellProps } from '../types';
   import { englishLabels } from '../utils/labels';
   import { dayLabel, runLabel } from '../utils/dates';
   import GlobePanel from './GlobePanel.vue';
@@ -58,6 +66,28 @@
   });
 
   const host = ref<HTMLElement | null>(null);
+
+  // What is drawn: one field (the topic on screen), one district layer (a host
+  // draws its own colours and names it here), particles and outlines, each with
+  // its own visibility and opacity. The topic choice drives the field; Wind
+  // brings its particles, another topic takes them away.
+  const topicField = (): string =>
+    globe.windTopic.value ? 'wind' : (globe.topic.value?.id ?? 'none');
+  const look = ref<GlobeLayers>(showTopic(initialLayers(null), topicField()));
+  watch(
+    () => topicField(),
+    (field) => {
+      look.value = showTopic(look.value, field);
+    },
+  );
+  // The wind grids load while particles are on, whatever the field is.
+  watch(
+    () => look.value.particles.visible,
+    (on) => {
+      if (!globe.windTopic.value) globe.overlay.value = on;
+    },
+    { immediate: true },
+  );
   const point = ref<GlobePoint | null>(null);
   const selected = ref<string | null>(null);
   const panelOpen = ref<boolean | undefined>(undefined);
@@ -89,7 +119,8 @@
     mix: globe.mix,
     palette: () => globe.palette.value,
     wind: globe.wind,
-    particles: () => globe.particles.value,
+    particles: () => look.value.particles.visible && !props.reducedMotion,
+    look: () => look.value,
     district: computed(() => props.district),
     // VMap makes the map; this composable only adopts and wires it.
     mountWhen: computed(() => false),
@@ -187,6 +218,20 @@
 
   /** What every slot receives: the state and the actions of the globe. */
   const api = computed(() => ({
+    /** The MapLibre map VMap made (null until it is ready), for a host's own layers. */
+    map: map.map.value,
+    /** Visibility and opacity per slot: field, district, particles, outlines. */
+    layers: look.value,
+    setVisible: (slot: GlobeLayerSlot, visible: boolean) => {
+      look.value = setVisible(look.value, slot, visible);
+    },
+    setOpacity: (slot: GlobeLayerSlot, opacity: number) => {
+      look.value = setOpacity(look.value, slot, opacity);
+    },
+    /** Name the host's district layer (one at a time); null empties the slot. */
+    setDistrictLayer: (id: string | null) => {
+      look.value = setLayer(look.value, 'district', id);
+    },
     topics: globe.topics,
     topicId: globe.topic.value?.id ?? '',
     topicLabel: globe.topic.value?.label ?? '',
@@ -225,7 +270,12 @@
     },
   }));
 
-  defineExpose({ select: pick, closeDetail: () => closeDetail() });
+  defineExpose({
+    select: pick,
+    closeDetail: () => closeDetail(),
+    map: map.map,
+    layers: look,
+  });
 </script>
 
 <template>
