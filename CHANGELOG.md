@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.3](https://github.com/geolith/globe/compare/v0.3.2...v0.3.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* day-first dates, peek-row play, chosen district above the sheet, themed time thumb ([256a3d8](https://github.com/geolith/globe/commit/256a3d807f3536aae916352ac485abcd62ccb44a))
+* day-first dates, peek-row play, chosen district above the sheet, themed time thumb ([576735a](https://github.com/geolith/globe/commit/576735a6b48c62d77d38116c08954b2ec6ec5355))
+
 ## [0.3.2](https://github.com/geolith/globe/compare/v0.3.1...v0.3.2) (2026-12-07)
 
 
