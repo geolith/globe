@@ -989,31 +989,25 @@
   border: 1px solid var(--_line);
 }
 
-/* The panel (mapcn-vue MapPanel's layout). */
-.globe-panel-side {
-  position: absolute;
-  z-index: 4;
+/* The library panel (VMapPanel) in the product's voice: square, solid,
+   hairline, our tokens instead of the library's shadcn defaults. */
+.globe-shell .v-map-panel,
+.globe-shell .v-map-panel-peek,
+.globe-shell .v-map-panel-toggle {
+  --color-background: var(--_solid);
+  --color-foreground: var(--_ink);
+  --color-border: var(--_line);
+  --color-muted-foreground: var(--_muted);
+  --radius: 0;
+}
+.globe-shell .v-map-panel.is-side {
   top: 4.25rem;
   left: var(--_gap);
-  width: 18rem;
   /* Never down to the legend: it ends a gap above the bottom-left controls. */
   max-height: calc(100% - 4.25rem - var(--globe-corner-bl, 0px) - 1.5rem);
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem;
-  background: var(--_solid);
-  border: 1px solid var(--_line);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
 }
-.globe-panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.globe-panel-title {
+.globe-shell .v-map-panel-title {
   margin: 0;
   font-family: ui-monospace, monospace;
   font-size: 0.6875rem;
@@ -1021,104 +1015,26 @@
   text-transform: uppercase;
   color: var(--_muted);
 }
-.globe-panel-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  background: rgb(0 0 0 / 0.4);
+.globe-shell .v-map-panel-close,
+.globe-shell .v-map-panel-handle-button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
 }
-.globe-panel-sheet {
-  position: absolute;
-  z-index: 6;
-  inset: auto 0 0 0;
-  max-height: var(--_peek);
-  overflow: hidden;
-  background: var(--_solid);
-  border-top: 1px solid var(--_line);
-}
-.globe-panel-sheet.is-open {
-  max-height: 70%;
-  overflow-y: auto;
-}
-.globe-panel-grip {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 1.25rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.globe-panel-grip span {
-  width: 2.5rem;
-  height: 0.25rem;
-  background: var(--_line);
-}
-.globe-panel-sheet .globe-panel-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 0 1rem 0.5rem;
-  background: var(--_solid);
-  border-bottom: 1px solid var(--_line);
-}
-.globe-panel-body {
+.globe-shell .v-map-panel-body {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 0.75rem 1rem 1rem;
-}
-.globe-panel-close {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 0;
-  background: none;
-  color: var(--_ink);
-  cursor: pointer;
-}
-.globe-panel-close svg {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-.globe-panel-peek {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  height: calc(var(--_peek) - 1.25rem);
-  padding: 0 0.75rem;
 }
 .globe-peek-topic {
   flex: 1;
-  min-height: 2.75rem;
-  border: 0;
-  background: none;
   color: var(--_ink);
-  font: inherit;
   font-weight: 700;
   text-align: left;
-  cursor: pointer;
 }
 .globe-peek-day {
+  margin-left: 0.75rem;
   color: var(--_muted);
   font-size: 0.875rem;
-}
-.globe-peek-play {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 0;
-  background: var(--_ink);
-  color: var(--_solid);
-  cursor: pointer;
-}
-.globe-peek-play svg {
-  width: 1.125rem;
-  height: 1.125rem;
-  fill: currentColor;
 }
 
 /* The library's controls in the product's voice: square, solid, hairline. */
@@ -1130,10 +1046,29 @@
   border: 1px solid var(--_line);
   box-shadow: none;
 }
+/* MapLibre's native controls (zoom, compass, scale) take every colour from
+   our tokens in both schemes: stock CSS gives them white fills, a #ddd rule
+   between buttons, a blue glow for focus and a 2px dark-or-light scale rule
+   that glares on a dark surface. */
 .globe-shell .maplibregl-ctrl-group button {
   width: 2.75rem;
   height: 2.75rem;
+  background-color: var(--_solid);
+  color: var(--_ink);
 }
+.globe-shell .maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--_line);
+}
+.globe-shell .maplibregl-ctrl-group button:not(:disabled):hover {
+  background-color: color-mix(in oklch, var(--_ink) 8%, var(--_solid));
+}
+.globe-shell .maplibregl-ctrl button:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--_accent);
+  outline-offset: -2px;
+}
+/* The stock icons are dark (#333) pictures; on a dark surface they turn
+   light. */
 .globe-shell.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
   filter: invert(1);
 }
@@ -1150,7 +1085,10 @@
 .globe-shell .maplibregl-ctrl-scale {
   background: var(--_solid);
   color: var(--_ink);
-  border-color: var(--_ink);
+  /* The panels' hairline, not the stock 2px rule in the text colour. */
+  border: 1px solid var(--_line);
+  border-top: 0;
+  padding: 0 0.375rem;
 }
 @container globe (max-width: 47.99rem) {
   .globe-shell .maplibregl-ctrl-bottom-left .v-legend-control {
@@ -1187,4 +1125,36 @@
 .globe-shell-top:has(.globe-cta) ~ .globe-shell-card {
   top: 5.5rem;
   max-height: calc(100% - 5.5rem - 7rem);
+}
+
+/* The phone's legend strip: one slim line above the peek row, the map's
+   bottom edge, never its centre. */
+.globe-legend-strip {
+  position: absolute;
+  z-index: 5;
+  left: var(--_gap);
+  right: var(--_gap);
+  bottom: calc(var(--_peek) + 0.5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 1.75rem;
+  padding: 0 0.5rem;
+  background: var(--_solid);
+  border: 1px solid var(--_line);
+  color: var(--_ink);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.globe-legend-strip-bar {
+  flex: 1;
+  height: 0.5rem;
+}
+.globe-legend-strip-end {
+  white-space: nowrap;
+}
+/* The library's peek row is exactly the height the map leaves it. */
+.globe-shell .v-map-panel-peek {
+  box-sizing: border-box;
+  min-height: var(--_peek);
 }

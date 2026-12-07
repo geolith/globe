@@ -1,11 +1,12 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, ref, watch } from 'vue';
+  import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
   import {
     VControlLegend,
     VControlNavigation,
     VControlScale,
     VMap,
     VSky,
+    VMapPanel,
   } from '@geoql/v-maplibre';
   import type { GradientLegendItem } from '@geoql/v-maplibre';
   import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
@@ -23,7 +24,6 @@
   import type { GlobeLayers, GlobeLayerSlot, GlobeShellProps } from '../types';
   import { englishLabels } from '../utils/labels';
   import { dayLabel, runLabel } from '../utils/dates';
-  import GlobePanel from './GlobePanel.vue';
   import GlobeLegend from './GlobeLegend.vue';
 
   /**
@@ -91,8 +91,19 @@
   const point = ref<GlobePoint | null>(null);
   const selected = ref<string | null>(null);
   const panelOpen = ref<boolean | undefined>(undefined);
-  const panel = ref<{ narrow: boolean } | null>(null);
-  const narrow = computed(() => panel.value?.narrow ?? false);
+  // The library panel's breakpoint (768 px): below it the panel is a bottom
+  // sheet, and an open area is the sheet's whole state.
+  const narrow = ref(false);
+  let narrowQuery: MediaQueryList | null = null;
+  const onNarrow = (): void => {
+    narrow.value = narrowQuery?.matches ?? false;
+  };
+  onMounted(() => {
+    narrowQuery = globalThis.matchMedia?.('(max-width: 767px)') ?? null;
+    onNarrow();
+    narrowQuery?.addEventListener('change', onNarrow);
+  });
+  onBeforeUnmount(() => narrowQuery?.removeEventListener('change', onNarrow));
 
   const pick = (areaId: string): void => {
     selected.value = areaId;
@@ -204,6 +215,16 @@
       minLabel: first ? `${first.label} ${legend.unit}` : legend.unit,
       maxLabel: last?.label ?? '',
     };
+  });
+
+  /** The phone's one-line legend: the colours as a CSS gradient, min, max. */
+  const stripGradient = computed((): string => {
+    const legend = globe.legend.value;
+    if (legend === null) return '';
+    const stops = legend.stops.map(
+      (s) => `${s.color} ${Math.round(s.at * 100)}%`,
+    );
+    return `linear-gradient(to right, ${stops.join(', ')})`;
   });
 
   let readyTold = false;
@@ -337,8 +358,9 @@
         :options="{ showCompass: false }"
       />
       <VControlScale position="bottom-right" />
+      <!-- A phone has the legend strip and the sheet's legend instead. -->
       <VControlLegend
-        v-if="legendItem"
+        v-if="legendItem && !narrow"
         type="gradient"
         position="bottom-left"
         :layer-ids="['globe-field']"
@@ -349,6 +371,21 @@
       </VControlLegend>
     </VMap>
 
+    <!-- A phone never shows the colours without their meaning: one slim line
+         above the peek row (the full legend is in the sheet). -->
+    <div
+      v-if="narrow && legendItem && !detailSheet"
+      class="globe-legend-strip"
+      data-globe-legend-strip
+    >
+      <span class="globe-legend-strip-end">{{ legendItem.minLabel }}</span>
+      <span
+        class="globe-legend-strip-bar"
+        aria-hidden="true"
+        :style="{ backgroundImage: stripGradient }"
+      />
+      <span class="globe-legend-strip-end">{{ legendItem.maxLabel }}</span>
+    </div>
     <div class="globe-shell-top">
       <div class="globe-shell-place"><slot name="place" v-bind="api" /></div>
       <div v-if="$slots['cta']" class="globe-cta" data-globe-cta>
@@ -376,28 +413,27 @@
       </button>
     </p>
 
-    <GlobePanel ref="panel" v-model:open="panelOpen" :title="title">
+    <VMapPanel
+      v-model:open="panelOpen"
+      class="globe-shell-panel"
+      :title="detailSheet ? '' : title"
+      peek
+      width="18rem"
+      :open-label="title ? `Open ${title}` : 'Open the map controls'"
+      close-label="Close"
+    >
       <template v-if="detailSheet && selected" #header>
         <slot name="detail-header" :area-id="selected">
-          <h3 class="globe-panel-title">{{ title }}</h3>
+          <h3 class="v-map-panel-title">{{ title }}</h3>
         </slot>
       </template>
-      <template #peek="{ open: openPanel }">
-        <button type="button" class="globe-peek-topic" @click="openPanel()">
-          {{ api.topicLabel }}
-        </button>
+      <!-- The one-row bar: the library makes the whole row the open button,
+           so it carries words only (topic and day); play is in the sheet. -->
+      <template #peek>
+        <span class="globe-peek-topic" data-globe-collapsed-row>{{
+          api.topicLabel
+        }}</span>
         <span class="globe-peek-day" data-globe-day-short>{{ shortDay }}</span>
-        <button
-          type="button"
-          class="globe-peek-play"
-          :aria-label="api.playing ? 'Pause' : 'Play the week'"
-          @click="api.togglePlay()"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path v-if="api.playing" d="M7 5h4v14H7zM13 5h4v14h-4z" />
-            <path v-else d="M8 5v14l11-7z" />
-          </svg>
-        </button>
       </template>
       <div v-if="!detailSheet" class="globe-shell-controls">
         <slot name="controls" v-bind="api" />
@@ -422,7 +458,7 @@
         <slot name="detail" :area-id="selected" :close="closeDetail" />
       </div>
       <slot name="more" v-bind="api" />
-    </GlobePanel>
+    </VMapPanel>
     <aside
       v-if="selected && !narrow"
       class="globe-shell-card"

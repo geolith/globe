@@ -12,18 +12,18 @@ test('a phone sheet shows the area alone, with one close', async ({
     .locator('[data-globe-status="ready"]')
     .waitFor({ timeout: 30_000 });
   await page
-    .locator('[data-globe-sheet] .demo-panel')
+    .locator('.v-map-panel.is-sheet .demo-panel')
     .waitFor({ timeout: 15_000 });
-  const sheet = page.locator('[data-globe-sheet]');
+  const sheet = page.locator('.v-map-panel.is-sheet');
   await expect(sheet.locator('[data-demo-detail-title]')).toHaveText(
     'Nashik, Maharashtra',
   );
-  await expect(sheet.locator('.globe-panel-title')).toHaveCount(0);
+  await expect(sheet.locator('.v-map-panel-title')).toHaveCount(0);
   await expect(sheet.locator('.globe-shell-controls')).toHaveCount(0);
   await expect(sheet.locator('.globe-shell-time')).toHaveCount(0);
   await expect(sheet.locator('.globe-shell-sheet-legend')).toHaveCount(0);
   // The sheet's own close (its head) closes the area; the host adds none.
-  const close = sheet.locator('.globe-panel-head button[aria-label="Close"]');
+  const close = sheet.locator('.v-map-panel-header .v-map-panel-close');
   await expect(close).toHaveCount(1);
   await close.click();
   await expect(sheet.locator('.demo-panel')).toHaveCount(0);
