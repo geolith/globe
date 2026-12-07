@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.14](https://github.com/geolith/globe/compare/v0.2.13...v0.2.14) (2026-12-07)
+
+
+### Bug Fixes
+
+* nothing covers a map control; a far tap flies in to the place ([913dc8a](https://github.com/geolith/globe/commit/913dc8a3a30aa24fd7069a23dc3b23a55bbe5193))
+* peers for the map library and reka-ui, nothing covers a map control, a far tap flies in ([b8c30e7](https://github.com/geolith/globe/commit/b8c30e7f033f70a8e67dcd9838b7554ba2ba8b38))
+* the map library and reka-ui are peers, so a host never gets a second copy ([c0a6a34](https://github.com/geolith/globe/commit/c0a6a34ee79824ef1d275576d32a00d6c7895e75))
+
 ## [0.2.13](https://github.com/geolith/globe/compare/v0.2.12...v0.2.13) (2026-12-07)
 
 
