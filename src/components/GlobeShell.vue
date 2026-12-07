@@ -225,23 +225,55 @@
     set();
   };
   onBeforeUnmount(() => corner?.disconnect());
-  // MapLibre opens a compact credit on load; the shell keeps it closed (one
-  // tap opens it), so the sources never lie across the map as a long line.
-  const closeCredit = (instance: MapLibreMap): void => {
-    const close = (): void => {
+  // The credit (OSMF Attribution Guidelines): open on load so nobody has to
+  // interact to see it, collapsed to its (i) button after five seconds or at
+  // once on the first map interaction, reopened by that button.
+  const CREDIT_OPEN_MS = 5000;
+  let creditTimer: ReturnType<typeof setTimeout> | null = null;
+  const showCredit = (instance: MapLibreMap): void => {
+    const find = (): HTMLElement | null =>
       instance
         .getContainer()
-        .querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')
-        ?.classList.remove('maplibregl-compact-show');
-      host.value?.setAttribute('data-credit-closed', '');
+        .querySelector<HTMLElement>(
+          '.maplibregl-ctrl-attrib.maplibregl-compact',
+        );
+    const setOpen = (el: HTMLElement, open: boolean): void => {
+      el.classList.toggle('maplibregl-compact-show', open);
+      if (open) el.setAttribute('open', '');
+      else el.removeAttribute('open');
     };
-    close();
-    instance.once('idle', close);
+    const collapse = (): void => {
+      if (creditTimer !== null) clearTimeout(creditTimer);
+      creditTimer = null;
+      const el = find();
+      if (el) setOpen(el, false);
+      instance.off('dragstart', collapse);
+      instance.off('zoomstart', onZoom);
+      instance.off('click', collapse);
+    };
+    // A zoom the shell makes itself (the opening, fly-to) is not the reader's.
+    const onZoom = (event: { originalEvent?: unknown }): void => {
+      if (event.originalEvent) collapse();
+    };
+    const start = (): boolean => {
+      const el = find();
+      if (!el) return false;
+      setOpen(el, true);
+      creditTimer = setTimeout(collapse, CREDIT_OPEN_MS);
+      instance.on('dragstart', collapse);
+      instance.on('zoomstart', onZoom);
+      instance.on('click', collapse);
+      return true;
+    };
+    if (!start()) instance.once('idle', () => void start());
   };
+  onBeforeUnmount(() => {
+    if (creditTimer !== null) clearTimeout(creditTimer);
+  });
   const loaded = (instance: MapLibreMap): void => {
     map.adopt(instance, true);
     watchCorner(instance);
-    closeCredit(instance);
+    showCredit(instance);
   };
   onBeforeUnmount(() => map.dispose());
 
