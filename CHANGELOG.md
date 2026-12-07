@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.17](https://github.com/geolith/globe/compare/v0.2.16...v0.2.17) (2026-12-07)
+
+
+### Bug Fixes
+
+* the phone sheet shows an open area alone, and particles keep their trails ([cddd8ae](https://github.com/geolith/globe/commit/cddd8ae23b0385bd8430f4bc7020d8387a9b3bc6))
+* wind particles keep their trails on an opacity change ([d3d39ba](https://github.com/geolith/globe/commit/d3d39ba7b15464bcd4c6c23d842393c90782d84c))
+
 ## [0.2.16](https://github.com/geolith/globe/compare/v0.2.15...v0.2.16) (2026-12-07)
 
 
