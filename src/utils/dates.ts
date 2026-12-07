@@ -6,17 +6,31 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
  */
 const at = (iso: string): Date => new Date(`${iso}T12:00:00Z`);
 
-/** `Sat 5 Dec`: the slider's caption, in the reader's own language. */
+/**
+ * The parts of a date in one fixed order: weekday, day, month. The names are
+ * the reader's language; the order is not (an en-US reader would otherwise
+ * see `Sat Dec 5` on one screen and `Sat 5 Dec` on another).
+ */
+function dayParts(
+  iso: string,
+  length: 'short' | 'long',
+  locale?: string,
+): string {
+  const parts = new Intl.DateTimeFormat(locale, {
+    weekday: length,
+    day: 'numeric',
+    month: length,
+    timeZone: 'UTC',
+  }).formatToParts(at(iso));
+  const part = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((p) => p.type === type)?.value ?? '';
+  return `${part('weekday')} ${part('day')} ${part('month')}`;
+}
+
+/** `Sat 5 Dec`: the one day caption, day before month in every locale. */
 export function dayLabel(iso: string, locale?: string): string {
   if (!DAY.test(iso)) return iso;
-  return new Intl.DateTimeFormat(locale, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  })
-    .format(at(iso))
-    .replace(',', '');
+  return dayParts(iso, 'short', locale);
 }
 
 const RUN = /^(\d{4}-\d{2}-\d{2})T(\d{2})Z$/;
@@ -38,15 +52,7 @@ export function runLabel(run: string, locale?: string): string {
 /** The long form for a screen reader and a tooltip, naming the clock. */
 export function dayLong(iso: string, locale?: string): string {
   if (!DAY.test(iso)) return iso;
-  const text = new Intl.DateTimeFormat(locale, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'UTC',
-  })
-    .format(at(iso))
-    .replace(',', '');
-  return `${text} (UTC day)`;
+  return `${dayParts(iso, 'long', locale)} (UTC day)`;
 }
 
 /**

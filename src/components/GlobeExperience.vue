@@ -261,6 +261,7 @@
               :steps="daySteps"
               :model-value="Math.round(globe.position.value)"
               :interval="1200"
+              :max-tick-labels="2"
               @update:model-value="
                 interacted('day');
                 globe.setDay($event);
@@ -344,6 +345,7 @@
               :steps="daySteps"
               :model-value="Math.round(globe.position.value)"
               :interval="1200"
+              :max-tick-labels="2"
               @update:model-value="globe.setDay"
             />
             <GlobeDockFoot :stamp="stamp" :note="partialNote">

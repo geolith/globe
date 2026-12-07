@@ -20,11 +20,13 @@ export function areaIdOf(
   return typeof id === 'string' && AREA_ID.test(id) ? id : null;
 }
 
-/** The two layers a district source needs: a hit area and its outline. */
+/** A district source's layers: a hit area, its outline, the chosen one's. */
 export interface DistrictLayerIds {
   readonly sourceId: string;
   readonly fill: string;
   readonly line: string;
+  /** A firm outline around the chosen district only, at every zoom. */
+  readonly chosen: string;
 }
 
 /** The page's own scheme: the lines are ink on light and chalk on dark. */
@@ -58,6 +60,7 @@ export function addDistrictLayers(
   const sourceId = `globe-districts-${country}`;
   const fill = `${sourceId}-fill`;
   const line = `${sourceId}-line`;
+  const chosen = `${sourceId}-chosen`;
   const ink = INK[scheme];
   if (!map.getSource(sourceId)) {
     map.addSource(sourceId, {
@@ -119,13 +122,63 @@ export function addDistrictLayers(
       beforeId,
     );
   }
-  return { sourceId, fill, line };
+  if (!map.getLayer(chosen)) {
+    map.addLayer(
+      {
+        id: chosen,
+        type: 'line',
+        source: sourceId,
+        'source-layer': AREA_SOURCE_LAYER,
+        paint: {
+          'line-color': `rgb(${ink})`,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 2, 1.5, 7, 2.5],
+          'line-opacity': [
+            'case',
+            ['boolean', ['feature-state', 'chosen'], false],
+            1,
+            0,
+          ],
+        },
+      },
+      beforeId,
+    );
+  }
+  return { sourceId, fill, line, chosen };
+}
+
+// The chosen district per map: a click and a host's own choice (a link) mark
+// the same one.
+const chosenOn = new WeakMap<MapLibreMap, { source: string; id: string }>();
+
+/** Marks one district as chosen (or none), unmarking the one before. */
+export function markChosen(
+  map: MapLibreMap,
+  sourceId: string,
+  areaId: string | null,
+): void {
+  const before = chosenOn.get(map);
+  if (before && map.getSource(before.source))
+    map.setFeatureState(
+      { source: before.source, sourceLayer: AREA_SOURCE_LAYER, id: before.id },
+      { chosen: false },
+    );
+  chosenOn.delete(map);
+  if (areaId === null || !map.getSource(sourceId)) return;
+  map.setFeatureState(
+    { source: sourceId, sourceLayer: AREA_SOURCE_LAYER, id: areaId },
+    { chosen: true },
+  );
+  chosenOn.set(map, { source: sourceId, id: areaId });
 }
 
 /** Removes a country's district layers and source, when they are there. */
 export function removeDistrictLayers(map: MapLibreMap, country: string): void {
   const sourceId = `globe-districts-${country}`;
-  for (const id of [`${sourceId}-line`, `${sourceId}-fill`]) {
+  for (const id of [
+    `${sourceId}-chosen`,
+    `${sourceId}-line`,
+    `${sourceId}-fill`,
+  ]) {
     if (map.getLayer(id)) map.removeLayer(id);
   }
   if (map.getSource(sourceId)) map.removeSource(sourceId);
@@ -148,8 +201,7 @@ export function bindDistrictClicks(
 ): () => void {
   const sourceId = fill.replace(/-fill$/, '');
   let hovered: string | null = null;
-  let chosen: string | null = null;
-  const mark = (id: string | null, key: 'hover' | 'chosen', on: boolean) => {
+  const mark = (id: string | null, key: 'hover', on: boolean) => {
     if (id === null) return;
     map.setFeatureState(
       { source: sourceId, sourceLayer: AREA_SOURCE_LAYER, id },
@@ -161,9 +213,7 @@ export function bindDistrictClicks(
   }): void => {
     const id = areaIdOf(event.features?.[0]?.properties ?? null);
     if (id === null) return;
-    mark(chosen, 'chosen', false);
-    chosen = id;
-    mark(chosen, 'chosen', true);
+    markChosen(map, sourceId, id);
     onSelect(id);
   };
   const move = (event: {
