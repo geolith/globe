@@ -4,6 +4,7 @@
     VControlLegend,
     VControlNavigation,
     VControlScale,
+    VControlAttribution,
     VMap,
     VSky,
     VMapPanel,
@@ -43,6 +44,7 @@
     enabled: true,
     start: undefined,
     navigation: true,
+    attribution: undefined,
   });
 
   const emit = defineEmits<{
@@ -358,6 +360,12 @@
         :options="{ showCompass: false }"
       />
       <VControlScale position="bottom-right" />
+      <!-- The sources, named on the map (compact: one tap shows the text). -->
+      <VControlAttribution
+        v-if="attribution && attribution.length > 0"
+        position="bottom-right"
+        :options="{ compact: true, customAttribution: [...attribution] }"
+      />
       <!-- A phone has the legend strip and the sheet's legend instead. -->
       <VControlLegend
         v-if="legendItem && !narrow"
