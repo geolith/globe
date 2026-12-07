@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.15](https://github.com/geolith/globe/compare/v0.2.14...v0.2.15) (2026-12-07)
+
+
+### Features
+
+* map workbench parts (layer list, gallery, point panel, basemap card, stacking, view address, opacity bridge) ([7674c6e](https://github.com/geolith/globe/commit/7674c6e414de638aa5a6b479b04eec2822d28d31))
+* workbench layer list, gallery, point panel and basemap card ([3cfbddb](https://github.com/geolith/globe/commit/3cfbddbb7314cb53c234f34cbb8d57d4def283f9))
+* workbench opacity scales a layer's own paint ([f82e4cc](https://github.com/geolith/globe/commit/f82e4cc50a6d95ad7ded662b1e0df00097dbab0e))
+* workbench stacking rule, view address and opacity bridge ([fa84e79](https://github.com/geolith/globe/commit/fa84e79d98053cb8845242f56b2f1915c0305270))
+
+
+### Bug Fixes
+
+* a layer that is off shows no opacity, so the list stays short ([7323d8d](https://github.com/geolith/globe/commit/7323d8de99521762188b9818d8076832ad375e5a))
+* the basemap card names its choice basemap, not the reserved style ([522566d](https://github.com/geolith/globe/commit/522566d619a70eb9317e2c6d7d389fdebaf81de9))
+
 ## [0.2.14](https://github.com/geolith/globe/compare/v0.2.13...v0.2.14) (2026-12-07)
 
 
