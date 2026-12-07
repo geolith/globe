@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@geolith/globe": "workspace:*",
-    "@geoql/maplibre-gl-weather": "^0.2.2",
+    "@geoql/maplibre-gl-weather": "^0.2.3",
     "h3": "^1.15.11",
     "maplibre-gl": "^6.21.0",
     "nuxt": "^4.7.1",

@@ -182,8 +182,8 @@ importers:
         specifier: ^21.3.0
         version: 21.3.0
       '@geoql/maplibre-gl-weather':
-        specifier: ^0.2.2
-        version: 0.2.2(maplibre-gl@6.21.0)
+        specifier: ^0.2.3
+        version: 0.2.3(maplibre-gl@6.21.0)
       '@geoql/v-maplibre':
         specifier: ^4.0.2
         version: 4.0.2(vue@3.5.47(typescript@6.0.3))
@@ -242,8 +242,8 @@ importers:
         specifier: workspace:*
         version: link:..
       '@geoql/maplibre-gl-weather':
-        specifier: ^0.2.2
-        version: 0.2.2(maplibre-gl@6.21.0)
+        specifier: ^0.2.3
+        version: 0.2.3(maplibre-gl@6.21.0)
       h3:
         specifier: ^1.15.11
         version: 1.15.11
@@ -688,8 +688,8 @@ packages:
     peerDependencies:
       vue: '>=3.3.0'
 
-  '@geoql/maplibre-gl-weather@0.2.2':
-    resolution: {integrity: sha512-qg8ccEpcmddkjxvyrN0vtG8xK78WtAKdXMOOSgsxBqNTGCAH6rnX3vxB/7ScpjTU45qNydAnUE1bu3jWfIU4jQ==}
+  '@geoql/maplibre-gl-weather@0.2.3':
+    resolution: {integrity: sha512-0ajo6dyB3JOeBlpLupc+5l0O3GMlinT7rGsB8c3t4tAxGMbiPtfNHZ3d+R3sBCvYl/q2J9q3EPYFsIGAKNeGjw==}
     engines: {node: '>=24.0.0'}
     peerDependencies:
       maplibre-gl: '>=6.21.0'
@@ -4671,7 +4671,7 @@ snapshots:
       '@floating-ui/utils': 0.2.12
       vue: 3.5.47(typescript@6.0.3)
 
-  '@geoql/maplibre-gl-weather@0.2.2(maplibre-gl@6.21.0)':
+  '@geoql/maplibre-gl-weather@0.2.3(maplibre-gl@6.21.0)':
     dependencies:
       maplibre-gl: 6.21.0
 
