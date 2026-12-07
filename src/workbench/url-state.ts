@@ -56,7 +56,7 @@ function ownOpacity(layer: WorkbenchLayer): number {
  * `layers`, an unknown id or panel is dropped, an opacity is clamped to 0–100,
  * and two layers of one exclusive slot keep the first.
  */
-export function readView(
+export function readWorkbenchView(
   query: QueryInput,
   layers: readonly WorkbenchLayer[],
   defaults: readonly string[],
@@ -87,7 +87,7 @@ export function readView(
 }
 
 /** The address of a view: only what differs from the defaults is written. */
-export function writeView(
+export function writeWorkbenchView(
   view: WorkbenchView,
   layers: readonly WorkbenchLayer[],
   defaults: readonly string[],

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vite-plus/test';
 import type { WorkbenchLayer, WorkbenchView } from '../src/workbench/types';
-import { readView, writeView } from '../src/workbench/url-state';
+import {
+  readWorkbenchView,
+  writeWorkbenchView,
+} from '../src/workbench/url-state';
 
 const LAYERS: readonly WorkbenchLayer[] = [
   { id: 'rain', title: 'Rain', group: 'Forecast', slot: 'field', opacity: 0.8 },
@@ -18,7 +21,7 @@ const DEFAULTS = ['rain', 'lines'];
 
 describe('the view in the address', () => {
   it('an empty address is the default set and nothing else', () => {
-    expect(readView({}, LAYERS, DEFAULTS)).toEqual({
+    expect(readWorkbenchView({}, LAYERS, DEFAULTS)).toEqual({
       layers: ['rain', 'lines'],
       opacity: {},
       options: {},
@@ -30,7 +33,7 @@ describe('the view in the address', () => {
   });
 
   it('reads the public page hand-over: layer, place, day', () => {
-    const view = readView(
+    const view = readWorkbenchView(
       { layer: 'temp', place: 'in', day: '2026-12-09' },
       LAYERS,
       DEFAULTS,
@@ -41,7 +44,7 @@ describe('the view in the address', () => {
   });
 
   it('reads layers, opacity per layer, options and the panel', () => {
-    const view = readView(
+    const view = readWorkbenchView(
       {
         layers: 'lines,rain,wind',
         opacity: 'rain:45,lines:100',
@@ -60,7 +63,7 @@ describe('the view in the address', () => {
   });
 
   it('forgives what it cannot use (Postel): bad ids, numbers, panels, days', () => {
-    const view = readView(
+    const view = readWorkbenchView(
       {
         layers: 'rain,ghost,temp',
         opacity: 'rain:150,lines:-3,temp:x,ghost:20',
@@ -80,7 +83,9 @@ describe('the view in the address', () => {
   });
 
   it('an explicit empty list is an empty map, not the defaults', () => {
-    expect(readView({ layers: '' }, LAYERS, DEFAULTS).layers).toEqual([]);
+    expect(readWorkbenchView({ layers: '' }, LAYERS, DEFAULTS).layers).toEqual(
+      [],
+    );
   });
 
   it('writes only what differs from the defaults, in a stable order', () => {
@@ -94,7 +99,7 @@ describe('the view in the address', () => {
       area: null,
     };
     // rain's own opacity is 0.8, so 80 is the default and is not written.
-    expect(writeView(view, LAYERS, DEFAULTS)).toEqual({
+    expect(writeWorkbenchView(view, LAYERS, DEFAULTS)).toEqual({
       opacity: 'lines:30',
       options: 'rain:gfs',
       place: 'us',
@@ -104,11 +109,17 @@ describe('the view in the address', () => {
   });
 
   it('writes a changed layer list, and an empty one as ""', () => {
-    const base = readView({}, LAYERS, DEFAULTS);
+    const base = readWorkbenchView({}, LAYERS, DEFAULTS);
     expect(
-      writeView({ ...base, layers: ['temp', 'wind'] }, LAYERS, DEFAULTS),
+      writeWorkbenchView(
+        { ...base, layers: ['temp', 'wind'] },
+        LAYERS,
+        DEFAULTS,
+      ),
     ).toEqual({ layers: 'temp,wind' });
-    expect(writeView({ ...base, layers: [] }, LAYERS, DEFAULTS)).toEqual({
+    expect(
+      writeWorkbenchView({ ...base, layers: [] }, LAYERS, DEFAULTS),
+    ).toEqual({
       layers: '',
     });
   });
@@ -123,10 +134,14 @@ describe('the view in the address', () => {
       panel: 'detail',
       area: 'IN-27-pune',
     };
-    const view = readView(query, LAYERS, DEFAULTS);
+    const view = readWorkbenchView(query, LAYERS, DEFAULTS);
     expect(
-      readView(writeView(view, LAYERS, DEFAULTS), LAYERS, DEFAULTS),
+      readWorkbenchView(
+        writeWorkbenchView(view, LAYERS, DEFAULTS),
+        LAYERS,
+        DEFAULTS,
+      ),
     ).toEqual(view);
-    expect(writeView(view, LAYERS, DEFAULTS)).toEqual(query);
+    expect(writeWorkbenchView(view, LAYERS, DEFAULTS)).toEqual(query);
   });
 });

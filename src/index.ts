@@ -120,7 +120,7 @@ export {
   showLayer,
   showOnly,
 } from './workbench/stacking';
-export { readView, writeView } from './workbench/url-state';
+export { readWorkbenchView, writeWorkbenchView } from './workbench/url-state';
 export {
   applyOpacity,
   applyVisibility,

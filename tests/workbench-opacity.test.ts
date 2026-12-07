@@ -19,6 +19,16 @@ function fakeMap() {
       this.opacity = value;
     },
   };
+  // The paint a layer was drawn with; the bridge scales it, never replaces it.
+  const paint: Record<string, unknown> = {
+    'lines line-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.1, 7, 0.5],
+    'areas fill-opacity': [
+      'case',
+      ['boolean', ['feature-state', 'hover'], false],
+      0.8,
+      0.4,
+    ],
+  };
   const layers: Record<string, { type: string; implementation?: object }> = {
     field: { type: 'custom', implementation: field },
     particles: { type: 'custom', implementation: {} },
@@ -28,8 +38,10 @@ function fakeMap() {
   };
   const map = {
     getLayer: (id: string) => layers[id],
-    setPaintProperty: (id: string, property: string, value: number) => {
-      calls.push(`${id} ${property} ${value}`);
+    getPaintProperty: (id: string, property: string) =>
+      paint[`${id} ${property}`],
+    setPaintProperty: (id: string, property: string, value: unknown) => {
+      calls.push(`${id} ${property} ${JSON.stringify(value)}`);
     },
     setLayoutProperty: (id: string, property: string, value: string) => {
       calls.push(`${id} ${property} ${value}`);
@@ -47,19 +59,28 @@ describe('opacity bridge', () => {
     expect(calls).toEqual(['repaint']);
   });
 
-  it('fades paint layers by their own property', () => {
+  it("scales a paint layer's own opacity, zoom and state rules kept", () => {
     const { map, calls } = fakeMap();
-    expect(applyOpacity(map, ['areas', 'lines', 'labels'], 0.6)).toEqual([
+    expect(applyOpacity(map, ['areas', 'lines', 'labels'], 0.5)).toEqual([
       'areas',
       'lines',
       'labels',
     ]);
     expect(calls).toEqual([
-      'areas fill-opacity 0.6',
-      'lines line-opacity 0.6',
-      'labels icon-opacity 0.6',
-      'labels text-opacity 0.6',
+      'areas fill-opacity ["case",["boolean",["feature-state","hover"],false],0.4,0.2]',
+      'lines line-opacity ["interpolate",["linear"],["zoom"],3,0.05,7,0.25]',
+      'labels icon-opacity 0.5',
+      'labels text-opacity 0.5',
     ]);
+  });
+
+  it('scales from the first paint every time, not from the last scaled one', () => {
+    const { map, calls } = fakeMap();
+    applyOpacity(map, ['lines'], 0.5);
+    applyOpacity(map, ['lines'], 1);
+    expect(calls.at(-1)).toBe(
+      'lines line-opacity ["interpolate",["linear"],["zoom"],3,0.1,7,0.5]',
+    );
   });
 
   it('offers no slider for a layer that cannot fade or is absent', () => {

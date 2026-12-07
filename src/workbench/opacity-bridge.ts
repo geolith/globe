@@ -25,8 +25,48 @@ interface Fadeable {
 
 type MapLike = Pick<
   MapLibreMap,
-  'getLayer' | 'setPaintProperty' | 'triggerRepaint'
+  'getLayer' | 'getPaintProperty' | 'setPaintProperty' | 'triggerRepaint'
 >;
+
+/** What `setPaintProperty` takes: a number or an expression. */
+type PaintValue = Parameters<MapLibreMap['setPaintProperty']>[2];
+
+/** The paint each layer had before the first fade, per map. */
+const FIRST = new WeakMap<object, Map<string, unknown>>();
+
+/**
+ * `value` times `k`, keeping a zoom ramp or a feature-state rule: the outputs
+ * of `interpolate`, `step` and `case` are scaled, their inputs kept. Any other
+ * expression is replaced by `k` (the layer's own rule cannot be scaled).
+ */
+function scaled(value: unknown, k: number): unknown {
+  if (value === undefined || value === null) return k;
+  if (typeof value === 'number') return value * k;
+  if (!Array.isArray(value)) return k;
+  const [op] = value as unknown[];
+  const out = [...(value as unknown[])];
+  const at = (index: number): void => {
+    out[index] = scaled(out[index], k);
+  };
+  if (op === 'interpolate') for (let i = 4; i < out.length; i += 2) at(i);
+  else if (op === 'step') for (let i = 2; i < out.length; i += 2) at(i);
+  else if (op === 'case') {
+    for (let i = 2; i < out.length - 1; i += 2) at(i);
+    at(out.length - 1);
+  } else return k;
+  return out;
+}
+
+function firstPaint(map: MapLike, id: string, property: PaintName): unknown {
+  let table = FIRST.get(map);
+  if (table === undefined) {
+    table = new Map();
+    FIRST.set(map, table);
+  }
+  const key = `${id}\u0000${property}`;
+  if (!table.has(key)) table.set(key, map.getPaintProperty(id, property));
+  return table.get(key);
+}
 
 function fadeable(value: unknown): value is Fadeable {
   return (
@@ -74,7 +114,11 @@ export function applyOpacity(
     const properties = PAINT[layer.type];
     if (properties === undefined) continue;
     for (const property of properties)
-      map.setPaintProperty(id, property, value);
+      map.setPaintProperty(
+        id,
+        property,
+        scaled(firstPaint(map, id, property), value) as PaintValue,
+      );
     done.push(id);
   }
   return done;
