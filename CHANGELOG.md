@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/geolith/globe/compare/v0.3.0...v0.3.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* the map names its sources on the map (compact credit) ([9c1e7c9](https://github.com/geolith/globe/commit/9c1e7c90bed6a336958360aa13d217b477c85dfc))
+* the map names its sources on the map (compact credit) ([01a253f](https://github.com/geolith/globe/commit/01a253f26c9ebde4545e0fdf02812ee326464e5f))
+
 ## [0.3.0](https://github.com/geolith/globe/compare/v0.2.17...v0.3.0) (2026-12-07)
 
 
