@@ -443,13 +443,13 @@ test('a host call to action stays on screen in every sheet position, beside the 
   }
 });
 
-test('an immersive globe opens on its country, still a globe, and then holds still', async ({
+test('an immersive globe opens on its country as a globe and keeps its zoom', async ({
   page,
   isMobile,
 }) => {
   await ready(page, 'immersive=1&country=in');
-  // The Earth stays a globe: a phone opens at 1.9, a desktop at 2.6.
-  const floor = isMobile ? 1.8 : 2.5;
+  // The Earth stays a globe: a phone opens at 1.2, a desktop at 2.6.
+  const floor = isMobile ? 1.1 : 2.5;
   await expect
     .poll(
       async () =>
@@ -461,7 +461,7 @@ test('an immersive globe opens on its country, still a globe, and then holds sti
       { timeout: 12_000 },
     )
     .toBeGreaterThanOrEqual(floor);
-  // And it holds still: the turn is over, so the zoom (and the country) stays.
+  // It may turn slowly until the first touch, but it never zooms away.
   const zoomNow = async () =>
     Number(
       await page.locator('[data-globe-host]').getAttribute('data-globe-zoom'),
