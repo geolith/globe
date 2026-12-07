@@ -30,8 +30,11 @@ import { particleStyle } from '../utils/particles';
 import {
   addDistrictLayers,
   bindDistrictClicks,
+  markChosen,
   removeDistrictLayers,
 } from '../utils/districts';
+import { areaGeometries, boundsOf, focusPadding } from '../utils/area-focus';
+import type { Cover } from '../utils/area-focus';
 import type { DistrictLayerIds, GlobeScheme } from '../utils/districts';
 import { beforeFirstOf } from '../utils/layer-order';
 import { englishLabels } from '../utils/labels';
@@ -91,6 +94,13 @@ export interface GlobeMap {
   /** Take over a map someone else made (VMap), and wire it as `mount` would. */
   adopt(map: MapLibreMap, loadedAlready?: boolean): void;
   dispose(): void;
+  /**
+   * Marks an area and eases the camera so it sits in the part of the map that
+   * `cover` (px a sheet, panel or card covers from each edge) leaves free.
+   */
+  focusArea(areaId: string, cover: Cover): void;
+  /** Unmarks the area and goes back to the view before it was focused. */
+  releaseArea(): void;
 }
 
 const FIELD_ID = 'globe-field';
@@ -579,5 +589,98 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     map.value = null;
   };
 
-  return { map, status, error, zoom, layers, mount, adopt, dispose };
+  // The view before an area was brought into sight: closing the area goes
+  // back to it (Back or ×), not to wherever the focus left the camera.
+  let before: {
+    center: [number, number];
+    zoom: number;
+    bearing: number;
+    pitch: number;
+  } | null = null;
+  let focusTry: (() => void) | null = null;
+
+  /**
+   * Marks an area and eases the camera so the whole area sits in the part of
+   * the map that `cover` (a sheet, a panel, a card) leaves free. An area whose
+   * tiles are not loaded yet is focused when they arrive.
+   */
+  const focusArea = (areaId: string, cover: Cover): void => {
+    const instance = map.value;
+    const ids = districtIds;
+    if (!instance || ids === null) return;
+    if (focusTry) instance.off('idle', focusTry);
+    focusTry = null;
+    markChosen(instance, ids.sourceId, areaId);
+    stopRotation();
+    interacted = true;
+    if (before === null) {
+      const c = instance.getCenter();
+      before = {
+        center: [c.lng, c.lat],
+        zoom: instance.getZoom(),
+        bearing: instance.getBearing(),
+        pitch: instance.getPitch(),
+      };
+    }
+    const go = (): boolean => {
+      const bounds = boundsOf(areaGeometries(instance, ids.sourceId, areaId));
+      if (bounds === null) return false;
+      const canvas = instance.getCanvas();
+      const padding = focusPadding(cover, {
+        width: canvas.clientWidth,
+        height: canvas.clientHeight,
+      });
+      instance.fitBounds(
+        [
+          [bounds[0], bounds[1]],
+          [bounds[2], bounds[3]],
+        ],
+        {
+          padding,
+          maxZoom: 6.5,
+          duration: input.reducedMotion ? 0 : 900,
+          essential: false,
+        },
+      );
+      return true;
+    };
+    if (go()) return;
+    const retry = (): void => {
+      if (go() && focusTry) {
+        instance.off('idle', focusTry);
+        focusTry = null;
+      }
+    };
+    focusTry = retry;
+    instance.on('idle', retry);
+  };
+
+  /** Unmarks the area and goes back to the view before it. */
+  const releaseArea = (): void => {
+    const instance = map.value;
+    if (!instance) return;
+    if (focusTry) instance.off('idle', focusTry);
+    focusTry = null;
+    markChosen(instance, districtIds?.sourceId ?? '', null);
+    if (before === null) return;
+    instance.easeTo({
+      ...before,
+      duration: input.reducedMotion ? 0 : 700,
+      essential: false,
+    });
+    before = null;
+  };
+
+  return {
+    map,
+    status,
+    error,
+    zoom,
+    layers,
+    mount,
+    adopt,
+    dispose,
+    focusArea,
+    releaseArea,
+  };
 }

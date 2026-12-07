@@ -1,5 +1,10 @@
 <script setup lang="ts">
-  import { GlobeCountryChip, GlobeSegmented, GlobeShell } from '@geolith/globe';
+  import {
+    GlobeCountryChip,
+    GlobeSegmented,
+    GlobeShell,
+    dayLabel,
+  } from '@geolith/globe';
   import { VControlTime } from '@geoql/v-maplibre';
   import '@geoql/v-maplibre/style.css';
   import type { GlobeLayer, GlobeModel } from '@geolith/globe';
@@ -156,7 +161,17 @@
     { code: 'br', name: 'Brazil' },
     { code: 'au', name: 'Australia' },
   ];
-  const exp = useTemplateRef<{ select: (id: string) => void }>('exp');
+  const exp = useTemplateRef<{
+    select: (id: string) => void;
+    map: import('maplibre-gl').Map | null;
+  }>('exp');
+  // The map, for the checks that read the camera and the chosen outline.
+  watch(
+    () => exp.value?.map,
+    (map) => {
+      if (map) (window as unknown as { __globeMap?: unknown }).__globeMap = map;
+    },
+  );
   const frame = computed(() => String(route.query.frame ?? ''));
   onMounted(() => {
     if (route.query.select === '1')
@@ -165,6 +180,15 @@
         Number(route.query.after ?? 4000),
       );
   });
+  // ?districts=1: the synthetic district tiles (one area, `demo-district`).
+  const districtSource = computed(() =>
+    route.query.districts === '1' && import.meta.client
+      ? {
+          country: 'in',
+          url: `${window.location.origin}/data/areas/{z}/{x}/{y}`,
+        }
+      : null,
+  );
   const late = route.query.late === '1';
   const enabledNow = ref(!late);
   onMounted(() => {
@@ -199,6 +223,7 @@
           :style="style"
           :scheme="scheme"
           :centroid="centroid"
+          :district="districtSource"
           :reduced-motion="reduced"
           :start="{ layerId: String($route.query.layer ?? 'forecast-rain') }"
           title="Forecast"
@@ -246,8 +271,14 @@
             <VControlTime
               position="inline"
               title="Day (UTC)"
-              :steps="g.days.map((iso: string) => ({ label: iso, value: iso }))"
+              :steps="
+                g.days.map((iso: string) => ({
+                  label: dayLabel(iso),
+                  value: iso,
+                }))
+              "
               :model-value="Math.round(g.position)"
+              :max-tick-labels="2"
               @update:model-value="g.setDay"
             />
           </template>

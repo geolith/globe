@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test';
 import type { Map as MapLibreMap } from 'maplibre-gl';
-import { addDistrictLayers, bindDistrictClicks } from '../src/utils/districts';
+import {
+  addDistrictLayers,
+  bindDistrictClicks,
+  markChosen,
+} from '../src/utils/districts';
 
 /** A map that only records what a layer wants, since WebGL cannot run here. */
 const recorder = () => {
@@ -28,13 +32,14 @@ describe('addDistrictLayers', () => {
     expect(sources[0]?.spec['maxzoom']).toBe(9);
   });
 
-  it('adds the fill and the line once per country', () => {
+  it('adds the fill, the line and the chosen outline once per country', () => {
     const { map, layers } = recorder();
     addDistrictLayers(map, 'in', '/a/{z}/{x}/{y}.mvt');
     addDistrictLayers(map, 'in', '/a/{z}/{x}/{y}.mvt');
     expect(layers.map((entry) => entry.id)).toEqual([
       'globe-districts-in-fill',
       'globe-districts-in-line',
+      'globe-districts-in-chosen',
     ]);
   });
 });
@@ -52,6 +57,7 @@ describe('the district click', () => {
         if (event === 'click' && layer === 'fill') box.handler = callback;
       },
       off: () => undefined,
+      getSource: () => ({}),
       setFeatureState: () => undefined,
       getCanvas: () => ({ style: {} }),
     } as unknown as MapLibreMap;
@@ -60,5 +66,20 @@ describe('the district click', () => {
     box.handler?.({ features: [{ id: 192, properties: { id } }] });
     box.handler?.({ features: [{ id: 193, properties: { id: 'Pune' } }] });
     expect(picked).toEqual([id]);
+  });
+});
+
+describe('the chosen district', () => {
+  it('is marked once: a new choice unmarks the one before', () => {
+    const states: string[] = [];
+    const map = {
+      getSource: () => ({}),
+      setFeatureState: (feature: { id: string }, state: { chosen: boolean }) =>
+        states.push(`${feature.id}:${state.chosen}`),
+    } as unknown as MapLibreMap;
+    markChosen(map, 'globe-districts-in', 'a');
+    markChosen(map, 'globe-districts-in', 'b');
+    markChosen(map, 'globe-districts-in', null);
+    expect(states).toEqual(['a:true', 'a:false', 'b:true', 'b:false']);
   });
 });

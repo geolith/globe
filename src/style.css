@@ -1031,10 +1031,50 @@
   font-weight: 700;
   text-align: left;
 }
+/* The peek row's own actions, over its right end (see GlobeShell). */
+.globe-shell .v-map-panel-peek {
+  padding-right: 9.5rem;
+}
+.globe-peek-actions {
+  position: absolute;
+  z-index: 31;
+  right: 0.5rem;
+  /* Centred on the peek row's text line (the row is the handle, then text). */
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 1.5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
 .globe-peek-day {
-  margin-left: 0.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.625rem;
+  border: 0;
+  background: none;
   color: var(--_muted);
+  font: inherit;
   font-size: 0.875rem;
+  cursor: pointer;
+}
+.globe-peek-play {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: var(--_ink);
+  color: var(--_solid);
+  cursor: pointer;
+}
+.globe-peek-play svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: currentColor;
+}
+.globe-peek-day:focus-visible,
+.globe-peek-play:focus-visible {
+  outline: 2px solid var(--_accent);
+  outline-offset: 2px;
 }
 
 /* The library's controls in the product's voice: square, solid, hairline. */
@@ -1157,4 +1197,56 @@
 .globe-shell .v-map-panel-peek {
   box-sizing: border-box;
   min-height: var(--_peek);
+}
+
+/* The library's time control in our tokens, in both engines: no default
+   white pill thumb or grey track on a dark page. `.globe-time` lets a host
+   theme a time control it shows outside the shell the same way. The colours
+   come from the --color-* names the shell (and a host bridge) define. */
+:where(.globe-shell, .globe-time) .v-time-control {
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 0.8125rem;
+}
+:where(.globe-shell, .globe-time) .v-time-control-title,
+:where(.globe-shell, .globe-time) .v-time-control-ticks {
+  font-size: 0.75rem;
+}
+:where(.globe-shell, .globe-time) .v-time-control-play {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0;
+}
+:where(.globe-shell, .globe-time) .v-time-control-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2.75rem;
+  margin: 0;
+  background: transparent;
+}
+:where(.globe-shell, .globe-time)
+  .v-time-control-slider::-webkit-slider-runnable-track {
+  height: 0.25rem;
+  background: var(--color-border);
+}
+:where(.globe-shell, .globe-time) .v-time-control-slider::-moz-range-track {
+  height: 0.25rem;
+  background: var(--color-border);
+}
+:where(.globe-shell, .globe-time) .v-time-control-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: -0.4375rem;
+  border: 2px solid var(--color-card);
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+:where(.globe-shell, .globe-time) .v-time-control-slider::-moz-range-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--color-card);
+  border-radius: 50%;
+  background: var(--color-primary);
 }

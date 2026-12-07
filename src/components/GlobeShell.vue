@@ -55,6 +55,8 @@
     close: [];
     ready: [];
     interact: [kind: 'topic' | 'model' | 'day' | 'play' | 'district'];
+    /** The peek row's day was tapped: the sheet opens on the time control. */
+    time: [];
   }>();
 
   const globe = useGlobeExperience({
@@ -107,15 +109,56 @@
   });
   onBeforeUnmount(() => narrowQuery?.removeEventListener('change', onNarrow));
 
+  /**
+   * What covers the map once an area is open: on a phone the sheet (from its
+   * top edge down), on a desktop the panel on the left and the area's card on
+   * the right. Measured on screen, after the sheet or card has opened.
+   */
+  const coverOf = (): {
+    top: number;
+    right: number;
+    bottom: number;
+    left: number;
+  } => {
+    const shell = host.value;
+    const canvas = shell
+      ?.querySelector('.maplibregl-canvas')
+      ?.getBoundingClientRect();
+    if (!shell || !canvas) return { top: 0, right: 0, bottom: 0, left: 0 };
+    const rect = (selector: string): DOMRect | null => {
+      const box = shell.querySelector(selector)?.getBoundingClientRect();
+      return box && box.width > 0 && box.height > 0 ? box : null;
+    };
+    const sheet = rect('.v-map-panel.is-sheet');
+    const side = rect('.v-map-panel.is-side');
+    const card = rect('.globe-shell-card');
+    const top = rect('.globe-shell-top');
+    return {
+      top: top ? Math.max(top.bottom - canvas.top, 0) : 0,
+      bottom: sheet ? Math.max(canvas.bottom - sheet.top, 0) : 0,
+      left: side ? Math.max(side.right - canvas.left, 0) : 0,
+      right: card ? Math.max(canvas.right - card.left, 0) : 0,
+    };
+  };
+  let focusTimer: ReturnType<typeof setTimeout> | null = null;
   const pick = (areaId: string): void => {
     selected.value = areaId;
     interacted('district');
     emit('select', areaId);
     if (narrow.value) panelOpen.value = true;
+    // Once the sheet or card is on screen, the area comes into the free part.
+    if (focusTimer) clearTimeout(focusTimer);
+    focusTimer = setTimeout(() => {
+      focusTimer = null;
+      if (selected.value === areaId) map.focusArea(areaId, coverOf());
+    }, 350);
   };
   function closeDetail(): void {
     if (selected.value === null) return;
     selected.value = null;
+    if (focusTimer) clearTimeout(focusTimer);
+    focusTimer = null;
+    map.releaseArea();
     if (narrow.value) panelOpen.value = false;
     emit('close');
   }
@@ -441,7 +484,6 @@
         <span class="globe-peek-topic" data-globe-collapsed-row>{{
           api.topicLabel
         }}</span>
-        <span class="globe-peek-day" data-globe-day-short>{{ shortDay }}</span>
       </template>
       <div v-if="!detailSheet" class="globe-shell-controls">
         <slot name="controls" v-bind="api" />
@@ -467,6 +509,45 @@
       </div>
       <slot name="more" v-bind="api" />
     </VMapPanel>
+    <!-- The peek row's own actions. The library's peek row is one button
+         (it opens the sheet), so play and the day sit over its right end as
+         separate buttons: play in one tap, the time control in one tap. -->
+    <div
+      v-if="
+        narrow &&
+        panelOpen !== true &&
+        !detailSheet &&
+        globe.days.value.length > 1
+      "
+      class="globe-peek-actions"
+      data-globe-peek-actions
+    >
+      <button
+        type="button"
+        class="globe-peek-day"
+        data-globe-day-short
+        :aria-label="`Day ${shortDay}: choose a day`"
+        @click="
+          panelOpen = true;
+          emit('time');
+        "
+      >
+        {{ shortDay }}
+      </button>
+      <button
+        type="button"
+        class="globe-peek-play"
+        data-globe-play
+        :aria-label="api.playing ? 'Pause' : 'Play the days'"
+        :aria-pressed="api.playing"
+        @click="api.togglePlay()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path v-if="api.playing" d="M7 5h4v14H7zM13 5h4v14h-4z" />
+          <path v-else d="M8 5v14l11-7z" />
+        </svg>
+      </button>
+    </div>
     <aside
       v-if="selected && !narrow"
       class="globe-shell-card"

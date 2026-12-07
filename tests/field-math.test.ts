@@ -89,6 +89,11 @@ describe('day labels', () => {
 
   it('keeps an unreadable label as it came', () => {
     expect(dayLabel('not a day', 'en-GB')).toBe('not a day');
+    // Day before month in every locale: an en-US reader saw `Mon Dec 7` on
+    // the desktop time bar and `Mon 7 Dec` in the peek row (7 Dec 2026).
+    expect(dayLabel('2026-12-07', 'en-US')).toBe('Mon 7 Dec');
+    expect(dayLong('2026-12-07', 'en-US')).toBe('Monday 7 December (UTC day)');
+    expect(dayLabel('2026-12-07', 'de-DE')).toBe('Mo. 7 Dez.');
   });
 });
 
