@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.5](https://github.com/geolith/globe/compare/v0.3.4...v0.3.5) (2026-12-07)
+
+
+### Bug Fixes
+
+* closing the map credit never moves the zoom and scale controls ([df90029](https://github.com/geolith/globe/commit/df90029f189204a6d1e81cd5de24efd46c21a5d3))
+* closing the map credit never moves the zoom and scale controls ([4c2ee77](https://github.com/geolith/globe/commit/4c2ee776a3754e4106267fce46453584fd0781c6))
+
 ## [0.3.4](https://github.com/geolith/globe/compare/v0.3.3...v0.3.4) (2026-12-07)
 
 
