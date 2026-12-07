@@ -5,11 +5,11 @@
    */
   defineProps<{
     styles: readonly { readonly id: string; readonly label: string }[];
-    style: string;
+    basemap: string;
     globe: boolean;
   }>();
   const emit = defineEmits<{
-    'update:style': [id: string];
+    'update:basemap': [id: string];
     'update:globe': [on: boolean];
   }>();
 </script>
@@ -23,8 +23,8 @@
         type="button"
         role="radio"
         class="wb-seg-item"
-        :aria-checked="style === option.id"
-        @click="emit('update:style', option.id)"
+        :aria-checked="basemap === option.id"
+        @click="emit('update:basemap', option.id)"
       >
         {{ option.label }}
       </button>
