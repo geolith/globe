@@ -223,3 +223,22 @@ export interface GlobeShellProps {
   /** The library's zoom buttons; a phone pinches, so a host may turn them off. */
   readonly navigation?: boolean;
 }
+
+/** The four things the globe can draw at once. */
+export type GlobeLayerSlot = 'field' | 'district' | 'particles' | 'outlines';
+
+/** What is on the globe: one field, one district layer, particles, outlines. */
+export interface GlobeLayers {
+  readonly field: {
+    readonly id: string | null;
+    readonly visible: boolean;
+    readonly opacity: number;
+  };
+  readonly district: {
+    readonly id: string | null;
+    readonly visible: boolean;
+    readonly opacity: number;
+  };
+  readonly particles: { readonly visible: boolean; readonly opacity: number };
+  readonly outlines: { readonly visible: boolean; readonly opacity: number };
+}

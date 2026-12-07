@@ -1150,3 +1150,14 @@
     margin: 0 0 0.5rem 0.5rem;
   }
 }
+/* A phone pinches to zoom: the zoom buttons would only take thumb room. */
+@container globe (max-width: 47.99rem) {
+  .globe-shell .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group {
+    display: none;
+  }
+}
+.globe-shell .globe-exp-lock {
+  position: absolute;
+  z-index: 4;
+  inset: 4.25rem var(--_gap) auto auto;
+}

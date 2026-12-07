@@ -10,7 +10,12 @@ import {
   WindParticleLayer,
 } from '@geoql/maplibre-gl-weather';
 import type { Grid } from '@geoql/maplibre-gl-weather';
-import type { DistrictSource, GlobeDataSource, WindPair } from '../types';
+import type {
+  DistrictSource,
+  GlobeDataSource,
+  GlobeLayers,
+  WindPair,
+} from '../types';
 import {
   immersiveCountryZoom,
   immersiveOpening,
@@ -54,6 +59,8 @@ export interface UseGlobeMapInput {
   readonly wind: Readonly<Ref<WindPair | null>>;
   /** False hides the particles without losing the wind grids. */
   readonly particles?: MaybeRefOrGetter<boolean>;
+  /** Visibility and opacity per slot (field, particles, outlines); none = the defaults. */
+  readonly look?: MaybeRefOrGetter<GlobeLayers | null>;
   readonly district: Readonly<Ref<DistrictSource | null>>;
   /** True once the caller's data is ready; the map mounts then. */
   readonly mountWhen: Readonly<Ref<boolean>>;
@@ -124,6 +131,31 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   let resize: ResizeObserver | null = null;
 
   const scheme = (): GlobeScheme => toValue(input.scheme) ?? 'light';
+  const look = (): GlobeLayers | null => toValue(input.look) ?? null;
+  /** The field's drawn opacity: hidden is 0, never a removed layer. */
+  const fieldOpacity = (): number => {
+    const l = look();
+    if (l === null) return FIELD_OPACITY;
+    return l.field.visible && l.field.id !== null ? l.field.opacity : 0;
+  };
+  const particleFade = (): number => look()?.particles.opacity ?? 1;
+  let particlesFade = 1;
+  /** Outlines: their own visibility and opacity, over the district colours. */
+  const applyOutlines = (instance: MapLibreMap): void => {
+    const l = look();
+    if (l === null || districtIds === null) return;
+    if (!instance.getLayer(districtIds.line)) return;
+    instance.setLayoutProperty(
+      districtIds.line,
+      'visibility',
+      l.outlines.visible ? 'visible' : 'none',
+    );
+    instance.setPaintProperty(
+      districtIds.line,
+      'line-opacity',
+      l.outlines.opacity,
+    );
+  };
 
   const stopRotation = (): void => {
     if (frame !== 0) cancelAnimationFrame(frame);
@@ -185,6 +217,7 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     const key = `${palette[0]}${palette[128]}${palette[255]}${palette.length}`;
     if (field && instance.getLayer(FIELD_ID) && key === fieldKey) {
       field.setFrames(frames, input.mix.value);
+      field.setOpacity(fieldOpacity());
       return;
     }
     if (instance.getLayer(FIELD_ID)) instance.removeLayer(FIELD_ID);
@@ -193,11 +226,13 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       frames,
       mix: input.mix.value,
       palette,
-      opacity: FIELD_OPACITY,
+      opacity: fieldOpacity(),
     });
     fieldKey = key;
-    const overlays = [PARTICLES_ID];
+    // Under the districts and the particles, over the basemap.
+    const overlays: string[] = [];
     if (districtIds) overlays.push(districtIds.fill, districtIds.line);
+    overlays.push(PARTICLES_ID);
     instance.addLayer(field, beforeFirstOf(instance, overlays));
   };
 
@@ -211,20 +246,32 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       particles = null;
       return;
     }
-    if (particles && instance.getLayer(PARTICLES_ID)) {
+    const fadeNow = particleFade();
+    if (
+      particles &&
+      instance.getLayer(PARTICLES_ID) &&
+      fadeNow === particlesFade
+    ) {
       particles.setWind(wind.u, wind.v);
       return;
     }
+    if (particles && instance.getLayer(PARTICLES_ID)) {
+      instance.removeLayer(PARTICLES_ID);
+      particles = null;
+    }
     const width = input.host.value?.clientWidth ?? 0;
     const dpr = globalThis.devicePixelRatio ?? 1;
+    const style = particleStyle(width, dpr, scheme());
     particles = new WindParticleLayer({
       id: PARTICLES_ID,
       u: wind.u,
       v: wind.v,
-      ...particleStyle(width, dpr, scheme()),
+      ...style,
+      fade: fadeNow * style.fade,
     });
-    const overlays = districtIds ? [districtIds.fill, districtIds.line] : [];
-    instance.addLayer(particles, beforeFirstOf(instance, overlays));
+    particlesFade = fadeNow;
+    // Over the field and the districts, under the labels.
+    instance.addLayer(particles, beforeFirstOf(instance, []));
   };
 
   const dropDistricts = (instance: MapLibreMap): void => {
@@ -248,8 +295,9 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       district.country,
       district.url,
       scheme(),
-      beforeFirstOf(instance, []),
+      beforeFirstOf(instance, [PARTICLES_ID]),
     );
+    applyOutlines(instance);
     districtCountry = district.country;
     districtKey = key;
     if (input.onSelect) {
@@ -320,7 +368,9 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     if (map.value === created) return;
     adopted = loadedAlready;
     map.value = created;
-    const width = created.getContainer().clientWidth;
+    const width =
+      input.host.value?.getBoundingClientRect().width ??
+      created.getContainer().clientWidth;
     const centroid = toValue(input.centroid);
     const onLoad = (): void => {
       styleReady = true;
@@ -434,6 +484,17 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     if (input.mountWhen.value) void mount();
   });
 
+  watch(
+    () => toValue(input.look),
+    () => {
+      const instance = map.value;
+      if (!instance || !styleReady) return;
+      field?.setOpacity(fieldOpacity());
+      applyOutlines(instance);
+      wire();
+    },
+    { deep: true },
+  );
   watch(input.frames, () => wire());
   watch(input.mix, (value) => field?.setMix(value));
   watch(input.wind, () => wire());
