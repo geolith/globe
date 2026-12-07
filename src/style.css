@@ -1250,3 +1250,19 @@
   border-radius: 50%;
   background: var(--color-primary);
 }
+
+/* The credit lies outside the corner's flow: MapLibre opens it on load and the
+   shell closes it, and neither may push the zoom and scale controls (a layout
+   shift). It stays hidden until the shell has closed it; then one tap opens it,
+   growing leftwards over the map without moving anything. */
+.globe-shell .maplibregl-ctrl-bottom-right {
+  padding-bottom: 2.25rem;
+}
+.globe-shell .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+.globe-shell:not([data-credit-closed]) .maplibregl-ctrl-attrib {
+  visibility: hidden;
+}

@@ -233,6 +233,7 @@
         .getContainer()
         .querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')
         ?.classList.remove('maplibregl-compact-show');
+      host.value?.setAttribute('data-credit-closed', '');
     };
     close();
     instance.once('idle', close);
