@@ -15,7 +15,10 @@ export default defineConfig({
     sourcemap: true,
     // The experience's stylesheet is plain CSS the host imports once
     // (`@geolith/globe/style.css`); it is copied, not bundled into the JS.
-    copy: [{ from: 'src/style.css', to: 'dist' }],
+    copy: [
+      { from: 'src/style.css', to: 'dist' },
+      { from: 'src/workbench/workbench.css', to: 'dist' },
+    ],
     plugins: [Vue({ isProduction: true })],
     // The declarations for `.vue` come from vue-tsc through the pack's own
     // dts pass: oxc alone cannot type an SFC.

@@ -110,3 +110,31 @@ export {
   showTopic,
 } from './utils/layer-model';
 export type { GlobeLayers, GlobeLayerSlot } from './types';
+export { default as WorkbenchLayerList } from './workbench/LayerList.vue';
+export { default as WorkbenchGallery } from './workbench/DataGallery.vue';
+export { default as WorkbenchPointPanel } from './workbench/PointPanel.vue';
+export { default as WorkbenchBasemap } from './workbench/BasemapCard.vue';
+export {
+  drawOrder,
+  hideLayer,
+  showLayer,
+  showOnly,
+} from './workbench/stacking';
+export { readView, writeView } from './workbench/url-state';
+export {
+  applyOpacity,
+  applyVisibility,
+  canSetOpacity,
+} from './workbench/opacity-bridge';
+export type {
+  GalleryItem,
+  PointRow,
+  QueryInput,
+  StackResult,
+  WorkbenchChoice,
+  WorkbenchLayer,
+  WorkbenchPanel,
+  WorkbenchRowAction,
+  WorkbenchSlot,
+  WorkbenchView,
+} from './workbench/types';

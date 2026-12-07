@@ -18,6 +18,8 @@ const PANELS: ReadonlySet<string> = new Set<WorkbenchPanel>([
 /** A day is an ISO date; a place and an area are plain slugs. */
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+/** A layer's choices, one value per set joined by dots: `ecmwf.max`. */
+const OPTION = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 
 function first(query: QueryInput, key: string): string | null {
   const value = query[key];
@@ -70,7 +72,7 @@ export function readView(
   }
   const options: Record<string, string> = {};
   for (const [id, value] of pairs(first(query, 'options')))
-    if (known.has(id) && SLUG.test(value)) options[id] = value;
+    if (known.has(id) && OPTION.test(value)) options[id] = value;
   const panel = first(query, 'panel');
   return {
     layers: drawOrder(layers, ids),

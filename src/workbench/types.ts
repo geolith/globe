@@ -19,7 +19,49 @@ export interface WorkbenchLayer {
   readonly slot: WorkbenchSlot;
   /** Opacity 0–1 when it is switched on without one. */
   readonly opacity?: number;
+  /** False when the drawn layer cannot fade: the row shows no slider. */
+  readonly fadeable?: boolean;
+  /** Choices inside the layer (a model, a measure), each set of one kind. */
+  readonly choices?: readonly WorkbenchChoice[];
 }
+
+/** One set of choices inside a layer: `Model: ECMWF | NOAA`. */
+export interface WorkbenchChoice {
+  readonly label: string;
+  readonly options: readonly {
+    readonly value: string;
+    readonly label: string;
+  }[];
+}
+
+/** One card of the "Add data" gallery. */
+export interface GalleryItem {
+  readonly id: string;
+  readonly title: string;
+  /** One plain line of what it is for. */
+  readonly line: string;
+  /** Where it has data, in words. */
+  readonly coverage: string;
+  /** A short tag (the plan that reads its files), or none. */
+  readonly badge?: string;
+  /** A real rendered thumbnail; without one the card has no image. */
+  readonly image?: string;
+  /** Already on the map: the card offers "On the map" instead of adding. */
+  readonly added: boolean;
+}
+
+/** One row of a point readout: a visible layer's value there. */
+export interface PointRow {
+  readonly id: string;
+  readonly title: string;
+  /** The value in words, its unit included; null is "No reading". */
+  readonly value: string | null;
+  /** A colour swatch from the layer's ramp, or none. */
+  readonly swatch?: string;
+}
+
+/** An action of a row's ⋯ menu. */
+export type WorkbenchRowAction = 'zoom' | 'only' | 'download' | 'remove';
 
 /** What a stacking step changed. */
 export interface StackResult {
