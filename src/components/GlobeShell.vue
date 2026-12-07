@@ -225,9 +225,22 @@
     set();
   };
   onBeforeUnmount(() => corner?.disconnect());
+  // MapLibre opens a compact credit on load; the shell keeps it closed (one
+  // tap opens it), so the sources never lie across the map as a long line.
+  const closeCredit = (instance: MapLibreMap): void => {
+    const close = (): void => {
+      instance
+        .getContainer()
+        .querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')
+        ?.classList.remove('maplibregl-compact-show');
+    };
+    close();
+    instance.once('idle', close);
+  };
   const loaded = (instance: MapLibreMap): void => {
     map.adopt(instance, true);
     watchCorner(instance);
+    closeCredit(instance);
   };
   onBeforeUnmount(() => map.dispose());
 
