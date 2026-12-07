@@ -84,7 +84,7 @@
       >
         {{ layer.title }}
       </button>
-      <span v-if="fades" class="wb-row-pct">{{ opacity }}%</span>
+      <span v-if="fades && visible" class="wb-row-pct">{{ opacity }}%</span>
       <DropdownMenuRoot>
         <DropdownMenuTrigger
           class="wb-icon"
@@ -112,7 +112,7 @@
       </DropdownMenuRoot>
     </div>
     <SliderRoot
-      v-if="fades"
+      v-if="fades && visible"
       class="wb-slider"
       :model-value="[opacity]"
       :max="100"
