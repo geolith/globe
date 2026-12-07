@@ -177,14 +177,15 @@ test('the slider says the day in words and the clock it is on', async ({
   await ready(page, 'layer=forecast-rain');
   // The fixture's GFS run is 2026-12-04T18Z: its 4 Dec holds six hours, so the
   // globe opens on the first whole day, Saturday 5 December.
-  await expect(page.locator('[data-globe-day]')).toContainText(
+  // The library time control (VControlTime): the step label is the visible
+  // day and the slider's value text; the clock is in the slider's name.
+  await expect(page.locator('.v-time-control-label')).toContainText(
     /Sat.*5.*Dec|Dec.*5/,
   );
-  const text = await page
-    .locator('[role="slider"]')
-    .getAttribute('aria-valuetext');
-  expect(text).toContain('Saturday');
-  expect(text).toContain('(UTC day)');
+  const slider = page.getByRole('slider', { name: 'Day (UTC)' });
+  expect(await slider.getAttribute('aria-valuetext')).toMatch(
+    /Sat.*(5.*Dec|Dec.*5)/,
+  );
 });
 
 test('the first day of a run says it starts part way through, and a model switch keeps the date', async ({
@@ -193,7 +194,7 @@ test('the first day of a run says it starts part way through, and a model switch
   await ready(page, 'layer=forecast-rain');
   const partial = page.locator('[data-globe-partial]');
   await expect(partial).toHaveCount(0);
-  await page.locator('[role="slider"]').focus();
+  await page.getByRole('slider', { name: 'Day (UTC)' }).first().focus();
   await page.keyboard.press('Home');
   // ECMWF opens first, and its run is 12Z.
   await expect(partial).toContainText('starts 12:00 UTC');
@@ -203,12 +204,12 @@ test('the first day of a run says it starts part way through, and a model switch
   await expect(partial).toContainText('starts 18:00 UTC');
   await page.getByRole('button', { name: 'ECMWF', exact: true }).click();
   await expect(partial).toContainText('starts 12:00 UTC');
-  await page.locator('[role="slider"]').focus();
+  await page.getByRole('slider', { name: 'Day (UTC)' }).first().focus();
   await page.keyboard.press('ArrowRight');
   await expect(partial).toHaveCount(0);
   await page.keyboard.press('ArrowRight');
   // 6 Dec on ECMWF → NOAA is still 6 Dec.
-  const day = page.locator('[data-globe-day]');
+  const day = page.locator('.v-time-control-label').first();
   await expect(day).toContainText(/Sun.*6|Dec.*6/);
   await page.getByRole('button', { name: 'NOAA', exact: true }).click();
   await expect(page.locator('[data-globe-stamp]')).toContainText('NOAA');
@@ -328,7 +329,8 @@ test('switching the model changes the field, not just the label', async ({
 
 test('a play loop moves the day and ends where it should', async ({ page }) => {
   await ready(page, 'layer=forecast-rain&motion=reduce');
-  const day = page.locator('[data-globe-day]');
+  // The library time control (VControlTime) names the step in its header.
+  const day = page.locator('.v-time-control-label').first();
   const first = await day.textContent();
   await page.getByRole('button', { name: 'Play' }).click();
   await expect
@@ -397,7 +399,7 @@ for (const scheme of ['dark', 'light'] as const) {
         ".globe-toolbar .globe-seg-item[data-state='on']",
         ".globe-toolbar .globe-seg-item[data-state='on']",
       ],
-      ['play button', '.globe-slider-play', '.globe-slider-play'],
+      ['play button', '.v-time-control-play', '.v-time-control-play'],
     ] as const) {
       const { ratio, surfaceAlpha } = await readable(page, text, surface);
       expect(surfaceAlpha, `${name}: panel is see-through`).toBeGreaterThan(
@@ -496,8 +498,9 @@ test('a link can open on a day, and the day on screen is reported once it settle
 }) => {
   await ready(page, 'immersive=1&day=3');
   await expect(page.locator('[data-fixture-day]')).toHaveText('3');
-  const slider = page.locator('[role=slider]').first();
-  await expect(slider).toHaveAttribute('aria-valuenow', '3');
+  // Hidden in a phone's collapsed sheet, so by class, not by role.
+  const slider = page.locator('.v-time-control-slider').first();
+  await expect(slider).toHaveValue('3');
 });
 
 test('a day in the link survives a host that lets the globe start late (a tile pass that takes a second)', async ({
@@ -505,10 +508,7 @@ test('a day in the link survives a host that lets the globe start late (a tile p
 }) => {
   await ready(page, 'immersive=1&day=3&late=1');
   await expect(page.locator('[data-fixture-day]')).toHaveText('3');
-  await expect(page.locator('[role=slider]').first()).toHaveAttribute(
-    'aria-valuenow',
-    '3',
-  );
+  await expect(page.locator('.v-time-control-slider').first()).toHaveValue('3');
 });
 
 test('the host hears each kind of first interaction once, and a closed detail once', async ({

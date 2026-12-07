@@ -168,14 +168,6 @@ export interface GlobeExperienceProps {
   readonly country?: string;
 }
 
-/** The 7-day slider: the run's own day labels, a play toggle, and a thumb. */
-export interface GlobeTimeSliderProps {
-  /** Day labels from the field index, in the run's order. */
-  readonly labels: readonly string[];
-  readonly modelValue: number;
-  readonly playing?: boolean;
-}
-
 /** The pointer readout: a value and its unit, or nothing at all. */
 export interface GlobeReadoutProps {
   readonly value?: number | null;

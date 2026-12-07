@@ -21,7 +21,6 @@ export type { GlobeScheme } from './utils/districts';
 export { default as GlobeLock } from './components/GlobeLock.vue';
 export { default as GlobeReadout } from './components/GlobeReadout.vue';
 export { default as GlobeSkeleton } from './components/GlobeSkeleton.vue';
-export { default as GlobeTimeSlider } from './components/GlobeTimeSlider.vue';
 export { useGlobeState } from './composables/use-globe-state';
 export type { Explored, GlobeState } from './composables/use-globe-state';
 export { useGlobeFields } from './composables/use-globe-fields';
@@ -84,7 +83,6 @@ export type {
   GlobeExperienceProps,
   GlobeLockProps,
   GlobeReadoutProps,
-  GlobeTimeSliderProps,
   WindPair,
   GlobeDataSource,
   GlobeField,
@@ -97,7 +95,6 @@ export type {
 } from './types';
 export { englishLabels } from './utils/labels';
 export { default as GlobeShell } from './components/GlobeShell.vue';
-export { default as GlobePanel } from './components/GlobePanel.vue';
 export { readView, writeView, historyStep } from './utils/view-state';
 export { matchCountries } from './utils/countries';
 export type { GlobeShellProps, MapView, MapViewPatch } from './types';
@@ -110,7 +107,9 @@ export {
   showTopic,
 } from './utils/layer-model';
 export type { GlobeLayers, GlobeLayerSlot } from './types';
-export { default as WorkbenchLayerList } from './workbench/LayerList.vue';
+export { default as WorkbenchRowMenu } from './workbench/RowMenu.vue';
+export { slotAdapter } from './utils/layer-adapter';
+export type { ShellSlotActions } from './utils/layer-adapter';
 export { default as WorkbenchGallery } from './workbench/DataGallery.vue';
 export { default as WorkbenchPointPanel } from './workbench/PointPanel.vue';
 export { default as WorkbenchDayStrip } from './workbench/DayStrip.vue';
@@ -122,11 +121,6 @@ export {
   showOnly,
 } from './workbench/stacking';
 export { readWorkbenchView, writeWorkbenchView } from './workbench/url-state';
-export {
-  applyOpacity,
-  applyVisibility,
-  canSetOpacity,
-} from './workbench/opacity-bridge';
 export type {
   GalleryItem,
   DayValue,

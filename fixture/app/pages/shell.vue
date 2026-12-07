@@ -1,10 +1,6 @@
 <script setup lang="ts">
-  import {
-    GlobeCountryChip,
-    GlobeSegmented,
-    GlobeShell,
-    GlobeTimeSlider,
-  } from '@geolith/globe';
+  import { GlobeCountryChip, GlobeSegmented, GlobeShell } from '@geolith/globe';
+  import { VControlTime } from '@geoql/v-maplibre';
   import '@geoql/v-maplibre/style.css';
   import type { GlobeLayer, GlobeModel } from '@geolith/globe';
   import type { StyleSpecification } from 'maplibre-gl';
@@ -243,12 +239,12 @@
             </label>
           </template>
           <template #time="g">
-            <GlobeTimeSlider
-              :labels="g.days"
-              :model-value="g.position"
-              :playing="g.playing"
+            <VControlTime
+              position="inline"
+              title="Day (UTC)"
+              :steps="g.days.map((iso: string) => ({ label: iso, value: iso }))"
+              :model-value="Math.round(g.position)"
               @update:model-value="g.setDay"
-              @toggle="g.togglePlay"
             />
           </template>
           <template #more>
@@ -292,5 +288,14 @@
   }
   .demo-panel {
     padding: 1rem;
+  }
+  /* A dark host's tokens (the console's dark scheme, in oklch): the shell
+     reads --card / --foreground / --border / --muted-foreground. */
+  .exp-page.dark {
+    --card: oklch(0.225 0.009 70);
+    --foreground: oklch(0.96 0.008 85);
+    --border: oklch(0.33 0.01 240);
+    --muted-foreground: oklch(0.7 0.012 240);
+    --primary: oklch(0.6 0.11 180);
   }
 </style>

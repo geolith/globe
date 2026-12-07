@@ -11,8 +11,9 @@
   import GlobeDockFoot from './GlobeDockFoot.vue';
   import GlobeLegend from './GlobeLegend.vue';
   import GlobeReadout from './GlobeReadout.vue';
-  import GlobeTimeSlider from './GlobeTimeSlider.vue';
   import GlobeToolbar from './GlobeToolbar.vue';
+  import { VControlTime } from '@geoql/v-maplibre';
+  import type { TimeStep } from '@geoql/v-maplibre';
 
   /**
    * The whole globe experience, one component for every host: the map, the
@@ -138,6 +139,10 @@
     detent.value = 'half';
     emit('close');
   }
+  /** The run's days as the library time control's steps (`Sat 5 Dec`). */
+  const daySteps = computed((): TimeStep[] =>
+    globe.days.value.map((iso) => ({ label: dayLabel(iso), value: iso })),
+  );
 </script>
 
 <template>
@@ -250,18 +255,17 @@
             />
           </template>
           <template #time>
-            <GlobeTimeSlider
-              :labels="globe.days.value"
-              :model-value="globe.position.value"
-              :playing="globe.playback.playing.value"
+            <VControlTime
+              position="inline"
+              title="Day (UTC)"
+              :steps="daySteps"
+              :model-value="Math.round(globe.position.value)"
+              :interval="1200"
               @update:model-value="
                 interacted('day');
                 globe.setDay($event);
               "
-              @toggle="
-                interacted('play');
-                globe.playback.toggle();
-              "
+              @play="interacted('play')"
             />
             <GlobeDockFoot :stamp="stamp" :note="partialNote">
               <template #credit><slot name="credit" /></template>
@@ -334,12 +338,13 @@
               @layer="globe.selectLayer"
               @overlay="globe.overlay.value = $event"
             />
-            <GlobeTimeSlider
-              :labels="globe.days.value"
-              :model-value="globe.position.value"
-              :playing="globe.playback.playing.value"
+            <VControlTime
+              position="inline"
+              title="Day (UTC)"
+              :steps="daySteps"
+              :model-value="Math.round(globe.position.value)"
+              :interval="1200"
               @update:model-value="globe.setDay"
-              @toggle="globe.playback.toggle()"
             />
             <GlobeDockFoot :stamp="stamp" :note="partialNote">
               <template #credit><slot name="credit" /></template>
