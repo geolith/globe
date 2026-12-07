@@ -39,7 +39,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./style.css": "./dist/style.css"
+    "./style.css": "./dist/style.css",
+    "./workbench.css": "./dist/workbench.css"
   },
   "publishConfig": {
     "access": "public"
