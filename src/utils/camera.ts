@@ -58,3 +58,24 @@ export function shouldRotate(
 ): boolean {
   return !reducedMotion && !interacted;
 }
+
+/**
+ * The immersive opening: the whole planet in the pane, turned to the visitor's
+ * country, and it keeps turning until a first touch. A phone's narrow pane
+ * needs a smaller zoom to hold the same disc.
+ */
+export function immersiveCamera(
+  centroid: readonly [number, number] | null,
+  width: number,
+): OpeningCamera {
+  const centre: [number, number] = centroid
+    ? [centroid[0], Math.max(-35, Math.min(45, centroid[1]))]
+    : [WORLD_CENTRE[0], WORLD_CENTRE[1]];
+  // At zoom z a globe's disc is about 512 * 2^z / PI pixels across: fill 94 % of
+  // the pane's width, so the sky is a thin ring and the planet is the page.
+  const zoom = Math.max(0.6, Math.log2((width * 0.94 * Math.PI) / 512));
+  return { center: centre, zoom: Math.min(zoom, 2.2), pitch: OPEN_PITCH };
+}
+
+/** Where a country is looked at once it is chosen. */
+export const IMMERSIVE_COUNTRY_ZOOM = 3.1;

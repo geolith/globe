@@ -1,5 +1,6 @@
 export { default as GlobeCanvas } from './components/GlobeCanvas.vue';
 export { default as GlobeExperience } from './components/GlobeExperience.vue';
+export { default as GlobeCountryChip } from './components/GlobeCountryChip.vue';
 export { default as GlobeLegend } from './components/GlobeLegend.vue';
 export { default as GlobeSegmented } from './components/GlobeSegmented.vue';
 export { default as GlobeToolbar } from './components/GlobeToolbar.vue';
@@ -79,6 +80,7 @@ export type {
   DistrictSource,
   FieldIndexDto,
   GlobeCanvasProps,
+  GlobeCountry,
   GlobeExperienceProps,
   GlobeLockProps,
   GlobeReadoutProps,

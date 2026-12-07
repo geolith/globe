@@ -21,6 +21,7 @@
     wind: null,
     particles: true,
     district: null,
+    immersive: false,
   });
 
   const emit = defineEmits<{
@@ -42,6 +43,7 @@
     scheme: () => props.scheme,
     centroid: () => props.centroid,
     reducedMotion: props.reducedMotion,
+    immersive: props.immersive,
     source: props.dataSource,
     frames,
     mix,

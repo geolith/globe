@@ -565,3 +565,304 @@
     max-height: calc(100cqh - 2 * var(--_gap));
   }
 }
+
+/* ═══ Immersive: the map is the page ═══════════════════════════════════════
+   The canvas fills the whole pane. One cluster floats on it: the country chip
+   at the top left, and a bottom sheet (phone) that is a left rail plus a time
+   bar docked bottom-centre when wide. Every surface is opaque from the tokens. */
+.globe-immersive .globe-exp {
+  display: block;
+  position: relative;
+  height: 100%;
+  background: oklch(0.14 0.02 255);
+  overflow: hidden;
+}
+.globe-immersive .globe-exp-stage {
+  position: absolute;
+  inset: 0;
+  order: 0;
+}
+.globe-corner {
+  position: absolute;
+  z-index: 4;
+  inset: var(--_gap) auto auto var(--_gap);
+  display: flex;
+  gap: 0.5rem;
+}
+.globe-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  background: var(--_solid);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  border-radius: var(--_radius);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.globe-chip-caret {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.globe-country {
+  position: relative;
+}
+.globe-country-pop {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  z-index: 6;
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: 60dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--_solid);
+  border: 1px solid var(--_line);
+  border-radius: var(--_radius);
+  box-shadow: 0 12px 32px oklch(0 0 0 / 0.28);
+}
+.globe-country-search {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  background: transparent;
+  color: var(--_ink);
+  border: 0;
+  border-bottom: 1px solid var(--_line);
+  font: inherit;
+  font-size: 1rem;
+}
+.globe-country-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: auto;
+}
+.globe-country-item {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0 0.75rem;
+  background: none;
+  color: var(--_ink);
+  border: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+.globe-country-item:hover,
+.globe-country-item:focus-visible {
+  background: var(--muted, oklch(0.93 0.005 250));
+}
+.globe-country-note,
+.globe-country-empty {
+  color: var(--_muted);
+  font-size: 0.75rem;
+  padding: 0.75rem;
+}
+.globe-country-note {
+  padding: 0;
+}
+
+/* The bottom sheet (phone). It overlays the map and is never a layout row. */
+.globe-sheet {
+  position: absolute;
+  z-index: 5;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 88%;
+  background: var(--_solid);
+  color: var(--_ink);
+  border-top: 1px solid var(--_line);
+  box-shadow: 0 -8px 24px oklch(0 0 0 / 0.22);
+  padding-bottom: env(safe-area-inset-bottom);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.globe-sheet-head {
+  display: flex;
+  flex-direction: column;
+}
+.globe-sheet-grip {
+  display: grid;
+  place-items: center;
+  height: 1.25rem;
+  background: none;
+  border: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.globe-sheet-grip span {
+  width: 2.5rem;
+  height: 0.25rem;
+  background: var(--_line);
+  border-radius: 9999px;
+}
+.globe-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0 var(--_gap) 0.25rem;
+}
+.globe-sheet-topic {
+  flex: 1;
+  min-height: 2.75rem;
+  background: none;
+  color: var(--_ink);
+  border: 0;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.globe-sheet-day {
+  color: var(--_muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.globe-sheet-play {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--_ink);
+  color: var(--_solid);
+  border: 0;
+  border-radius: var(--_radius);
+  cursor: pointer;
+}
+.globe-sheet-play svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+.globe-sheet-body {
+  display: none;
+  flex-direction: column;
+  gap: var(--_gap);
+  overflow: auto;
+  padding: 0 var(--_gap) var(--_gap);
+  overscroll-behavior: contain;
+}
+.globe-sheet[data-detent='half'] .globe-sheet-body,
+.globe-sheet[data-detent='full'] .globe-sheet-body {
+  display: flex;
+}
+.globe-sheet[data-detent='half'] .globe-sheet-body {
+  max-height: 46dvh;
+}
+.globe-sheet-more {
+  display: none;
+}
+.globe-sheet[data-detent='full'] .globe-sheet-more {
+  display: block;
+}
+.globe-sheet[data-detent='full'] .globe-sheet-body {
+  max-height: 80dvh;
+}
+.globe-sheet .globe-toolbar,
+.globe-sheet .globe-exp-dock {
+  position: static;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.globe-immersive-readout,
+.globe-immersive .globe-exp-note {
+  position: absolute;
+  z-index: 4;
+  inset: var(--_gap) var(--_gap) auto auto;
+  max-width: calc(100% - 9rem);
+}
+.globe-immersive .globe-exp-lock {
+  position: absolute;
+  z-index: 4;
+  inset: 4rem var(--_gap) auto var(--_gap);
+}
+
+/* Wide: a left rail (≤ 20rem) and the time docked bottom-centre. */
+@container globe (min-width: 44rem) {
+  .globe-sheet {
+    position: static;
+    display: contents;
+    box-shadow: none;
+    border: 0;
+  }
+  .globe-sheet-head {
+    display: none;
+  }
+  .globe-sheet[data-detent] .globe-sheet-body {
+    display: contents;
+    max-height: none;
+  }
+  .globe-sheet-controls {
+    position: absolute;
+    z-index: 4;
+    inset: 4.25rem auto auto var(--_gap);
+    width: 20rem;
+    max-height: calc(100% - 9rem);
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--_solid);
+    border: 1px solid var(--_line);
+  }
+  .globe-immersive .globe-toolbar {
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .globe-immersive .globe-toolbar > .globe-seg + .globe-seg {
+    border-left: 0;
+    border-top: 1px solid var(--_line);
+  }
+  .globe-immersive .globe-toolbar .globe-seg {
+    flex: 1 1 auto;
+  }
+  .globe-immersive .globe-seg-item {
+    flex: 1 1 0;
+    padding-inline: 0.5rem;
+  }
+  .globe-sheet-time {
+    position: absolute;
+    z-index: 4;
+    inset: auto auto var(--_gap) 50%;
+    transform: translateX(-50%);
+    width: min(38rem, calc(100% - 25rem));
+    padding: 0.5rem 0.75rem;
+    background: var(--_solid);
+    border: 1px solid var(--_line);
+  }
+  .globe-sheet-more {
+    position: absolute;
+    z-index: 5;
+    inset: var(--_gap) var(--_gap) var(--_gap) auto;
+    width: 24rem;
+    max-width: calc(100% - 2rem);
+    overflow: auto;
+    background: var(--_solid);
+    border: 1px solid var(--_line);
+  }
+  .globe-sheet-more:empty {
+    display: none;
+  }
+  .globe-immersive .globe-exp-lock {
+    inset: auto auto 5.25rem var(--_gap);
+    width: 20rem;
+  }
+}
+
+/* Immersive: topics are one word each ("Rain", "Temperature", "Wind"), always. */
+.globe-immersive .globe-seg-rest {
+  display: none;
+}

@@ -124,6 +124,16 @@ export interface GlobeCanvasProps {
   /** False keeps the wind grids but hides the particles. */
   readonly particles?: boolean;
   readonly district?: DistrictSource | null;
+  /** The planet on a dark sky with an atmosphere, turning until first touch. */
+  readonly immersive?: boolean;
+}
+
+/** A country the reader can fly to (the host's own list; never typed here). */
+export interface GlobeCountry {
+  readonly code: string;
+  readonly name: string;
+  /** A short note beside the name, e.g. 'districts' for an unlocked country. */
+  readonly note?: string;
 }
 
 /** Everything the whole experience needs from its host. */
@@ -143,6 +153,14 @@ export interface GlobeExperienceProps {
   /** False holds every read and the map (a page with no pass yet). */
   readonly enabled?: boolean;
   readonly start?: { readonly layerId?: string; readonly model?: GlobeModel };
+  /**
+   * The immersive layout: the map is the page, one control cluster floats on it
+   * (a bottom sheet on a phone, a rail and a time bar when wide) and the country
+   * is a chip on the map. Off keeps the stacked layout of 0.2.x.
+   */
+  readonly immersive?: boolean;
+  readonly countries?: readonly GlobeCountry[];
+  readonly country?: string;
 }
 
 /** The 7-day slider: the run's own day labels, a play toggle, and a thumb. */

@@ -12,7 +12,9 @@ import {
 import type { Grid } from '@geoql/maplibre-gl-weather';
 import type { DistrictSource, GlobeDataSource, WindPair } from '../types';
 import {
+  IMMERSIVE_COUNTRY_ZOOM,
   ROTATE_DEGREES_PER_SECOND,
+  immersiveCamera,
   openingCamera,
   shouldRotate,
 } from '../utils/camera';
@@ -42,6 +44,8 @@ export interface UseGlobeMapInput {
   readonly scheme?: MaybeRefOrGetter<GlobeScheme>;
   readonly centroid: MaybeRefOrGetter<readonly [number, number] | null>;
   readonly reducedMotion: boolean;
+  /** Dark sky, atmosphere and an opening turn: the immersive globe. */
+  readonly immersive?: boolean;
   readonly source?: GlobeDataSource;
   readonly frames: Readonly<Ref<readonly Grid[]>>;
   readonly mix: Readonly<Ref<number>>;
@@ -137,6 +141,31 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   const project = (instance: MapLibreMap): void => {
     if (!styleReady) return;
     instance.setProjection({ type: 'globe' });
+    if (input.immersive) space(instance);
+  };
+
+  /** The planet's atmosphere and the dark space around it. */
+  const space = (instance: MapLibreMap): void => {
+    const dark = scheme() === 'dark';
+    instance.setSky({
+      'sky-color': dark ? '#0a1224' : '#9db9d6',
+      'horizon-color': dark ? '#27406b' : '#d9e6f2',
+      'fog-color': dark ? '#0d1830' : '#e8eef5',
+      'sky-horizon-blend': 0.55,
+      'horizon-fog-blend': 0.6,
+      'fog-ground-blend': 0.2,
+      'atmosphere-blend': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        0,
+        1,
+        5,
+        1,
+        7,
+        0,
+      ],
+    });
   };
 
   const paletteOf = (frames: readonly Grid[]): readonly string[] =>
@@ -295,7 +324,9 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       const { Map } = await import('maplibre-gl');
       if (map.value) return;
       const centroid = toValue(input.centroid);
-      const camera = openingCamera(centroid);
+      const camera = input.immersive
+        ? immersiveCamera(centroid, rect.width)
+        : openingCamera(centroid);
       const created = new Map({
         container: host,
         style: englishLabels(toValue(input.style)),
@@ -345,7 +376,7 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       canvas.addEventListener('touchstart', stop, { once: true });
       // A country in view is a country to look at: the globe turns only when
       // it has no place to show.
-      if (centroid !== null) interacted = true;
+      if (centroid !== null && !input.immersive) interacted = true;
       if (shouldRotate(input.reducedMotion, interacted)) {
         frame = requestAnimationFrame(rotate);
       }
@@ -399,8 +430,18 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     (next) => {
       const instance = map.value;
       if (!instance || next === null) return;
+      // A chosen country is looked at: the camera flies there, eased, and the
+      // turn is over (the reader asked for this place).
+      interacted = true;
+      stopRotation();
       const camera = openingCamera(next);
-      instance.flyTo({ center: camera.center, zoom: camera.zoom });
+      instance.flyTo({
+        center: camera.center,
+        zoom: input.immersive ? IMMERSIVE_COUNTRY_ZOOM : camera.zoom,
+        speed: 0.8,
+        curve: 1.4,
+        essential: false,
+      });
     },
   );
 

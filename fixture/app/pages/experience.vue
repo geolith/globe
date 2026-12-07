@@ -17,12 +17,15 @@
     const value = route.query.layout;
     return value === 'stack' || value === 'rail' ? value : 'dock';
   });
-  const CENTROIDS: Record<string, [number, number]> = {
+  const PLACES: Record<string, [number, number]> = {
     us: [-98.5, 39.8],
     in: [78.9, 22.6],
+    de: [10.4, 51.1],
+    br: [-52, -10],
+    au: [134, -25],
   };
   const centroid = computed(
-    () => CENTROIDS[String(route.query.country)] ?? null,
+    () => picked.value ?? PLACES[String(route.query.country)] ?? null,
   );
 
   const both: GlobeModel[] = ['ecmwf-ifs', 'gfs'];
@@ -143,6 +146,20 @@
       route.query.motion === 'reduce' ||
       matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
+
+const COUNTRIES = [
+  { code: 'in', name: 'India', note: 'districts' },
+  { code: 'us', name: 'United States', note: 'districts' },
+  { code: 'de', name: 'Germany' },
+  { code: 'br', name: 'Brazil' },
+  { code: 'au', name: 'Australia' },
+];
+const country = ref(String(route.query.country ?? 'in'));
+const picked = ref<readonly [number, number] | null>(null);
+const onCountry = (code: string): void => {
+  country.value = code;
+  picked.value = PLACES[code] ?? null;
+};
 </script>
 
 <template>
@@ -164,6 +181,10 @@
           :centroid="centroid"
           :reduced-motion="reduced"
           :start="{ layerId: String($route.query.layer ?? 'forecast-rain') }"
+          :immersive="$route.query.immersive === '1'"
+          :countries="COUNTRIES"
+          :country="country"
+          @country="onCountry"
         >
           <template #credit
             >Forecasts: NOAA GFS (public domain), ECMWF IFS (CC BY
