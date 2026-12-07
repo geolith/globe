@@ -217,7 +217,9 @@ export function useGlobeExperience(
   // A link can carry the day on screen (`?day=3`): used once, on the first load.
   let startDay = input.start?.day;
   const reload = (): Promise<void> => {
-    if (days.value.length === 0 && startDay !== undefined) {
+    // Consumed only by a load that can run: a host that starts the globe late
+    // (a pass that takes a second) must not lose the day its link carried.
+    if (days.value.length === 0 && startDay !== undefined && enabled()) {
       const first = startDay;
       startDay = undefined;
       return show(first);

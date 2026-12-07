@@ -163,6 +163,11 @@
         Number(route.query.after ?? 4000),
       );
   });
+  const late = route.query.late === '1';
+  const enabledNow = ref(!late);
+  onMounted(() => {
+    if (late) setTimeout(() => (enabledNow.value = true), 1500);
+  });
   const lastDay = ref(-1);
   const closed = ref(0);
   const told = ref<string[]>([]);
@@ -194,6 +199,7 @@
           :scheme="scheme"
           :centroid="centroid"
           :reduced-motion="reduced"
+          :enabled="enabledNow"
           :start="{
             layerId: String($route.query.layer ?? 'forecast-rain'),
             day:

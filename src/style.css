@@ -801,6 +801,15 @@
   inset: var(--_gap) var(--_gap) auto auto;
   max-width: calc(100% - 9.5rem - 2 * var(--_gap));
 }
+/* Wide: the detail card takes the right edge, so the call to action sits at the
+   top centre, where nothing else opens. */
+@container globe (min-width: 44rem) {
+  .globe-cta {
+    inset: var(--_gap) auto auto 50%;
+    transform: translateX(-50%);
+    max-width: none;
+  }
+}
 .globe-cta-link {
   display: flex;
   flex-direction: column;

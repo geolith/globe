@@ -78,10 +78,13 @@ export function immersiveCamera(
 }
 
 /**
- * Where a country is looked at once it is chosen: close enough that the
- * district lines are drawn (they fade in from zoom 2.6), and wider panes look
- * closer (a phone shows a country's width, a desktop its districts).
+ * Where a country is looked at (on arrival and once another is chosen): still a
+ * globe, with its curve and the sky in view, the country in the middle, and the
+ * reader free to zoom in. At zoom z a globe's disc is about 512 * 2^z / PI px
+ * across, so 1.9 gives a phone a 612 px disc (sky above and below it) and 2.6
+ * gives a wide pane a 989 px one (sky at both sides). Wider panes look a little
+ * closer, because a desktop shows the same disc with more room around it.
  */
 export function immersiveCountryZoom(width: number): number {
-  return Math.min(4.6, Math.max(3.4, 3.4 + 0.45 * Math.log2(width / 393)));
+  return width < 700 ? 1.9 : 2.6;
 }

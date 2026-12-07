@@ -443,13 +443,13 @@ test('a host call to action stays on screen in every sheet position, beside the 
   }
 });
 
-test('an immersive globe opens on its country: it flies in to district zoom and then holds still', async ({
+test('an immersive globe opens on its country, still a globe, and then holds still', async ({
   page,
   isMobile,
 }) => {
   await ready(page, 'immersive=1&country=in');
-  // A phone shows a country's width (zoom 3.4); a desktop its districts (4.2).
-  const floor = isMobile ? 3.3 : 4.1;
+  // The Earth stays a globe: a phone opens at 1.9, a desktop at 2.6.
+  const floor = isMobile ? 1.8 : 2.5;
   await expect
     .poll(
       async () =>
@@ -471,6 +471,26 @@ test('an immersive globe opens on its country: it flies in to district zoom and 
   expect(Math.abs((await zoomNow()) - settled)).toBeLessThan(0.15);
 });
 
+test('the call to action is never under the district detail', async ({
+  page,
+}) => {
+  await ready(page, 'immersive=1&cta=1&select=1&after=800');
+  const panel = page.locator('[data-globe-panel]');
+  await expect(panel).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(500);
+  const [c, p] = await Promise.all([
+    page.locator('[data-globe-cta] a').boundingBox(),
+    panel.boundingBox(),
+  ]);
+  expect(c, 'the call to action is drawn').not.toBeNull();
+  const overlap =
+    c!.x < p!.x + p!.width &&
+    c!.x + c!.width > p!.x &&
+    c!.y < p!.y + p!.height &&
+    c!.y + c!.height > p!.y;
+  expect(overlap, 'the call to action overlaps the detail').toBe(false);
+});
+
 test('a link can open on a day, and the day on screen is reported once it settles', async ({
   page,
 }) => {
@@ -478,6 +498,17 @@ test('a link can open on a day, and the day on screen is reported once it settle
   await expect(page.locator('[data-fixture-day]')).toHaveText('3');
   const slider = page.locator('[role=slider]').first();
   await expect(slider).toHaveAttribute('aria-valuenow', '3');
+});
+
+test('a day in the link survives a host that lets the globe start late (a tile pass that takes a second)', async ({
+  page,
+}) => {
+  await ready(page, 'immersive=1&day=3&late=1');
+  await expect(page.locator('[data-fixture-day]')).toHaveText('3');
+  await expect(page.locator('[role=slider]').first()).toHaveAttribute(
+    'aria-valuenow',
+    '3',
+  );
 });
 
 test('the host hears each kind of first interaction once, and a closed detail once', async ({

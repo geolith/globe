@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, useTemplateRef } from 'vue';
   import type { GlobeCountry } from '../types';
+  import { matchCountries } from '../utils/countries';
 
   /**
    * The country on the globe, as a chip on the map ("India ▾"): it opens a
@@ -19,18 +20,9 @@
   const current = computed(
     () => props.countries.find((c) => c.code === props.country)?.name ?? '',
   );
-  const shown = computed(() => {
-    const q = query.value.trim().toLowerCase();
-    const all = props.countries;
-    return (
-      q === ''
-        ? all
-        : all.filter(
-            (c) =>
-              c.name.toLowerCase().includes(q) || c.code.toLowerCase() === q,
-          )
-    ).slice(0, 40);
-  });
+  const shown = computed(() =>
+    matchCountries(props.countries, query.value).slice(0, 40),
+  );
 
   const show = async (): Promise<void> => {
     open.value = true;
