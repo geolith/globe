@@ -202,6 +202,10 @@
           :reduced-motion="reduced"
           :start="{ layerId: String($route.query.layer ?? 'forecast-rain') }"
           title="Forecast"
+          :attribution="[
+            '© OpenStreetMap contributors',
+            'NOAA · ECMWF (CC BY 4.0)',
+          ]"
         >
           <template #place>
             <GlobeCountryChip
