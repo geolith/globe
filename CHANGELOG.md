@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.2](https://github.com/geolith/globe/compare/v0.3.1...v0.3.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* light rain reads as rain over the sea, not as water ([15c0a49](https://github.com/geolith/globe/commit/15c0a4921870e989d41d49e8c04adf9cfb730be4))
+* light rain reads as rain over the sea, not as water ([3eaae79](https://github.com/geolith/globe/commit/3eaae7983a5d27befb0aff7c36b87fc4b6ed7b68))
+
 ## [0.3.1](https://github.com/geolith/globe/compare/v0.3.0...v0.3.1) (2026-12-07)
 
 
