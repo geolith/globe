@@ -1,5 +1,6 @@
 export { default as GlobeCanvas } from './components/GlobeCanvas.vue';
 export { default as GlobeExperience } from './components/GlobeExperience.vue';
+export { default as GlobeCountryChip } from './components/GlobeCountryChip.vue';
 export { default as GlobeLegend } from './components/GlobeLegend.vue';
 export { default as GlobeSegmented } from './components/GlobeSegmented.vue';
 export { default as GlobeToolbar } from './components/GlobeToolbar.vue';
@@ -79,6 +80,7 @@ export type {
   DistrictSource,
   FieldIndexDto,
   GlobeCanvasProps,
+  GlobeCountry,
   GlobeExperienceProps,
   GlobeLockProps,
   GlobeReadoutProps,
@@ -94,3 +96,17 @@ export type {
   GlobeSelection,
 } from './types';
 export { englishLabels } from './utils/labels';
+export { default as GlobeShell } from './components/GlobeShell.vue';
+export { default as GlobePanel } from './components/GlobePanel.vue';
+export { readView, writeView, historyStep } from './utils/view-state';
+export { matchCountries } from './utils/countries';
+export type { GlobeShellProps, MapView, MapViewPatch } from './types';
+export {
+  DRAW_ORDER,
+  initialLayers,
+  setLayer,
+  setOpacity,
+  setVisible,
+  showTopic,
+} from './utils/layer-model';
+export type { GlobeLayers, GlobeLayerSlot } from './types';

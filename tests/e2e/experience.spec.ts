@@ -411,6 +411,120 @@ for (const scheme of ['dark', 'light'] as const) {
   });
 }
 
+test('a host call to action stays on screen in every sheet position, beside the place chip, as a 44 px target', async ({
+  page,
+}) => {
+  await ready(page, 'immersive=1&cta=1');
+  const cta = page.locator('[data-globe-cta] a');
+  const chip = page.locator('.globe-chip').first();
+  const state = async (label: string) => {
+    const [c, k, v] = await Promise.all([
+      cta.boundingBox(),
+      chip.boundingBox(),
+      page.evaluate(() => ({ w: innerWidth, h: innerHeight })),
+    ]);
+    expect(c, `${label}: the call to action is drawn`).not.toBeNull();
+    expect(c!.height, `${label}: target height`).toBeGreaterThanOrEqual(44);
+    expect(c!.x, `${label}: left edge`).toBeGreaterThanOrEqual(0);
+    expect(c!.x + c!.width, `${label}: right edge`).toBeLessThanOrEqual(v.w);
+    expect(c!.y, `${label}: top edge`).toBeGreaterThanOrEqual(0);
+    const apart = c!.x >= k!.x + k!.width || c!.y >= k!.y + k!.height;
+    expect(apart, `${label}: not on the place chip`).toBe(true);
+  };
+  await state('collapsed');
+  await expect(cta).toContainText('Get a free key');
+  await expect(cta).toContainText('50,000 map tiles a month');
+  const grip = page.locator('.globe-sheet-grip');
+  if (await grip.isVisible()) {
+    await grip.click();
+    await page.waitForTimeout(400);
+    await state('half');
+    await grip.click();
+  }
+});
+
+test('an immersive globe opens on its country, still a globe, and then holds still', async ({
+  page,
+  isMobile,
+}) => {
+  await ready(page, 'immersive=1&country=in');
+  // The Earth stays a globe: a phone opens at 1.9, a desktop at 2.6.
+  const floor = isMobile ? 1.8 : 2.5;
+  await expect
+    .poll(
+      async () =>
+        Number(
+          await page
+            .locator('[data-globe-host]')
+            .getAttribute('data-globe-zoom'),
+        ),
+      { timeout: 12_000 },
+    )
+    .toBeGreaterThanOrEqual(floor);
+  // And it holds still: the turn is over, so the zoom (and the country) stays.
+  const zoomNow = async () =>
+    Number(
+      await page.locator('[data-globe-host]').getAttribute('data-globe-zoom'),
+    );
+  const settled = await zoomNow();
+  await page.waitForTimeout(1500);
+  expect(Math.abs((await zoomNow()) - settled)).toBeLessThan(0.15);
+});
+
+test('the call to action is never under the district detail', async ({
+  page,
+}) => {
+  await ready(page, 'immersive=1&cta=1&select=1&after=800');
+  const panel = page.locator('[data-globe-panel]');
+  await expect(panel).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(500);
+  const [c, p] = await Promise.all([
+    page.locator('[data-globe-cta] a').boundingBox(),
+    panel.boundingBox(),
+  ]);
+  expect(c, 'the call to action is drawn').not.toBeNull();
+  const overlap =
+    c!.x < p!.x + p!.width &&
+    c!.x + c!.width > p!.x &&
+    c!.y < p!.y + p!.height &&
+    c!.y + c!.height > p!.y;
+  expect(overlap, 'the call to action overlaps the detail').toBe(false);
+});
+
+test('a link can open on a day, and the day on screen is reported once it settles', async ({
+  page,
+}) => {
+  await ready(page, 'immersive=1&day=3');
+  await expect(page.locator('[data-fixture-day]')).toHaveText('3');
+  const slider = page.locator('[role=slider]').first();
+  await expect(slider).toHaveAttribute('aria-valuenow', '3');
+});
+
+test('a day in the link survives a host that lets the globe start late (a tile pass that takes a second)', async ({
+  page,
+}) => {
+  await ready(page, 'immersive=1&day=3&late=1');
+  await expect(page.locator('[data-fixture-day]')).toHaveText('3');
+  await expect(page.locator('[role=slider]').first()).toHaveAttribute(
+    'aria-valuenow',
+    '3',
+  );
+});
+
+test('the host hears each kind of first interaction once, and a closed detail once', async ({
+  page,
+}) => {
+  await ready(page, 'immersive=1&select=1&after=800');
+  await expect(page.locator('[data-globe-panel]')).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.locator('[data-fixture-told]')).toHaveText('district');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.locator('[data-fixture-closed]')).toHaveText('1');
+  // The detail is gone; a second close is a no-op, never a second event.
+  await expect(page.locator('[data-globe-panel]')).toHaveCount(0);
+});
+
 test('on a phone the controls sit above and below the map, never on it', async ({
   page,
   isMobile,

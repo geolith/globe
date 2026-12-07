@@ -27,7 +27,12 @@ export interface GlobeExperienceInput {
   readonly reducedMotion: boolean;
   /** False holds every read (a page that has no pass yet). */
   readonly enabled?: MaybeRefOrGetter<boolean>;
-  readonly start?: { readonly layerId?: string; readonly model?: GlobeModel };
+  readonly start?: {
+    readonly layerId?: string;
+    readonly model?: GlobeModel;
+    /** The day on screen, as an index into the run's days. */
+    readonly day?: number;
+  };
 }
 
 /** A value read from the field, with the words to show it. */
@@ -209,8 +214,18 @@ export function useGlobeExperience(
     show,
   });
 
-  const reload = (): Promise<void> =>
-    show(days.value[Math.floor(position.value)]);
+  // A link can carry the day on screen (`?day=3`): used once, on the first load.
+  let startDay = input.start?.day;
+  const reload = (): Promise<void> => {
+    // Consumed only by a load that can run: a host that starts the globe late
+    // (a pass that takes a second) must not lose the day its link carried.
+    if (days.value.length === 0 && startDay !== undefined && enabled()) {
+      const first = startDay;
+      startDay = undefined;
+      return show(first);
+    }
+    return show(days.value[Math.floor(position.value)]);
+  };
 
   const selectLayer = (id: string): void => {
     const next = input.layers.find((entry) => entry.id === id);

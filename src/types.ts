@@ -124,6 +124,16 @@ export interface GlobeCanvasProps {
   /** False keeps the wind grids but hides the particles. */
   readonly particles?: boolean;
   readonly district?: DistrictSource | null;
+  /** The planet on a dark sky with an atmosphere, turning until first touch. */
+  readonly immersive?: boolean;
+}
+
+/** A country the reader can fly to (the host's own list; never typed here). */
+export interface GlobeCountry {
+  readonly code: string;
+  readonly name: string;
+  /** A short note beside the name, e.g. 'districts' for an unlocked country. */
+  readonly note?: string;
 }
 
 /** Everything the whole experience needs from its host. */
@@ -142,7 +152,20 @@ export interface GlobeExperienceProps {
   readonly reducedMotion?: boolean;
   /** False holds every read and the map (a page with no pass yet). */
   readonly enabled?: boolean;
-  readonly start?: { readonly layerId?: string; readonly model?: GlobeModel };
+  readonly start?: {
+    readonly layerId?: string;
+    readonly model?: GlobeModel;
+    /** The day on screen, as an index into the run's days. */
+    readonly day?: number;
+  };
+  /**
+   * The immersive layout: the map is the page, one control cluster floats on it
+   * (a bottom sheet on a phone, a rail and a time bar when wide) and the country
+   * is a chip on the map. Off keeps the stacked layout of 0.2.x.
+   */
+  readonly immersive?: boolean;
+  readonly countries?: readonly GlobeCountry[];
+  readonly country?: string;
 }
 
 /** The 7-day slider: the run's own day labels, a play toggle, and a thumb. */
@@ -164,4 +187,58 @@ export interface GlobeReadoutProps {
 /** The locked country and the hook a page uses to open its own ask. */
 export interface GlobeLockProps {
   readonly country: string;
+}
+
+/** The map's view as a page's address keeps it (country, layer, model, day, open area). */
+export interface MapView {
+  readonly country: string | null;
+  readonly layer: string | null;
+  readonly model: string | null;
+  readonly day: number | null;
+  /** The area whose detail is open, or null. */
+  readonly area: string | null;
+}
+
+/** A change to some keys of the view; null removes a key. */
+export type MapViewPatch = { readonly [K in keyof MapView]?: MapView[K] };
+
+/** What a page gives the map shell (`GlobeShell`). */
+export interface GlobeShellProps {
+  readonly layers: readonly GlobeLayer[];
+  readonly modelLabels: Readonly<Record<GlobeModel, string>>;
+  readonly dataSource: GlobeDataSource;
+  readonly fetchJson: GlobeExperienceProps['fetchJson'];
+  readonly fetchBytes: GlobeExperienceProps['fetchBytes'];
+  readonly style: GlobeExperienceProps['style'];
+  readonly scheme?: GlobeExperienceProps['scheme'];
+  /** The visitor's (or the chosen) country, `[lon, lat]`; the globe opens on it. */
+  readonly centroid?: readonly [number, number] | null;
+  readonly district?: DistrictSource | null;
+  readonly reducedMotion?: boolean;
+  /** False holds every data request (a host waiting for a pass). */
+  readonly enabled?: boolean;
+  readonly start?: GlobeExperienceProps['start'];
+  /** The panel's title (a narrow pane shows it in the open sheet). */
+  readonly title?: string;
+  /** The library's zoom buttons; a phone pinches, so a host may turn them off. */
+  readonly navigation?: boolean;
+}
+
+/** The four things the globe can draw at once. */
+export type GlobeLayerSlot = 'field' | 'district' | 'particles' | 'outlines';
+
+/** What is on the globe: one field, one district layer, particles, outlines. */
+export interface GlobeLayers {
+  readonly field: {
+    readonly id: string | null;
+    readonly visible: boolean;
+    readonly opacity: number;
+  };
+  readonly district: {
+    readonly id: string | null;
+    readonly visible: boolean;
+    readonly opacity: number;
+  };
+  readonly particles: { readonly visible: boolean; readonly opacity: number };
+  readonly outlines: { readonly visible: boolean; readonly opacity: number };
 }

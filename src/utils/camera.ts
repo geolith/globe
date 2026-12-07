@@ -58,3 +58,55 @@ export function shouldRotate(
 ): boolean {
   return !reducedMotion && !interacted;
 }
+
+/**
+ * The immersive opening: the whole planet in the pane, turned to the visitor's
+ * country, and it keeps turning until a first touch. A phone's narrow pane
+ * needs a smaller zoom to hold the same disc.
+ */
+export function immersiveCamera(
+  centroid: readonly [number, number] | null,
+  width: number,
+): OpeningCamera {
+  const centre: [number, number] = centroid
+    ? [centroid[0], Math.max(-35, Math.min(45, centroid[1]))]
+    : [WORLD_CENTRE[0], WORLD_CENTRE[1]];
+  // At zoom z a globe's disc is about 512 * 2^z / PI pixels across: fill 94 % of
+  // the pane's width, so the sky is a thin ring and the planet is the page.
+  const zoom = Math.max(0.6, Math.log2((width * 0.94 * Math.PI) / 512));
+  return { center: centre, zoom: Math.min(zoom, 2.2), pitch: OPEN_PITCH };
+}
+
+/**
+ * Where a country is looked at (on arrival and once another is chosen): still a
+ * globe, with its curve and the sky in view, the country in the middle, and the
+ * reader free to zoom in. At zoom z a globe's disc is about 512 * 2^z / PI px
+ * across, so 1.2 gives a phone a 375 px disc (the whole planet, sky all round) and 2.6
+ * gives a wide pane a 989 px one (sky at both sides). Wider panes look a little
+ * closer, because a desktop shows the same disc with more room around it.
+ */
+export function immersiveCountryZoom(width: number): number {
+  return width < 700 ? 1.2 : 2.6;
+}
+
+/**
+ * Where an immersive globe opens: on the visitor's country, still a globe (the
+ * country zoom keeps the curve and the sky in view), kept off the poles so the
+ * disc reads as a planet. The world when the country is unknown.
+ */
+export function immersiveOpening(
+  centroid: readonly [number, number] | null,
+  width: number,
+): OpeningCamera {
+  if (centroid === null)
+    return {
+      center: [WORLD_CENTRE[0], WORLD_CENTRE[1]],
+      zoom: immersiveCountryZoom(width),
+      pitch: OPEN_PITCH,
+    };
+  return {
+    center: [centroid[0], Math.max(-35, Math.min(45, centroid[1]))],
+    zoom: immersiveCountryZoom(width),
+    pitch: OPEN_PITCH,
+  };
+}

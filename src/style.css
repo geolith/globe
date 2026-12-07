@@ -1,3 +1,6 @@
+/* The map library's own control styles ship inside this stylesheet. */
+@import '@geoql/v-maplibre/style.css';
+
 /*
  * @geolith/globe: the experience's own styling, plain CSS.
  *
@@ -564,4 +567,600 @@
     width: min(24rem, 90cqw);
     max-height: calc(100cqh - 2 * var(--_gap));
   }
+}
+
+/* ═══ Immersive: the map is the page ═══════════════════════════════════════
+   The canvas fills the whole pane. One cluster floats on it: the country chip
+   at the top left, and a bottom sheet (phone) that is a left rail plus a time
+   bar docked bottom-centre when wide. Every surface is opaque from the tokens. */
+.globe-immersive .globe-exp {
+  display: block;
+  position: relative;
+  height: 100%;
+  background: oklch(0.14 0.02 255);
+  overflow: hidden;
+}
+.globe-immersive .globe-exp-stage {
+  position: absolute;
+  inset: 0;
+  order: 0;
+}
+.globe-corner {
+  position: absolute;
+  z-index: 4;
+  inset: var(--_gap) auto auto var(--_gap);
+  display: flex;
+  gap: 0.5rem;
+}
+.globe-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  background: var(--_solid);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  border-radius: var(--_radius);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.globe-chip-caret {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.globe-country {
+  position: relative;
+}
+.globe-country-pop {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  z-index: 6;
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: 60dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--_solid);
+  border: 1px solid var(--_line);
+  border-radius: var(--_radius);
+  box-shadow: 0 12px 32px oklch(0 0 0 / 0.28);
+}
+.globe-country-search {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  background: transparent;
+  color: var(--_ink);
+  border: 0;
+  border-bottom: 1px solid var(--_line);
+  font: inherit;
+  font-size: 1rem;
+}
+.globe-country-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: auto;
+}
+.globe-country-item {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0 0.75rem;
+  background: none;
+  color: var(--_ink);
+  border: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+.globe-country-item:hover,
+.globe-country-item:focus-visible {
+  background: var(--muted, oklch(0.93 0.005 250));
+}
+.globe-country-note,
+.globe-country-empty {
+  color: var(--_muted);
+  font-size: 0.75rem;
+  padding: 0.75rem;
+}
+.globe-country-note {
+  padding: 0;
+}
+
+/* The bottom sheet (phone). It overlays the map and is never a layout row. */
+.globe-sheet {
+  position: absolute;
+  z-index: 5;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 88%;
+  background: var(--_solid);
+  color: var(--_ink);
+  border-top: 1px solid var(--_line);
+  box-shadow: 0 -8px 24px oklch(0 0 0 / 0.22);
+  padding-bottom: env(safe-area-inset-bottom);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.globe-sheet-head {
+  display: flex;
+  flex-direction: column;
+}
+.globe-sheet-grip {
+  display: grid;
+  place-items: center;
+  height: 1.25rem;
+  background: none;
+  border: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.globe-sheet-grip span {
+  width: 2.5rem;
+  height: 0.25rem;
+  background: var(--_line);
+  border-radius: 9999px;
+}
+.globe-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0 var(--_gap) 0.25rem;
+}
+.globe-sheet-topic {
+  flex: 1;
+  min-height: 2.75rem;
+  background: none;
+  color: var(--_ink);
+  border: 0;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.globe-sheet-day {
+  color: var(--_muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.globe-sheet-play {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--_ink);
+  color: var(--_solid);
+  border: 0;
+  border-radius: var(--_radius);
+  cursor: pointer;
+}
+.globe-sheet-play svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+.globe-sheet-body {
+  display: none;
+  flex-direction: column;
+  gap: var(--_gap);
+  overflow: auto;
+  padding: 0 var(--_gap) var(--_gap);
+  overscroll-behavior: contain;
+}
+.globe-sheet[data-detent='half'] .globe-sheet-body,
+.globe-sheet[data-detent='full'] .globe-sheet-body {
+  display: flex;
+}
+.globe-sheet[data-detent='half'] .globe-sheet-body {
+  max-height: 46dvh;
+}
+.globe-sheet-more {
+  display: none;
+}
+.globe-sheet[data-detent='full'] .globe-sheet-more {
+  display: block;
+}
+.globe-sheet[data-detent='full'] .globe-sheet-body {
+  max-height: 56dvh;
+}
+.globe-sheet[data-detent='full'] .globe-sheet-controls,
+.globe-sheet[data-detent='full'] .globe-sheet-time {
+  display: none;
+}
+.globe-sheet .globe-toolbar,
+.globe-sheet .globe-exp-dock {
+  position: static;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.globe-immersive-readout,
+.globe-immersive .globe-exp-note {
+  position: absolute;
+  z-index: 4;
+  inset: var(--_gap) var(--_gap) auto auto;
+  max-width: calc(100% - 9rem);
+}
+.globe-immersive .globe-exp-lock {
+  position: absolute;
+  z-index: 4;
+  inset: 4rem var(--_gap) auto var(--_gap);
+}
+
+/* A host's one always-visible call to action (a slot, so the globe names no
+   product): top-right, beside the place chip, on every width. */
+.globe-cta {
+  position: absolute;
+  z-index: 4;
+  inset: var(--_gap) var(--_gap) auto auto;
+  max-width: calc(100% - 9.5rem - 2 * var(--_gap));
+}
+/* Wide: the detail card takes the right edge, so the call to action sits at the
+   top centre, where nothing else opens. */
+@container globe (min-width: 44rem) {
+  .globe-cta {
+    inset: var(--_gap) auto auto 50%;
+    transform: translateX(-50%);
+    max-width: none;
+  }
+}
+.globe-cta-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.875rem;
+  background: var(--_solid);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  border-radius: var(--_radius);
+  text-decoration: none;
+  box-shadow: inset 0 -3px 0 var(--_accent);
+}
+.globe-cta-link strong {
+  font-size: 0.875rem;
+  line-height: 1.1;
+}
+.globe-cta-link span {
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--_muted);
+}
+.globe-cta-link:focus-visible {
+  outline: 2px solid var(--_accent);
+  outline-offset: 2px;
+}
+
+/* Wide: a left rail (≤ 20rem) and the time docked bottom-centre. */
+@container globe (min-width: 44rem) {
+  .globe-sheet {
+    position: static;
+    display: contents;
+    box-shadow: none;
+    border: 0;
+  }
+  .globe-sheet-head {
+    display: none;
+  }
+  .globe-sheet[data-detent] .globe-sheet-body {
+    display: contents;
+    max-height: none;
+  }
+  .globe-sheet-controls {
+    position: absolute;
+    z-index: 4;
+    inset: 4.25rem auto auto var(--_gap);
+    width: 20rem;
+    max-height: calc(100% - 9rem);
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--_solid);
+    border: 1px solid var(--_line);
+  }
+  .globe-immersive .globe-toolbar {
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .globe-immersive .globe-toolbar > .globe-seg + .globe-seg {
+    border-left: 0;
+    border-top: 1px solid var(--_line);
+  }
+  .globe-immersive .globe-toolbar .globe-seg {
+    flex: 1 1 auto;
+  }
+  .globe-immersive .globe-seg-item {
+    flex: 1 1 0;
+    padding-inline: 0.5rem;
+  }
+  .globe-sheet[data-detent='full'] .globe-sheet-controls {
+    display: flex;
+  }
+  .globe-sheet[data-detent='full'] .globe-sheet-time {
+    display: block;
+  }
+  .globe-sheet-time {
+    position: absolute;
+    z-index: 4;
+    inset: auto auto var(--_gap) 50%;
+    transform: translateX(-50%);
+    width: min(38rem, calc(100% - 46rem));
+    padding: 0.5rem 0.75rem;
+    background: var(--_solid);
+    border: 1px solid var(--_line);
+  }
+  .globe-sheet[data-detent='full'] .globe-sheet-time {
+    inset-inline-start: calc(50% - 12rem);
+  }
+  .globe-sheet-more {
+    position: absolute;
+    z-index: 5;
+    inset: var(--_gap) var(--_gap) var(--_gap) auto;
+    width: 24rem;
+    max-width: calc(100% - 2rem);
+    overflow: auto;
+    background: var(--_solid);
+    border: 1px solid var(--_line);
+  }
+  .globe-sheet-more:empty {
+    display: none;
+  }
+  .globe-immersive .globe-exp-lock {
+    inset: auto auto 5.25rem var(--_gap);
+    width: 20rem;
+  }
+}
+
+/* Immersive: topics are one word each ("Rain", "Temperature", "Wind"), always. */
+.globe-immersive .globe-seg-rest {
+  display: none;
+}
+
+/* ─── Shell: VMap is the stage ──────────────────────────────────────────── */
+.globe-shell {
+  --_solid: var(--globe-solid, var(--card, oklch(0.97 0.004 100)));
+  --_ink: var(--globe-ink, var(--foreground, oklch(0.22 0.012 250)));
+  --_muted: var(--globe-muted, var(--muted-foreground, oklch(0.5 0.01 250)));
+  --_line: var(--globe-line, var(--border, oklch(0.84 0.005 250)));
+  --_accent: var(--globe-accent, var(--primary, oklch(0.55 0.1 160)));
+  --_gap: 0.75rem;
+  --_peek: 4.5rem;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container: globe / inline-size;
+  color: var(--_ink);
+  background: oklch(0.14 0.02 255);
+}
+.globe-shell-map,
+.globe-shell-map.v-map-container {
+  position: absolute;
+  inset: 0;
+}
+@container globe (max-width: 47.99rem) {
+  /* The collapsed sheet sits under the map, never over it. */
+  .globe-shell-map,
+  .globe-shell-map.v-map-container {
+    bottom: var(--_peek);
+  }
+}
+.globe-shell-top {
+  position: absolute;
+  z-index: 4;
+  inset: var(--_gap) var(--_gap) auto var(--_gap);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--_gap);
+  pointer-events: none;
+}
+.globe-shell-top > * {
+  pointer-events: auto;
+}
+.globe-shell .globe-cta {
+  position: static;
+  transform: none;
+  max-width: 14rem;
+}
+.globe-shell-card {
+  position: absolute;
+  z-index: 5;
+  inset: var(--_gap) var(--_gap) auto auto;
+  width: 22rem;
+  max-height: calc(100% - 2 * var(--_gap));
+  overflow: auto;
+  background: var(--_solid);
+  border: 1px solid var(--_line);
+}
+
+/* The panel (mapcn-vue MapPanel's layout). */
+.globe-panel-side {
+  position: absolute;
+  z-index: 4;
+  top: 4.25rem;
+  left: var(--_gap);
+  width: 18rem;
+  max-height: calc(100% - 6rem);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--_solid);
+  border: 1px solid var(--_line);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
+}
+.globe-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.globe-panel-title {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--_muted);
+}
+.globe-panel-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgb(0 0 0 / 0.4);
+}
+.globe-panel-sheet {
+  position: absolute;
+  z-index: 6;
+  inset: auto 0 0 0;
+  max-height: var(--_peek);
+  overflow: hidden;
+  background: var(--_solid);
+  border-top: 1px solid var(--_line);
+}
+.globe-panel-sheet.is-open {
+  max-height: 70%;
+  overflow-y: auto;
+}
+.globe-panel-grip {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.globe-panel-grip span {
+  width: 2.5rem;
+  height: 0.25rem;
+  background: var(--_line);
+}
+.globe-panel-sheet .globe-panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0 1rem 0.5rem;
+  background: var(--_solid);
+  border-bottom: 1px solid var(--_line);
+}
+.globe-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 1rem;
+}
+.globe-panel-close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--_ink);
+  cursor: pointer;
+}
+.globe-panel-close svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.globe-panel-peek {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: calc(var(--_peek) - 1.25rem);
+  padding: 0 0.75rem;
+}
+.globe-peek-topic {
+  flex: 1;
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--_ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.globe-peek-day {
+  color: var(--_muted);
+  font-size: 0.875rem;
+}
+.globe-peek-play {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: var(--_ink);
+  color: var(--_solid);
+  cursor: pointer;
+}
+.globe-peek-play svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: currentColor;
+}
+
+/* The library's controls in the product's voice: square, solid, hairline. */
+.globe-shell .maplibregl-ctrl-group,
+.globe-shell .v-legend-control {
+  border-radius: 0;
+  background: var(--_solid);
+  color: var(--_ink);
+  border: 1px solid var(--_line);
+  box-shadow: none;
+}
+.globe-shell .maplibregl-ctrl-group button {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.globe-shell.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+.globe-shell .v-legend-control {
+  min-width: 13rem;
+  max-width: 16rem;
+}
+.globe-shell .v-legend-control-header {
+  color: var(--_ink);
+}
+.globe-shell .v-legend-control-gradient-labels {
+  color: var(--_muted);
+}
+.globe-shell .maplibregl-ctrl-scale {
+  background: var(--_solid);
+  color: var(--_ink);
+  border-color: var(--_ink);
+}
+@container globe (max-width: 47.99rem) {
+  .globe-shell .maplibregl-ctrl-bottom-left .v-legend-control {
+    margin: 0 0 0.5rem 0.5rem;
+  }
+}
+/* A phone pinches to zoom: the zoom buttons would only take thumb room. */
+@container globe (max-width: 47.99rem) {
+  .globe-shell .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group {
+    display: none;
+  }
+}
+.globe-shell .globe-exp-lock {
+  position: absolute;
+  z-index: 4;
+  inset: 4.25rem var(--_gap) auto auto;
 }

@@ -17,12 +17,15 @@
     const value = route.query.layout;
     return value === 'stack' || value === 'rail' ? value : 'dock';
   });
-  const CENTROIDS: Record<string, [number, number]> = {
+  const PLACES: Record<string, [number, number]> = {
     us: [-98.5, 39.8],
     in: [78.9, 22.6],
+    de: [10.4, 51.1],
+    br: [-52, -10],
+    au: [134, -25],
   };
   const centroid = computed(
-    () => CENTROIDS[String(route.query.country)] ?? null,
+    () => picked.value ?? PLACES[String(route.query.country)] ?? null,
   );
 
   const both: GlobeModel[] = ['ecmwf-ifs', 'gfs'];
@@ -143,17 +146,50 @@
       route.query.motion === 'reduce' ||
       matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
+
+  const COUNTRIES = [
+    { code: 'in', name: 'India', note: 'districts' },
+    { code: 'us', name: 'United States', note: 'districts' },
+    { code: 'de', name: 'Germany' },
+    { code: 'br', name: 'Brazil' },
+    { code: 'au', name: 'Australia' },
+  ];
+  const exp = useTemplateRef<{ select: (id: string) => void }>('exp');
+  const frame = computed(() => String(route.query.frame ?? ''));
+  onMounted(() => {
+    if (route.query.select === '1')
+      setTimeout(
+        () => exp.value?.select('demo-district'),
+        Number(route.query.after ?? 4000),
+      );
+  });
+  const late = route.query.late === '1';
+  const enabledNow = ref(!late);
+  onMounted(() => {
+    if (late) setTimeout(() => (enabledNow.value = true), 1500);
+  });
+  const lastDay = ref(-1);
+  const closed = ref(0);
+  const told = ref<string[]>([]);
+  const country = ref(String(route.query.country ?? 'in'));
+  const picked = ref<readonly [number, number] | null>(null);
+  const onCountry = (code: string): void => {
+    country.value = code;
+    picked.value = PLACES[code] ?? null;
+  };
 </script>
 
 <template>
   <main
     class="exp-page"
+    :data-frame="frame"
     :class="{ dark: scheme === 'dark' }"
     :data-scheme="scheme"
   >
     <ClientOnly>
       <div class="exp-frame">
         <GlobeExperience
+          ref="exp"
           :layers="LAYERS"
           :model-labels="MODEL_LABELS"
           :data-source="SOURCE"
@@ -163,19 +199,170 @@
           :scheme="scheme"
           :centroid="centroid"
           :reduced-motion="reduced"
-          :start="{ layerId: String($route.query.layer ?? 'forecast-rain') }"
+          :enabled="enabledNow"
+          :start="{
+            layerId: String($route.query.layer ?? 'forecast-rain'),
+            day:
+              route.query.day === undefined
+                ? undefined
+                : Number(route.query.day),
+          }"
+          :immersive="$route.query.immersive === '1'"
+          :countries="COUNTRIES"
+          :country="country"
+          @country="onCountry"
+          @day="lastDay = $event"
+          @close="closed++"
+          @interact="told.push($event)"
         >
+          <template v-if="$route.query.cta === '1'" #cta>
+            <a class="globe-cta-link" href="#free"
+              ><strong>Get a free key</strong
+              ><span>50,000 map tiles a month</span></a
+            >
+          </template>
           <template #credit
             >Forecasts: NOAA GFS (public domain), ECMWF IFS (CC BY
             4.0).</template
           >
+          <template #panel="{ close }">
+            <div class="demo-panel">
+              <button type="button" class="demo-close" @click="close">
+                Close
+              </button>
+              <h3>Nashik, Maharashtra</h3>
+              <p class="demo-big">42 mm <span>rain, Mon 7 Dec</span></p>
+              <ol class="demo-days">
+                <li v-for="(v, i) in [42, 18, 6, 0, 0, 3, 11]" :key="i">
+                  <span>{{
+                    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]
+                  }}</span>
+                  <i :style="{ width: v * 2 + 'px' }"></i>{{ v }}
+                </li>
+              </ol>
+              <button type="button" class="demo-dl">
+                Download this district (JSON)
+              </button>
+            </div>
+          </template>
+          <template #more>
+            <div class="demo-panel">
+              <h3>Downloads</h3>
+              <p>India · rainfall, greenness · CSV, Parquet, GeoJSON</p>
+              <button type="button" class="demo-dl">
+                Download country CSV
+              </button>
+            </div>
+          </template>
         </GlobeExperience>
+        <output hidden data-fixture-day>{{ lastDay }}</output>
+        <output hidden data-fixture-closed>{{ closed }}</output>
+        <output hidden data-fixture-told>{{ told.join(',') }}</output>
       </div>
     </ClientOnly>
   </main>
 </template>
 
 <style>
+  .demo-panel {
+    padding: 1rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .demo-panel h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .demo-big {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+  }
+  .demo-big span {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  .demo-days {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 4px;
+    font-size: 0.8rem;
+  }
+  .demo-days li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .demo-days span {
+    width: 2rem;
+    color: var(--muted-foreground);
+  }
+  .demo-days i {
+    display: block;
+    height: 8px;
+    background: var(--primary);
+  }
+  .demo-dl,
+  .demo-close {
+    min-height: 2.75rem;
+    border: 1px solid var(--border);
+    background: var(--foreground);
+    color: var(--card);
+    font: inherit;
+  }
+  .demo-close {
+    justify-self: end;
+    background: none;
+    color: var(--foreground);
+  }
+  /* A console frame around the experience: sidebar, top bar, content bleed. */
+  .exp-page[data-frame='console'] .exp-frame {
+    display: grid;
+    grid-template-columns: 15rem 1fr;
+    grid-template-rows: 3.5rem 1fr;
+    height: 100dvh;
+  }
+  .exp-page[data-frame='console'] .exp-frame::before {
+    content: 'geolith cloud';
+    grid-row: 1 / 3;
+    padding: 1rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+  }
+  .exp-page[data-frame='console'] .exp-frame > * {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+  }
+  .exp-page[data-frame='console'] .exp-frame::after {
+    content: 'Data';
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+    order: -1;
+  }
+  @media (max-width: 760px) {
+    .exp-page[data-frame='console'] .exp-frame {
+      grid-template-columns: 1fr;
+    }
+    .exp-page[data-frame='console'] .exp-frame::before {
+      display: none;
+    }
+    .exp-page[data-frame='console'] .exp-frame > *,
+    .exp-page[data-frame='console'] .exp-frame::after {
+      grid-column: 1;
+    }
+  }
   body {
     margin: 0;
   }

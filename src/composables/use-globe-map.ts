@@ -10,8 +10,15 @@ import {
   WindParticleLayer,
 } from '@geoql/maplibre-gl-weather';
 import type { Grid } from '@geoql/maplibre-gl-weather';
-import type { DistrictSource, GlobeDataSource, WindPair } from '../types';
+import type {
+  DistrictSource,
+  GlobeDataSource,
+  GlobeLayers,
+  WindPair,
+} from '../types';
 import {
+  immersiveCountryZoom,
+  immersiveOpening,
   ROTATE_DEGREES_PER_SECOND,
   openingCamera,
   shouldRotate,
@@ -42,6 +49,8 @@ export interface UseGlobeMapInput {
   readonly scheme?: MaybeRefOrGetter<GlobeScheme>;
   readonly centroid: MaybeRefOrGetter<readonly [number, number] | null>;
   readonly reducedMotion: boolean;
+  /** Dark sky, atmosphere and an opening turn: the immersive globe. */
+  readonly immersive?: boolean;
   readonly source?: GlobeDataSource;
   readonly frames: Readonly<Ref<readonly Grid[]>>;
   readonly mix: Readonly<Ref<number>>;
@@ -50,6 +59,8 @@ export interface UseGlobeMapInput {
   readonly wind: Readonly<Ref<WindPair | null>>;
   /** False hides the particles without losing the wind grids. */
   readonly particles?: MaybeRefOrGetter<boolean>;
+  /** Visibility and opacity per slot (field, particles, outlines); none = the defaults. */
+  readonly look?: MaybeRefOrGetter<GlobeLayers | null>;
   readonly district: Readonly<Ref<DistrictSource | null>>;
   /** True once the caller's data is ready; the map mounts then. */
   readonly mountWhen: Readonly<Ref<boolean>>;
@@ -75,6 +86,8 @@ export interface GlobeMap {
   /** The ids of the style's layers, space-separated; what the map holds. */
   readonly layers: Ref<string>;
   mount(): Promise<void>;
+  /** Take over a map someone else made (VMap), and wire it as `mount` would. */
+  adopt(map: MapLibreMap, loadedAlready?: boolean): void;
   dispose(): void;
 }
 
@@ -118,6 +131,31 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   let resize: ResizeObserver | null = null;
 
   const scheme = (): GlobeScheme => toValue(input.scheme) ?? 'light';
+  const look = (): GlobeLayers | null => toValue(input.look) ?? null;
+  /** The field's drawn opacity: hidden is 0, never a removed layer. */
+  const fieldOpacity = (): number => {
+    const l = look();
+    if (l === null) return FIELD_OPACITY;
+    return l.field.visible && l.field.id !== null ? l.field.opacity : 0;
+  };
+  const particleFade = (): number => look()?.particles.opacity ?? 1;
+  let particlesFade = 1;
+  /** Outlines: their own visibility and opacity, over the district colours. */
+  const applyOutlines = (instance: MapLibreMap): void => {
+    const l = look();
+    if (l === null || districtIds === null) return;
+    if (!instance.getLayer(districtIds.line)) return;
+    instance.setLayoutProperty(
+      districtIds.line,
+      'visibility',
+      l.outlines.visible ? 'visible' : 'none',
+    );
+    instance.setPaintProperty(
+      districtIds.line,
+      'line-opacity',
+      l.outlines.opacity,
+    );
+  };
 
   const stopRotation = (): void => {
     if (frame !== 0) cancelAnimationFrame(frame);
@@ -137,6 +175,31 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   const project = (instance: MapLibreMap): void => {
     if (!styleReady) return;
     instance.setProjection({ type: 'globe' });
+    if (input.immersive) space(instance);
+  };
+
+  /** The planet's atmosphere and the dark space around it. */
+  const space = (instance: MapLibreMap): void => {
+    const dark = scheme() === 'dark';
+    instance.setSky({
+      'sky-color': dark ? '#0a1224' : '#9db9d6',
+      'horizon-color': dark ? '#27406b' : '#d9e6f2',
+      'fog-color': dark ? '#0d1830' : '#e8eef5',
+      'sky-horizon-blend': 0.55,
+      'horizon-fog-blend': 0.6,
+      'fog-ground-blend': 0.2,
+      'atmosphere-blend': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        0,
+        1,
+        5,
+        1,
+        7,
+        0,
+      ],
+    });
   };
 
   const paletteOf = (frames: readonly Grid[]): readonly string[] =>
@@ -154,6 +217,7 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     const key = `${palette[0]}${palette[128]}${palette[255]}${palette.length}`;
     if (field && instance.getLayer(FIELD_ID) && key === fieldKey) {
       field.setFrames(frames, input.mix.value);
+      field.setOpacity(fieldOpacity());
       return;
     }
     if (instance.getLayer(FIELD_ID)) instance.removeLayer(FIELD_ID);
@@ -162,11 +226,13 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       frames,
       mix: input.mix.value,
       palette,
-      opacity: FIELD_OPACITY,
+      opacity: fieldOpacity(),
     });
     fieldKey = key;
-    const overlays = [PARTICLES_ID];
+    // Under the districts and the particles, over the basemap.
+    const overlays: string[] = [];
     if (districtIds) overlays.push(districtIds.fill, districtIds.line);
+    overlays.push(PARTICLES_ID);
     instance.addLayer(field, beforeFirstOf(instance, overlays));
   };
 
@@ -180,20 +246,32 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       particles = null;
       return;
     }
-    if (particles && instance.getLayer(PARTICLES_ID)) {
+    const fadeNow = particleFade();
+    if (
+      particles &&
+      instance.getLayer(PARTICLES_ID) &&
+      fadeNow === particlesFade
+    ) {
       particles.setWind(wind.u, wind.v);
       return;
     }
+    if (particles && instance.getLayer(PARTICLES_ID)) {
+      instance.removeLayer(PARTICLES_ID);
+      particles = null;
+    }
     const width = input.host.value?.clientWidth ?? 0;
     const dpr = globalThis.devicePixelRatio ?? 1;
+    const style = particleStyle(width, dpr, scheme());
     particles = new WindParticleLayer({
       id: PARTICLES_ID,
       u: wind.u,
       v: wind.v,
-      ...particleStyle(width, dpr, scheme()),
+      ...style,
+      fade: fadeNow * style.fade,
     });
-    const overlays = districtIds ? [districtIds.fill, districtIds.line] : [];
-    instance.addLayer(particles, beforeFirstOf(instance, overlays));
+    particlesFade = fadeNow;
+    // Over the field and the districts, under the labels.
+    instance.addLayer(particles, beforeFirstOf(instance, []));
   };
 
   const dropDistricts = (instance: MapLibreMap): void => {
@@ -217,8 +295,9 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       district.country,
       district.url,
       scheme(),
-      beforeFirstOf(instance, []),
+      beforeFirstOf(instance, [PARTICLES_ID]),
     );
+    applyOutlines(instance);
     districtCountry = district.country;
     districtKey = key;
     if (input.onSelect) {
@@ -279,6 +358,76 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     if (!touch) instance.on('mouseout', () => report(null));
   };
 
+  /**
+   * Everything a map needs once it exists: the layers, the events, the camera.
+   * `loadedAlready` is a map handed over after its `load` (VMap emits `loaded`
+   * from that event), so the load step runs at once instead of waiting for it.
+   */
+  let adopted = false;
+  const adopt = (created: MapLibreMap, loadedAlready = false): void => {
+    if (map.value === created) return;
+    adopted = loadedAlready;
+    map.value = created;
+    const width =
+      input.host.value?.getBoundingClientRect().width ??
+      created.getContainer().clientWidth;
+    const centroid = toValue(input.centroid);
+    const onLoad = (): void => {
+      styleReady = true;
+      project(created);
+      wire();
+      zoom.value = created.getZoom();
+      status.value = 'ready';
+      input.onIdle();
+    };
+    if (loadedAlready) onLoad();
+    else created.on('load', onLoad);
+    created.on('style.load', () => {
+      // A new style drops every custom layer and the click bindings that
+      // name them; wire them again, once.
+      styleReady = true;
+      field = null;
+      fieldKey = '';
+      particles = null;
+      districtIds = null;
+      districtKey = '';
+      districtCountry = '';
+      unbindDistricts = null;
+      project(created);
+      wire();
+      // The layers are on the map: that is a map that can be looked at. The
+      // `load` event also waits for every tile of the opening view, which on
+      // a busy link can be many seconds.
+      if (status.value === 'loading') {
+        zoom.value = created.getZoom();
+        status.value = 'ready';
+      }
+    });
+    created.on('zoom', () => {
+      zoom.value = created.getZoom();
+    });
+    created.on('idle', () => readLayers(created));
+    wirePointer(created);
+    const stop = (): void => {
+      interacted = true;
+      stopRotation();
+    };
+    const canvas = created.getCanvas();
+    canvas.addEventListener('pointerdown', stop, { once: true });
+    canvas.addEventListener('wheel', stop, { once: true });
+    canvas.addEventListener('touchstart', stop, { once: true });
+    // A non-immersive pane with a country holds still on it. An immersive one
+    // opens on the country as a globe (immersiveOpening) and keeps turning
+    // slowly until the first touch; reduced motion never turns.
+    if (centroid !== null && !input.immersive) interacted = true;
+    if (input.immersive && centroid !== null) {
+      created.jumpTo(immersiveOpening(centroid, width));
+    }
+    if (shouldRotate(input.reducedMotion, interacted)) {
+      frame = requestAnimationFrame(rotate);
+    }
+  };
+
   const mount = async (): Promise<void> => {
     if (map.value || mounting) return;
     const host = input.host.value;
@@ -295,60 +444,22 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       const { Map } = await import('maplibre-gl');
       if (map.value) return;
       const centroid = toValue(input.centroid);
-      const camera = openingCamera(centroid);
-      const created = new Map({
-        container: host,
-        style: englishLabels(toValue(input.style)),
-        center: camera.center,
-        zoom: camera.zoom,
-        // Below 0 a globe collapses to a point and MapLibre asks for a tile at
-        // y = Infinity; the world view is zoom 0 and the floor.
-        minZoom: 0,
-        pitch: camera.pitch,
-        attributionControl: false,
-      });
-      map.value = created;
-      created.on('load', () => {
-        styleReady = true;
-        project(created);
-        wire();
-        zoom.value = created.getZoom();
-        status.value = 'ready';
-        input.onIdle();
-      });
-      created.on('style.load', () => {
-        // A new style drops every custom layer and the click bindings that
-        // name them; wire them again, once.
-        styleReady = true;
-        field = null;
-        fieldKey = '';
-        particles = null;
-        districtIds = null;
-        districtKey = '';
-        districtCountry = '';
-        unbindDistricts = null;
-        project(created);
-        wire();
-      });
-      created.on('zoom', () => {
-        zoom.value = created.getZoom();
-      });
-      created.on('idle', () => readLayers(created));
-      wirePointer(created);
-      const stop = (): void => {
-        interacted = true;
-        stopRotation();
-      };
-      const canvas = created.getCanvas();
-      canvas.addEventListener('pointerdown', stop, { once: true });
-      canvas.addEventListener('wheel', stop, { once: true });
-      canvas.addEventListener('touchstart', stop, { once: true });
-      // A country in view is a country to look at: the globe turns only when
-      // it has no place to show.
-      if (centroid !== null) interacted = true;
-      if (shouldRotate(input.reducedMotion, interacted)) {
-        frame = requestAnimationFrame(rotate);
-      }
+      const camera = input.immersive
+        ? immersiveOpening(centroid, rect.width)
+        : openingCamera(centroid);
+      adopt(
+        new Map({
+          container: host,
+          style: englishLabels(toValue(input.style)),
+          center: camera.center,
+          zoom: camera.zoom,
+          // Below 0 a globe collapses to a point and MapLibre asks for a tile
+          // at y = Infinity; the world view is zoom 0 and the floor.
+          minZoom: 0,
+          pitch: camera.pitch,
+          attributionControl: false,
+        }),
+      );
     } catch (cause) {
       // A map that failed says so, with the cause; a host renders that instead
       // of a blank pane that claims to be ready.
@@ -373,6 +484,17 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     if (input.mountWhen.value) void mount();
   });
 
+  watch(
+    () => toValue(input.look),
+    () => {
+      const instance = map.value;
+      if (!instance || !styleReady) return;
+      field?.setOpacity(fieldOpacity());
+      applyOutlines(instance);
+      wire();
+    },
+    { deep: true },
+  );
   watch(input.frames, () => wire());
   watch(input.mix, (value) => field?.setMix(value));
   watch(input.wind, () => wire());
@@ -399,8 +521,20 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     (next) => {
       const instance = map.value;
       if (!instance || next === null) return;
+      // A chosen country is looked at: the camera flies there, eased, and the
+      // turn is over (the reader asked for this place).
+      interacted = true;
+      stopRotation();
       const camera = openingCamera(next);
-      instance.flyTo({ center: camera.center, zoom: camera.zoom });
+      instance.flyTo({
+        center: camera.center,
+        zoom: input.immersive
+          ? immersiveCountryZoom(instance.getContainer().clientWidth)
+          : camera.zoom,
+        speed: 0.8,
+        curve: 1.4,
+        essential: false,
+      });
     },
   );
 
@@ -416,9 +550,9 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     districtIds = null;
     districtKey = '';
     districtCountry = '';
-    map.value?.remove();
+    if (!adopted) map.value?.remove();
     map.value = null;
   };
 
-  return { map, status, error, zoom, layers, mount, dispose };
+  return { map, status, error, zoom, layers, mount, adopt, dispose };
 }

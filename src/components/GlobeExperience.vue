@@ -3,7 +3,10 @@
   import type { GlobeExperienceProps } from '../types';
   import type { GlobePoint } from '../composables/use-globe-map';
   import { useGlobeExperience } from '../composables/use-globe-experience';
-  import { runLabel } from '../utils/dates';
+  import { dayLabel, runLabel } from '../utils/dates';
+  import GlobeCountryChip from './GlobeCountryChip.vue';
+  import GlobeSheet from './GlobeSheet.vue';
+  import type { Detent } from './GlobeSheet.vue';
   import GlobeCanvas from './GlobeCanvas.vue';
   import GlobeDockFoot from './GlobeDockFoot.vue';
   import GlobeLegend from './GlobeLegend.vue';
@@ -26,12 +29,26 @@
     reducedMotion: false,
     enabled: true,
     start: undefined,
+    immersive: false,
+    countries: () => [],
+    country: '',
   });
 
   const emit = defineEmits<{
     select: [areaId: string];
     layer: [layerId: string];
     model: [model: string];
+    country: [code: string];
+    /** The day on screen changed (an index into the run's days). */
+    day: [index: number];
+    /** The first field is on the map (once). */
+    ready: [];
+    /** The reader's detail panel closed (its own close, or `closeDetail()`). */
+    close: [];
+    /** The reader did something with the globe, once per kind: for a host's analytics. */
+    interact: [
+      kind: 'topic' | 'model' | 'day' | 'play' | 'district' | 'overlay',
+    ];
   }>();
 
   const globe = useGlobeExperience({
@@ -70,17 +87,61 @@
       : `this day starts ${String(globe.partial.value).padStart(2, '0')}:00 UTC`,
   );
 
+  let readyTold = false;
+  watch(
+    globe.status,
+    (status) => {
+      if (status !== 'ready' || readyTold) return;
+      readyTold = true;
+      emit('ready');
+    },
+    { immediate: true },
+  );
   watch(globe.layerId, (id) => emit('layer', id));
   watch(globe.model, (id) => emit('model', id));
+  // Only a settled whole day is reported: a playing loop would flood a URL.
+  watch(
+    () => Math.floor(globe.position.value + 1e-6),
+    (index) => {
+      if (!globe.playback.playing.value) emit('day', index);
+    },
+  );
+  watch(globe.playback.playing, (on) => {
+    if (!on) emit('day', Math.floor(globe.position.value + 1e-6));
+  });
+  const told = new Set<string>();
+  const interacted = (
+    kind: 'topic' | 'model' | 'day' | 'play' | 'district' | 'overlay',
+  ): void => {
+    if (told.has(kind)) return;
+    told.add(kind);
+    emit('interact', kind);
+  };
   watch(globe.layerId, () => (selected.value = null));
+  const detent = ref<Detent>('collapsed');
   const pick = (areaId: string): void => {
     selected.value = areaId;
+    interacted('district');
     emit('select', areaId);
+    // A district's detail lives in the sheet, never further down the page.
+    if (props.immersive) detent.value = 'full';
   };
+  // A host (and a test) can open a district's detail without a map tap.
+  defineExpose({ select: pick, closeDetail: () => closeDetail() });
+  const shortDay = computed(() => {
+    const iso = globe.days.value[Math.round(globe.position.value)];
+    return iso ? dayLabel(iso) : '';
+  });
+  function closeDetail(): void {
+    if (selected.value === null) return;
+    selected.value = null;
+    detent.value = 'half';
+    emit('close');
+  }
 </script>
 
 <template>
-  <div class="globe-wrap">
+  <div class="globe-wrap" :class="{ 'globe-immersive': immersive }">
     <section
       class="globe-exp"
       :data-globe-state="globe.status.value"
@@ -105,30 +166,22 @@
         :wind="globe.wind.value"
         :particles="globe.particles.value"
         :district="district"
+        :immersive="immersive"
         @select="pick"
         @point="point = $event"
       />
-      <div class="globe-exp-top">
-        <GlobeToolbar
-          :topics="globe.topics"
-          :topic-id="globe.topic.value?.id ?? ''"
-          :models="globe.models.value"
-          :model-id="globe.model.value"
-          :model-labels="modelLabels"
-          @topic="globe.selectTopic"
-          @model="globe.setModel"
-        />
-      </div>
-      <div v-if="selected" class="globe-exp-panel" data-globe-panel>
-        <slot
-          name="panel"
-          :area-id="selected"
-          :close="() => (selected = null)"
-        />
-      </div>
-      <div class="globe-exp-low">
+      <template v-if="immersive">
+        <div class="globe-corner">
+          <GlobeCountryChip
+            v-if="countries.length > 0"
+            :countries="countries"
+            :country="country"
+            @pick="emit('country', $event)"
+          />
+        </div>
         <GlobeReadout
           v-if="reading"
+          class="globe-immersive-readout"
           :value="reading.value"
           :unit="reading.unit"
           :detail="reading.detail"
@@ -155,29 +208,145 @@
           </button>
         </p>
         <div class="globe-exp-lock"><slot name="lock" /></div>
-        <div class="globe-exp-dock">
-          <GlobeLegend
-            v-if="globe.legend.value"
-            :legend="globe.legend.value"
-            :variants="globe.topic.value?.layers ?? []"
-            :layer-id="globe.layerId.value"
-            :overlay-label="overlayLabel"
-            :overlay="globe.overlay.value"
-            @layer="globe.selectLayer"
-            @overlay="globe.overlay.value = $event"
-          />
-          <GlobeTimeSlider
-            :labels="globe.days.value"
-            :model-value="globe.position.value"
-            :playing="globe.playback.playing.value"
-            @update:model-value="globe.setDay"
-            @toggle="globe.playback.toggle()"
-          />
-          <GlobeDockFoot :stamp="stamp" :note="partialNote">
-            <template #credit><slot name="credit" /></template>
-          </GlobeDockFoot>
+        <div v-if="$slots['cta']" class="globe-cta" data-globe-cta>
+          <slot name="cta" />
         </div>
-      </div>
+        <GlobeSheet
+          v-model:detent="detent"
+          :topic="globe.topic.value?.label ?? ''"
+          :day="shortDay"
+          :playing="globe.playback.playing.value"
+          :has-more="true"
+          @play="
+            interacted('play');
+            globe.playback.toggle();
+          "
+        >
+          <template #controls>
+            <GlobeToolbar
+              :topics="globe.topics"
+              :topic-id="globe.topic.value?.id ?? ''"
+              :models="globe.models.value"
+              :model-id="globe.model.value"
+              :model-labels="modelLabels"
+              @topic="
+                interacted('topic');
+                globe.selectTopic($event);
+              "
+              @model="
+                interacted('model');
+                globe.setModel($event);
+              "
+            />
+            <GlobeLegend
+              v-if="globe.legend.value"
+              :legend="globe.legend.value"
+              :variants="globe.topic.value?.layers ?? []"
+              :layer-id="globe.layerId.value"
+              :overlay-label="overlayLabel"
+              :overlay="globe.overlay.value"
+              @layer="globe.selectLayer"
+              @overlay="globe.overlay.value = $event"
+            />
+          </template>
+          <template #time>
+            <GlobeTimeSlider
+              :labels="globe.days.value"
+              :model-value="globe.position.value"
+              :playing="globe.playback.playing.value"
+              @update:model-value="
+                interacted('day');
+                globe.setDay($event);
+              "
+              @toggle="
+                interacted('play');
+                globe.playback.toggle();
+              "
+            />
+            <GlobeDockFoot :stamp="stamp" :note="partialNote">
+              <template #credit><slot name="credit" /></template>
+            </GlobeDockFoot>
+          </template>
+          <template #more>
+            <div v-if="selected" data-globe-panel>
+              <slot name="panel" :area-id="selected" :close="closeDetail" />
+            </div>
+            <slot name="more" :close="() => (detent = 'half')" />
+          </template>
+        </GlobeSheet>
+      </template>
+      <template v-else>
+        <div class="globe-exp-top">
+          <GlobeToolbar
+            :topics="globe.topics"
+            :topic-id="globe.topic.value?.id ?? ''"
+            :models="globe.models.value"
+            :model-id="globe.model.value"
+            :model-labels="modelLabels"
+            @topic="globe.selectTopic"
+            @model="globe.setModel"
+          />
+        </div>
+        <div v-if="selected" class="globe-exp-panel" data-globe-panel>
+          <slot
+            name="panel"
+            :area-id="selected"
+            :close="() => (selected = null)"
+          />
+        </div>
+        <div class="globe-exp-low">
+          <GlobeReadout
+            v-if="reading"
+            :value="reading.value"
+            :unit="reading.unit"
+            :detail="reading.detail"
+          />
+          <p
+            v-if="
+              globe.status.value === 'error' || globe.status.value === 'empty'
+            "
+            class="globe-exp-note"
+            data-globe-note
+          >
+            {{
+              globe.status.value === 'error'
+                ? 'The forecast did not load.'
+                : 'No forecast for this layer yet.'
+            }}
+            <button
+              v-if="globe.status.value === 'error'"
+              type="button"
+              class="globe-exp-retry"
+              @click="globe.reload()"
+            >
+              Try again
+            </button>
+          </p>
+          <div class="globe-exp-lock"><slot name="lock" /></div>
+          <div class="globe-exp-dock">
+            <GlobeLegend
+              v-if="globe.legend.value"
+              :legend="globe.legend.value"
+              :variants="globe.topic.value?.layers ?? []"
+              :layer-id="globe.layerId.value"
+              :overlay-label="overlayLabel"
+              :overlay="globe.overlay.value"
+              @layer="globe.selectLayer"
+              @overlay="globe.overlay.value = $event"
+            />
+            <GlobeTimeSlider
+              :labels="globe.days.value"
+              :model-value="globe.position.value"
+              :playing="globe.playback.playing.value"
+              @update:model-value="globe.setDay"
+              @toggle="globe.playback.toggle()"
+            />
+            <GlobeDockFoot :stamp="stamp" :note="partialNote">
+              <template #credit><slot name="credit" /></template>
+            </GlobeDockFoot>
+          </div>
+        </div>
+      </template>
     </section>
   </div>
 </template>
