@@ -16,6 +16,10 @@ for (const scheme of ['light', 'dark'] as const)
     const vp = page.viewportSize()!;
     expect(box!.y + box!.height).toBeLessThanOrEqual(vp.height);
     expect(box!.x + box!.width).toBeLessThanOrEqual(vp.width);
-    // Compact: the full text is one tap away, never a wall over the map.
+    // Compact and closed: the full text is one tap away, never a wall over
+    // the map (MapLibre opens a compact credit on load by default).
     await expect(credit).toHaveClass(/maplibregl-compact/);
+    await page.waitForTimeout(600);
+    await expect(credit).not.toHaveClass(/maplibregl-compact-show/);
+    expect((await credit.boundingBox())!.width).toBeLessThanOrEqual(48);
   });
