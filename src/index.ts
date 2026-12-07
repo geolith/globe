@@ -101,3 +101,12 @@ export { default as GlobePanel } from './components/GlobePanel.vue';
 export { readView, writeView, historyStep } from './utils/view-state';
 export { matchCountries } from './utils/countries';
 export type { GlobeShellProps, MapView, MapViewPatch } from './types';
+export {
+  DRAW_ORDER,
+  initialLayers,
+  setLayer,
+  setOpacity,
+  setVisible,
+  showTopic,
+} from './utils/layer-model';
+export type { GlobeLayers, GlobeLayerSlot } from './types';
