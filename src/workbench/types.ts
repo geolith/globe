@@ -99,3 +99,16 @@ export interface WorkbenchView {
 export type QueryInput = Readonly<
   Record<string, string | null | readonly (string | null)[] | undefined>
 >;
+
+/** One day of a place's series, labelled by the host. */
+export interface DayValue {
+  /** The calendar day, `YYYY-MM-DD`. */
+  readonly date: string;
+  readonly value: number | null;
+  /** The value as shown under the bar (`12.4`), the unit beside the strip. */
+  readonly short: string;
+  /** A short weekday (`Mon`). */
+  readonly weekday: string;
+  /** The day in words for screen readers (`Monday 7 December`). */
+  readonly label: string;
+}
