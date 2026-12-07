@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.13](https://github.com/geolith/globe/compare/v0.2.12...v0.2.13) (2026-12-07)
+
+
+### Features
+
+* an immersive layout, the map is the page (prototype, not released) ([cdd62bc](https://github.com/geolith/globe/commit/cdd62bcfedf1db99b9e5dbbe9ef3975b383cf922))
+* immersive layout fixes: detail in the full sheet, wide time bar, country zoom by width ([3ff8861](https://github.com/geolith/globe/commit/3ff8861cf83f786c8b7f3787e83f35862bc8b8e5))
+* shell layer model (field, district, particles, outlines) and the map in the slot API ([b4083d9](https://github.com/geolith/globe/commit/b4083d9ccc2a66902c48e78338993b8503816707))
+* the host's call to action, the address of the view, and an opening on the country ([34b6fbe](https://github.com/geolith/globe/commit/34b6fbe608d10afaa635f47643d8470dd10679d2))
+* the map shell (GlobeShell), the page on @geoql/v-maplibre (VMap, VSky, library controls) ([383ba9b](https://github.com/geolith/globe/commit/383ba9be4804164f2d0250790bdbc682ab3d4721))
+* the map shell on @geoql/v-maplibre (VMap globe, library controls), GlobePanel, layer model, view state ([28fcd57](https://github.com/geolith/globe/commit/28fcd5790833c8d51bef8ac0c52e76f28ce020ed))
+
+
+### Bug Fixes
+
+* a country is looked at as a globe (curve and sky in view), with a Postel-forgiving search ([8770bb4](https://github.com/geolith/globe/commit/8770bb4cc686d94a90b9cd691d44e2899cb5c06f))
+* the shell loads under plain Node, keeps data-globe-status, exports the layer model ([dd17c5a](https://github.com/geolith/globe/commit/dd17c5a649e9a767cb901e59df5102b79ced5585))
+
 ## [0.2.12](https://github.com/geolith/globe/compare/v0.2.11...v0.2.12) (2026-12-06)
 
 
