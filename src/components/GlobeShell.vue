@@ -8,7 +8,6 @@
     VSky,
   } from '@geoql/v-maplibre';
   import type { GradientLegendItem } from '@geoql/v-maplibre';
-  import '@geoql/v-maplibre/style.css';
   import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
   import type { GlobePoint } from '../composables/use-globe-map';
   import { useGlobeMap } from '../composables/use-globe-map';
@@ -284,6 +283,7 @@
     class="globe-shell"
     :class="{ dark: scheme === 'dark' }"
     :data-globe-state="globe.status.value"
+    :data-globe-status="map.status.value"
     :data-globe-layer="globe.layerId.value"
     :data-globe-model="globe.model.value"
     :data-globe-frames="globe.frames.value.length"

@@ -10,5 +10,3 @@ declare module '*.vue' {
   >;
   export default component;
 }
-
-declare module '@geoql/v-maplibre/style.css';
