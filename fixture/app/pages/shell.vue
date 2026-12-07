@@ -251,6 +251,11 @@
               @toggle="g.togglePlay"
             />
           </template>
+          <template #more>
+            <div v-if="$route.query.tall" class="demo-tall">
+              A long layer list
+            </div>
+          </template>
           <template #detail="{ close }">
             <div class="demo-panel">
               <button type="button" class="demo-close" @click="close">

@@ -57,3 +57,16 @@ describe('the immersive opening', () => {
     expect(immersiveOpening(null, 1440).center).toEqual([0, 20]);
   });
 });
+
+describe('a tap on the far globe', () => {
+  it('flies in to the tapped place when no district is under the finger and the globe is far out', () => {
+    expect(camera.tapZoom(1.2, false)).toBe(3.4);
+    expect(camera.tapZoom(2.9, false)).toBe(3.4);
+  });
+
+  it('does nothing when a district is hit or the globe is already close', () => {
+    expect(camera.tapZoom(1.2, true)).toBeNull();
+    expect(camera.tapZoom(3, false)).toBeNull();
+    expect(camera.tapZoom(6, false)).toBeNull();
+  });
+});

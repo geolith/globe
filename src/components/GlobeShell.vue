@@ -24,6 +24,7 @@
   import { englishLabels } from '../utils/labels';
   import { dayLabel, runLabel } from '../utils/dates';
   import GlobePanel from './GlobePanel.vue';
+  import GlobeLegend from './GlobeLegend.vue';
 
   /**
    * The map as the page: `VMap` from `@geoql/v-maplibre` with the globe
@@ -141,7 +142,29 @@
     minZoom: 0,
     attributionControl: false,
   } as unknown as MapOptions;
-  const loaded = (instance: MapLibreMap): void => map.adopt(instance, true);
+  // The side panel stops above the bottom-left controls (the legend): their
+  // height is measured, so a taller legend lowers the panel's ceiling.
+  let corner: ResizeObserver | null = null;
+  const watchCorner = (instance: MapLibreMap): void => {
+    const el = instance
+      .getContainer()
+      .querySelector<HTMLElement>('.maplibregl-ctrl-bottom-left');
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const set = (): void => {
+      host.value?.style.setProperty(
+        '--globe-corner-bl',
+        `${Math.ceil(el.getBoundingClientRect().height)}px`,
+      );
+    };
+    corner = new ResizeObserver(set);
+    corner.observe(el);
+    set();
+  };
+  onBeforeUnmount(() => corner?.disconnect());
+  const loaded = (instance: MapLibreMap): void => {
+    map.adopt(instance, true);
+    watchCorner(instance);
+  };
   onBeforeUnmount(() => map.dispose());
 
   // The sky behind the planet: dark space with a thin atmosphere at the rim.
@@ -367,6 +390,15 @@
         <slot name="controls" v-bind="api" />
       </div>
       <div class="globe-shell-time"><slot name="time" v-bind="api" /></div>
+      <GlobeLegend
+        v-if="narrow && globe.legend.value"
+        class="globe-shell-sheet-legend"
+        :legend="globe.legend.value"
+        :variants="[]"
+        :layer-id="globe.layerId.value"
+        :overlay-label="null"
+        :overlay="false"
+      />
       <div
         v-if="selected && narrow"
         class="globe-shell-detail"
