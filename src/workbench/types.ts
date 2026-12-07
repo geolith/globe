@@ -1,0 +1,59 @@
+/**
+ * The workbench's own words: a layer list with slots, a view in the address,
+ * a time control. Nothing here names a product, a host or a plan, so the
+ * parts can move to a map library as they are.
+ */
+
+/**
+ * Where a layer draws. `field` and `area` hold a colour each and take one
+ * layer at a time; `outline` and `flow` stack freely over them.
+ */
+export type WorkbenchSlot = 'field' | 'area' | 'outline' | 'flow';
+
+/** One layer the workbench can list. */
+export interface WorkbenchLayer {
+  readonly id: string;
+  readonly title: string;
+  /** The group the list shows it under. */
+  readonly group: string;
+  readonly slot: WorkbenchSlot;
+  /** Opacity 0–1 when it is switched on without one. */
+  readonly opacity?: number;
+}
+
+/** What a stacking step changed. */
+export interface StackResult {
+  /** The visible ids after the step, in draw order (bottom first). */
+  readonly visible: readonly string[];
+  /** The layer that was switched off to make room, or null. */
+  readonly replaced: string | null;
+}
+
+/** Which panel is open. `null` is the map alone. */
+export type WorkbenchPanel =
+  | 'layers'
+  | 'time'
+  | 'legend'
+  | 'add'
+  | 'detail'
+  | 'basemap';
+
+/** The whole view, as the address carries it. */
+export interface WorkbenchView {
+  /** Visible layer ids, in draw order. */
+  readonly layers: readonly string[];
+  /** Opacity per layer, 0–100, only where it differs from the layer's own. */
+  readonly opacity: Readonly<Record<string, number>>;
+  /** A choice inside a layer (a model, a measure), per layer id. */
+  readonly options: Readonly<Record<string, string>>;
+  readonly place: string | null;
+  readonly day: string | null;
+  readonly panel: WorkbenchPanel | null;
+  /** The area a detail panel shows. */
+  readonly area: string | null;
+}
+
+/** A query object as a router hands it over. */
+export type QueryInput = Readonly<
+  Record<string, string | null | readonly (string | null)[] | undefined>
+>;
