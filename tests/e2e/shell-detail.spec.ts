@@ -27,7 +27,10 @@ test('a phone sheet shows the area alone, with one close', async ({
   await expect(close).toHaveCount(1);
   await close.click();
   await expect(sheet.locator('.demo-panel')).toHaveCount(0);
-  await expect(page.locator('[data-globe-collapsed-row]')).toBeVisible();
+  // Back to the one-row bar: on a phone its topics are the one-tap chips (the
+  // row's own label stays for screen readers under them).
+  await expect(page.locator('[data-globe-peek-topics]')).toBeVisible();
+  await expect(page.locator('[data-globe-collapsed-row]')).toHaveCount(1);
 });
 
 test('a desktop keeps the panel and shows the area in its card', async ({

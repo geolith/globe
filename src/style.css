@@ -1175,6 +1175,8 @@
   border: 1px solid var(--_line);
   border-top: 0;
   padding: 0 0.375rem;
+  /* MapLibre writes 10px; the 12 px floor holds on the map too. */
+  font-size: 0.75rem;
 }
 @container globe (max-width: 47.99rem) {
   .globe-shell .maplibregl-ctrl-bottom-left .v-legend-control {
@@ -1210,7 +1212,9 @@
 /* The detail card never covers the call to action, nor the zoom buttons. */
 .globe-shell-top:has(.globe-cta) ~ .globe-shell-card {
   top: 5.5rem;
-  max-height: calc(100% - 5.5rem - 7rem);
+  max-height: calc(
+    100% - 5.5rem - var(--_gap) - var(--globe-corner-br, 0px) - 0.5rem
+  );
 }
 
 /* The phone's legend strip: one slim line above the peek row, the map's
@@ -1418,4 +1422,9 @@
 .globe-shell .v-map-panel-peek .v-map-panel-peek-row {
   flex: 1;
   align-items: center;
+}
+
+/* The library legend's gradient end labels are 10 px; the 12 px floor holds. */
+.globe-shell .v-legend-control-gradient-labels span {
+  font-size: 0.75rem;
 }
