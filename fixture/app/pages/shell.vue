@@ -26,6 +26,21 @@
   // ?scheme=light|dark &layout=dock|stack|rail &country=us|in|world
   // &basemap=demo (a live basemap, for looking) &layer= &model=
   const route = useRoute();
+  // How often the shell renders its slots (window.__shellRenders): the place
+  // slot below calls this on every render of GlobeShell.
+  // and the days it showed (window.__shellDays).
+  const countRender = (day: number): string => {
+    if (import.meta.client) {
+      const w = window as unknown as {
+        __shellRenders?: number;
+        __shellDays?: number[];
+      };
+      w.__shellRenders = (w.__shellRenders ?? 0) + 1;
+      const days = (w.__shellDays ??= []);
+      if (days.at(-1) !== day) days.push(day);
+    }
+    return '';
+  };
   // ?layers=1: the library's layer list in the panel (one row on, one off),
   // for the checks on its eye icons.
   const listShown = ref(['rows-on']);
@@ -265,7 +280,10 @@
           :attribution="CREDIT_LIST"
           @credits="creditsOpen = true"
         >
-          <template #place>
+          <template #place="g">
+            <span hidden data-fixture-render-count>{{
+              countRender(Math.round(g.position))
+            }}</span>
             <GlobeCountryChip
               :countries="COUNTRIES"
               :country="country"

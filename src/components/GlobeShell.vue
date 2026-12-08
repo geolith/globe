@@ -401,8 +401,13 @@
   const reading = computed(() =>
     point.value ? globe.reading(point.value.lon, point.value.lat) : null,
   );
+  // The day on screen, whole. Play moves `position` every animation frame;
+  // the slot object reads this instead, so the shell (and every slot) renders
+  // once per day while playing, not once per frame. The field still blends
+  // per frame: the map reads `globe.mix` directly.
+  const dayOnScreen = computed(() => Math.round(globe.position.value));
   const shortDay = computed(() => {
-    const iso = globe.days.value[Math.round(globe.position.value)];
+    const iso = globe.days.value[dayOnScreen.value];
     return iso ? dayLabel(iso) : '';
   });
   const stamp = computed(() =>
@@ -436,7 +441,8 @@
     model: globe.model.value,
     modelLabels: props.modelLabels,
     days: globe.days.value,
-    position: globe.position.value,
+    /** The day on screen, whole (an index into `days`). */
+    position: dayOnScreen.value,
     playing: globe.playback.playing.value,
     shortDay: shortDay.value,
     stamp: stamp.value,

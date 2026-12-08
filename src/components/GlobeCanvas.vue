@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+  import { computed, onBeforeUnmount, onMounted, ref, toValue } from 'vue';
   import type { GlobeCanvasProps } from '../types';
   import type { GlobePoint } from '../composables/use-globe-map';
   import GlobeSkeleton from './GlobeSkeleton.vue';
@@ -32,7 +32,7 @@
 
   const host = ref<HTMLElement | null>(null);
   const frames = computed(() => props.frames);
-  const mix = computed(() => props.mix);
+  const mix = computed(() => toValue(props.mix));
   const wind = computed(() => props.wind);
   const district = computed(() => props.district);
   const mountWhen = computed(() => props.status === 'ready');
