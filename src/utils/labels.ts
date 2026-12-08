@@ -71,6 +71,10 @@ export const OCEAN_NAMES_EN: Readonly<Record<string, string>> = {
   'Tichý oceán': 'Pacific Ocean',
   'Indický oceán': 'Indian Ocean',
   'Severný ľadový oceán': 'Arctic Ocean',
+  // The same oceans as Czech names, seen on the public globe's tiles.
+  'Jižní oceán': 'Southern Ocean',
+  'Atlantský oceán': 'Atlantic Ocean',
+  'Severní ledový oceán': 'Arctic Ocean',
 };
 
 /** The ocean label's text with the five oceans in English first. */

@@ -301,6 +301,12 @@
                 Close
               </button>
               <h3>Nashik, Maharashtra</h3>
+              <!-- ?tall=1: a long area panel, taller than the map. -->
+              <template v-if="route.query.tall === '1'">
+                <p v-for="n in 40" :key="n" data-demo-line>
+                  Day {{ n }}: a line of the area's numbers.
+                </p>
+              </template>
             </div>
           </template>
         </GlobeShell>
