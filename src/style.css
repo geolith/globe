@@ -1057,10 +1057,14 @@
   gap: 0.125rem;
 }
 .globe-peek-chip {
+  box-sizing: border-box;
   min-width: 2.75rem;
   min-height: 2.75rem;
   padding: 0 0.5rem;
   border: 0;
+  /* The active rule underneath, and the same weight on top, so the label
+     stays on the bar's centre line. */
+  border-top: 2px solid transparent;
   border-bottom: 2px solid transparent;
   background: none;
   color: var(--_muted);
@@ -1220,6 +1224,7 @@
 /* The phone's legend strip: one slim line above the peek row, the map's
    bottom edge, never its centre. */
 .globe-legend-strip {
+  box-sizing: border-box;
   position: absolute;
   z-index: 5;
   left: var(--_gap);
@@ -1380,31 +1385,87 @@
   text-decoration: underline;
   pointer-events: auto;
 }
+/* MapLibre tints the open control's button (rgba(0 0 0 / 0.05)) with a
+   stronger selector: no tint, no box around the (i) in any state. */
+.globe-shell
+  .maplibregl-ctrl-bottom-right
+  .maplibregl-ctrl-attrib
+  .maplibregl-ctrl-attrib-button {
+  background-color: transparent;
+  box-shadow: none;
+}
 @container globe (max-width: 47.99rem) {
-  /* A phone: the (i) has a 44 px target (its square stays small), and the
-     scale moves onto the credit's row, left of the open pill. */
+  /* A phone's map-control row, one rule for every host: scale, credit pill
+     and (i) as 28 px boxes with the legend strip's hairline and square
+     corners, on one centre 0.5rem above the strip; the scale on the strip's
+     left edge, the (i) on its right edge. The corner sits on the map's foot
+     (the map ends at the peek row), so nothing depends on the panel library
+     lifting it. The pill is out of flow, so its collapse moves nothing. */
   .globe-shell .maplibregl-ctrl-bottom-right {
-    padding-bottom: 0;
+    left: var(--_gap);
+    right: var(--_gap);
+    bottom: 2.75rem;
+    display: flex;
+    align-items: center;
+    padding: 0;
+  }
+  .globe-shell .maplibregl-ctrl-bottom-right .maplibregl-ctrl {
+    float: none;
+    margin: 0;
+  }
+  .globe-shell .maplibregl-ctrl-bottom-right .maplibregl-ctrl-scale {
+    order: 0;
+    box-sizing: border-box;
+    height: 1.75rem;
+    display: flex;
+    align-items: center;
+    padding: 0 0.5rem;
+    border: 1px solid var(--_line);
+    line-height: 1;
   }
   .globe-shell .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib {
-    width: 2.75rem;
-    min-height: 2.75rem;
+    order: 1;
+    position: relative;
+    right: auto;
+    bottom: auto;
+    box-sizing: border-box;
+    width: 1.75rem;
+    height: 1.75rem;
+    min-height: 1.75rem;
+    margin-left: auto;
+    border: 1px solid var(--_line);
+    background: var(--_solid);
   }
   .globe-shell .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib::before {
-    inset: 0.5rem;
+    display: none;
+  }
+  /* The (i)'s 44 px touch area is its transparent button, centred on the box. */
+  .globe-shell
+    .maplibregl-ctrl-bottom-right
+    .maplibregl-ctrl-attrib
+    .maplibregl-ctrl-attrib-button {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    border: 0;
   }
   .globe-shell
     .maplibregl-ctrl-bottom-right
     .maplibregl-ctrl-attrib.maplibregl-compact-show
     .maplibregl-ctrl-attrib-inner {
-    bottom: 0.5rem;
-  }
-  .globe-shell .maplibregl-ctrl-attrib-button:focus-visible {
-    outline-offset: -0.5rem;
-  }
-  .globe-shell .maplibregl-ctrl-bottom-right .maplibregl-ctrl-scale {
-    margin-right: 14.25rem;
-    margin-bottom: 0.625rem;
+    top: -1px;
+    bottom: auto;
+    right: calc(100% + 0.25rem);
+    box-sizing: border-box;
+    height: 1.75rem;
+    /* Block, not flex: a flex row drops the spaces around the "·". */
+    display: block;
+    padding-block: 0;
+    line-height: calc(1.75rem - 2px);
   }
 }
 
@@ -1434,4 +1495,66 @@
    a 52 px window and the area ran under the sheet). */
 .globe-shell.is-area-sheet .v-map-panel.is-sheet {
   max-height: 55%;
+}
+
+/* v-maplibre 4.2 (#230) lays the phone peek row and sheet out in the flow
+   under the map. The shell's map already ends at its peek row (--_peek), and
+   its peek actions, topic chips and legend strip sit over that row by
+   position, so the shell keeps them over the map's foot until it adopts the
+   flow layout. The library's backdrop and sheet animation are gone either
+   way (nothing dims the map). */
+.globe-shell:has(> .v-map-panel-root.is-sheet-layout) {
+  display: block;
+}
+.globe-shell .v-map-panel-peek,
+.globe-shell .v-map-panel.is-sheet {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* The phone sheet's header: the handle 8 px under the sheet's top edge (a
+   4 px bar), the title row 8 px under the handle, one 44 px row with the title
+   and the close on one centre and on the content's edges: a 64 px header
+   zone, and the first content 12 px under its rule (the owner, 8 Dec 2026:
+   too much space between the handle and the title row). */
+.globe-shell .v-map-panel.is-sheet .v-map-panel-handle-button {
+  min-height: 0;
+  /* 8 px from the outer edge: the sheet's 1 px top border counts. */
+  padding: calc(0.5rem - 1px) 0 0.5rem;
+}
+.globe-shell .v-map-panel.is-sheet .v-map-panel-header {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  align-items: center;
+  /* The rule is drawn under the 44 px row (a shadow takes no height), so the
+     row holds the 44 px close and the zone stays 64 px. */
+  border-bottom: 0;
+  box-shadow: 0 1px 0 var(--_line);
+}
+.globe-shell .v-map-panel.is-sheet .v-map-panel-close {
+  margin-right: 0;
+}
+.globe-shell .v-map-panel.is-sheet .v-map-panel-body {
+  padding-top: 0.75rem;
+}
+
+/* With topic chips on the phone bar, the panel title under them would read
+   twice; the chips sit on the bar's centre line with its day and play. */
+.globe-shell:has(.globe-peek-topics) .v-map-panel-peek .v-map-panel-title {
+  display: none;
+}
+.globe-peek-topics {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+}
+
+/* The area card is its own compositing surface (the blur never shows on the
+   opaque card): without it Chromium leaves a rectangle of the WebGL map
+   undrawn below the card. */
+.globe-shell-card {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
