@@ -18,7 +18,7 @@ catalog:
   vite-plus: 1.9.0
 
 minimumReleaseAgeExclude:
-  - '@geoql/v-maplibre@4.0.2 || 4.1.0 || 4.2.1'
+  - '@geoql/v-maplibre@4.0.2 || 4.1.0 || 4.2.1 || 4.3.0 || 4.3.1'
   - '@geoql/maplibre-gl-weather@0.2.0 || 0.2.1 || 0.2.2 || 0.2.3'
   - maplibre-gl@6.21.0
 
