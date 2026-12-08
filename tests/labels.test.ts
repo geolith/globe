@@ -223,6 +223,7 @@ describe('the five oceans', () => {
     expect(field).toContain('Indický oceán');
     expect(field[field.indexOf('Indický oceán') + 1]).toBe('Indian Ocean');
     expect(field[field.indexOf('Tichý oceán') + 1]).toBe('Pacific Ocean');
+    expect(field[field.indexOf('Severní ledový oceán') + 1]).toBe('Arctic Ocean');
     expect(field.at(-1)).toEqual(own);
   });
 });
