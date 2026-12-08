@@ -1428,3 +1428,10 @@
 .globe-shell .v-legend-control-gradient-labels span {
   font-size: 0.75rem;
 }
+
+/* A chosen area on a phone: the sheet stops at 55 % of the map (its content
+   scrolls), so the area fits in the map above it (at 393x600 a 70 % sheet left
+   a 52 px window and the area ran under the sheet). */
+.globe-shell.is-area-sheet .v-map-panel.is-sheet {
+  max-height: 55%;
+}

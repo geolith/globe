@@ -162,12 +162,28 @@
     interacted('district');
     emit('select', areaId);
     if (narrow.value) panelOpen.value = true;
-    // Once the sheet or card is on screen, the area comes into the free part.
+    // Once the sheet or card has finished opening, the area comes into the free
+    // part: the cover is read until it holds still (a sheet still sliding up
+    // gave a cover too short, and the area ran under the sheet), at most 1.5 s.
     if (focusTimer) clearTimeout(focusTimer);
-    focusTimer = setTimeout(() => {
+    let last = '';
+    let still = 0;
+    let waited = 0;
+    const settle = (): void => {
       focusTimer = null;
-      if (selected.value === areaId) map.focusArea(areaId, coverOf());
-    }, 350);
+      if (selected.value !== areaId) return;
+      const cover = coverOf();
+      const key = `${cover.top},${cover.right},${cover.bottom},${cover.left}`;
+      still = key === last ? still + 1 : 0;
+      last = key;
+      waited += 100;
+      if (still >= 2 || waited >= 1500) {
+        map.focusArea(areaId, cover);
+        return;
+      }
+      focusTimer = setTimeout(settle, 100);
+    };
+    focusTimer = setTimeout(settle, 150);
   };
   function closeDetail(): void {
     if (selected.value === null) return;
@@ -461,7 +477,7 @@
   <div
     ref="host"
     class="globe-shell"
-    :class="{ dark: scheme === 'dark' }"
+    :class="{ dark: scheme === 'dark', 'is-area-sheet': detailSheet }"
     :data-globe-state="globe.status.value"
     :data-globe-status="map.status.value"
     :data-globe-layer="globe.layerId.value"
