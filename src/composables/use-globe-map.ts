@@ -404,6 +404,9 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       districtIds = null;
       districtKey = '';
       districtCountry = '';
+      // Undo the old bindings before `wire()` binds again: dropping the
+      // function left them on the map, one more set per style change.
+      unbindDistricts?.();
       unbindDistricts = null;
       project(created);
       wire();
@@ -579,6 +582,7 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     resize?.disconnect();
     resize = null;
     stopRotation();
+    unbindDistricts?.();
     unbindDistricts = null;
     field = null;
     particles = null;
