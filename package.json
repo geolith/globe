@@ -58,7 +58,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@geoql/maplibre-gl-weather": "^0.2.3",
-    "@geoql/v-maplibre": "^4.1.0",
+    "@geoql/v-maplibre": "^4.2.1",
     "@maplibre/maplibre-gl-style-spec": "^27.1.0",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
@@ -78,7 +78,7 @@
   },
   "peerDependencies": {
     "@geoql/maplibre-gl-weather": "^0.2.3",
-    "@geoql/v-maplibre": "^4.1.0",
+    "@geoql/v-maplibre": "^4.2.1",
     "maplibre-gl": ">=6.21.0",
     "reka-ui": "^2.12.0",
     "vue": "^3.5.0"

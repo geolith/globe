@@ -174,6 +174,8 @@ for (const scheme of ['light', 'dark'] as const)
           const r =
             [...range.getClientRects()].find((x) => x.width > 0) ??
             e.getBoundingClientRect();
+          // Hidden (the bar's title under topic chips): not on the row.
+          if (r.width === 0) return null;
           return r.top + r.height / 2;
         };
         const peek = document.querySelector('.v-map-panel-peek')!;
@@ -187,7 +189,8 @@ for (const scheme of ['light', 'dark'] as const)
         const pad = Number.parseFloat(getComputedStyle(peek).paddingBottom);
         return {
           centres: [
-            centre('.v-map-panel-peek .v-map-panel-title'),
+            centre('.v-map-panel-peek .v-map-panel-title') ??
+              centre('.globe-peek-chip[data-active]'),
             centre('.v-map-panel-peek .v-map-panel-peek-text'),
             centre('[data-globe-peek-actions] [data-globe-day-short]'),
             centre('[data-globe-peek-actions] [data-globe-play] svg'),
