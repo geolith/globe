@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.8](https://github.com/geolith/globe/compare/v0.3.7...v0.3.8) (2026-12-08)
+
+
+### Bug Fixes
+
+* **shell:** search above the panel, phone topics on the bar, area card above the controls ([b1f05a1](https://github.com/geolith/globe/commit/b1f05a18a1982126323e1e7ed6a27e283abedff2))
+* **shell:** search above the panel, phone topics on the bar, area card above the controls ([6e09253](https://github.com/geolith/globe/commit/6e092536befb33c67151203e012f0253f281134e))
+
 ## [0.3.7](https://github.com/geolith/globe/compare/v0.3.6...v0.3.7) (2026-12-08)
 
 
