@@ -58,6 +58,41 @@ function asExpression(
 }
 
 /**
+ * The five oceans in English. The planet tiles carry one name per water
+ * feature, and these five arrive in Slovak from the source data, with no
+ * `name:en` (a tile probe on 8 Dec 2026), so no text expression can find the
+ * English: it is not in the tile. Until the tile builder writes `name:en` for
+ * them, the ocean label maps the five names first and keeps its own
+ * expression for every other feature.
+ */
+export const OCEAN_NAMES_EN: Readonly<Record<string, string>> = {
+  'Južný oceán': 'Southern Ocean',
+  'Atlantický oceán': 'Atlantic Ocean',
+  'Tichý oceán': 'Pacific Ocean',
+  'Indický oceán': 'Indian Ocean',
+  'Severný ľadový oceán': 'Arctic Ocean',
+};
+
+/** The ocean label's text with the five oceans in English first. */
+function englishOcean(layer: LayerSpecification): LayerSpecification {
+  if (layer.type !== 'symbol' || layer.id !== 'water_label_ocean') return layer;
+  const field = layer.layout?.['text-field'];
+  if (field === undefined) return layer;
+  return {
+    ...layer,
+    layout: {
+      ...layer.layout,
+      'text-field': [
+        'match',
+        ['get', 'name'],
+        ...Object.entries(OCEAN_NAMES_EN).flat(),
+        field,
+      ] as unknown as ExpressionSpecification,
+    },
+  };
+}
+
+/**
  * The style with English place labels, or none that cannot be read.
  *
  * The planet tiles' place features carry the local name only today (a live tile
@@ -78,7 +113,8 @@ export function englishLabels(style: StyleSpecification): StyleSpecification {
   ];
   return {
     ...style,
-    layers: style.layers.map((layer): LayerSpecification => {
+    layers: style.layers.map((input): LayerSpecification => {
+      const layer = englishOcean(input);
       if (!isLocalLabel(layer) || layer.type !== 'symbol') return layer;
       const own = asExpression(layer.filter);
       if (own === null) return layer;

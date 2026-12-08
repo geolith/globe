@@ -24,6 +24,11 @@
   } from '../utils/layer-model';
   import type { GlobeLayers, GlobeLayerSlot, GlobeShellProps } from '../types';
   import { englishLabels } from '../utils/labels';
+  import {
+    CREDITS_HREF,
+    SHORT_CREDIT,
+    withoutSourceCredits,
+  } from '../utils/credit';
   import { dayLabel, runLabel } from '../utils/dates';
   import GlobeLegend from './GlobeLegend.vue';
 
@@ -57,7 +62,17 @@
     interact: [kind: 'topic' | 'model' | 'day' | 'play' | 'district'];
     /** The peek row's day was tapped: the sheet opens on the time control. */
     time: [];
+    /** "Credits" on the map was tapped: the host opens its full source list. */
+    credits: [];
   }>();
+
+  // With a credit (attribution) the map shows one short line; the sources'
+  // own credit lines move behind "Credits" (the host's list), also after a
+  // theme change.
+  const mapStyle = () =>
+    props.attribution && props.attribution.length > 0
+      ? withoutSourceCredits(props.style)
+      : props.style;
 
   const globe = useGlobeExperience({
     layers: props.layers,
@@ -173,7 +188,7 @@
 
   const map = useGlobeMap({
     host,
-    style: () => props.style,
+    style: () => mapStyle(),
     scheme: () => props.scheme,
     centroid: () => props.centroid,
     reducedMotion: props.reducedMotion,
@@ -199,7 +214,9 @@
     host.value?.clientWidth ?? globalThis.innerWidth ?? 1024;
   const opening = immersiveOpening(props.centroid, width());
   const options = {
-    style: englishLabels(props.style),
+    // With a credit (attribution) the map shows one short line; the sources'
+    // own credit lines move behind "Credits" (the host's list).
+    style: englishLabels(mapStyle()),
     center: opening.center,
     zoom: opening.zoom,
     pitch: opening.pitch,
@@ -270,10 +287,21 @@
   onBeforeUnmount(() => {
     if (creditTimer !== null) clearTimeout(creditTimer);
   });
+  // "Credits" in the map's credit line: the host opens its own source list.
+  const creditsClick = (event: MouseEvent): void => {
+    if (!(event.target instanceof Element)) return;
+    if (
+      !event.target.closest(`.maplibregl-ctrl-attrib a[href="${CREDITS_HREF}"]`)
+    )
+      return;
+    event.preventDefault();
+    emit('credits');
+  };
   const loaded = (instance: MapLibreMap): void => {
     map.adopt(instance, true);
     watchCorner(instance);
     showCredit(instance);
+    instance.getContainer().addEventListener('click', creditsClick);
   };
   onBeforeUnmount(() => map.dispose());
 
@@ -453,7 +481,7 @@
       <VControlAttribution
         v-if="attribution && attribution.length > 0"
         position="bottom-right"
-        :options="{ compact: true, customAttribution: [...attribution] }"
+        :options="{ compact: true, customAttribution: [SHORT_CREDIT] }"
       />
       <!-- A phone has the legend strip and the sheet's legend instead. -->
       <VControlLegend

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+  const CREDIT_LIST = [
+    '© OpenStreetMap contributors',
+    'NOAA · ECMWF (CC BY 4.0)',
+  ];
+  const creditsOpen = ref(false);
   import {
     GlobeCountryChip,
     GlobeSegmented,
@@ -227,10 +232,8 @@
           :reduced-motion="reduced"
           :start="{ layerId: String($route.query.layer ?? 'forecast-rain') }"
           title="Forecast"
-          :attribution="[
-            '© OpenStreetMap contributors',
-            'NOAA · ECMWF (CC BY 4.0)',
-          ]"
+          :attribution="CREDIT_LIST"
+          @credits="creditsOpen = true"
         >
           <template #place>
             <GlobeCountryChip
@@ -301,12 +304,26 @@
             </div>
           </template>
         </GlobeShell>
+        <!-- The host's full source list ("Credits" on the map opens it). -->
+        <ul v-if="creditsOpen" class="fixture-credits" data-fixture-credits>
+          <li v-for="line in CREDIT_LIST" :key="line">{{ line }}</li>
+        </ul>
       </div>
     </ClientOnly>
   </main>
 </template>
 
 <style>
+  .fixture-credits {
+    position: fixed;
+    top: 4rem;
+    left: 1rem;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    background: #fafafa;
+    color: #111;
+    font-size: 12px;
+  }
   .shell-frame {
     position: fixed;
     inset: 0;

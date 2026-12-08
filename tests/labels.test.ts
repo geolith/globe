@@ -199,3 +199,30 @@ describe('the real Protomaps place layers', () => {
     }
   });
 });
+
+describe('the five oceans', () => {
+  it('read in English: the tile names map first, the label keeps its own text', () => {
+    const own = ['coalesce', ['get', 'name:en'], ['get', 'name']];
+    const out = englishLabels({
+      version: 8,
+      sources: {},
+      layers: [
+        {
+          id: 'water_label_ocean',
+          type: 'symbol',
+          source: 's',
+          'source-layer': 'water',
+          layout: { 'text-field': own as never },
+        },
+      ],
+    } as never);
+    const field = (out.layers[0] as { layout: Record<string, unknown> }).layout[
+      'text-field'
+    ] as unknown[];
+    expect(field[0]).toBe('match');
+    expect(field).toContain('Indický oceán');
+    expect(field[field.indexOf('Indický oceán') + 1]).toBe('Indian Ocean');
+    expect(field[field.indexOf('Tichý oceán') + 1]).toBe('Pacific Ocean');
+    expect(field.at(-1)).toEqual(own);
+  });
+});

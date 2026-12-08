@@ -93,7 +93,13 @@ export type {
   GlobeSelect,
   GlobeSelection,
 } from './types';
-export { englishLabels } from './utils/labels';
+export { englishLabels, OCEAN_NAMES_EN } from './utils/labels';
+export {
+  SHORT_CREDIT,
+  OSM_COPYRIGHT,
+  CREDITS_HREF,
+  withoutSourceCredits,
+} from './utils/credit';
 export { default as GlobeShell } from './components/GlobeShell.vue';
 export { readView, writeView, historyStep } from './utils/view-state';
 export { matchCountries } from './utils/countries';

@@ -6,6 +6,8 @@ import type { Page } from '@playwright/test';
 // after five seconds or on the first map interaction, and must stay findable
 // (the (i) button). So: open on load, legible, collapsed by 6 s, at once on a
 // drag, reopened by its button, and never a layout shift or a covered control.
+// On the map: one short line. Behind "Credits": the host's full list.
+const ON_MAP = '© OpenStreetMap · Credits';
 const CREDITS = ['© OpenStreetMap contributors', 'NOAA · ECMWF (CC BY 4.0)'];
 
 async function open(page: Page, scheme: string): Promise<void> {
@@ -19,6 +21,18 @@ async function open(page: Page, scheme: string): Promise<void> {
         if (!entry.hadRecentInput)
           (window as unknown as { __shift: number }).__shift += entry.value;
     }).observe({ type: 'layout-shift', buffered: true });
+    // When the credit first opened (the 5 s count starts there, not at ready).
+    new MutationObserver((_, observer) => {
+      if (document.querySelector('.maplibregl-compact-show')) {
+        (window as unknown as { __opened: number }).__opened =
+          performance.now();
+        observer.disconnect();
+      }
+    }).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class'],
+    });
   });
   await page.goto(`/shell?country=in&scheme=${scheme}`);
   await page
@@ -32,29 +46,41 @@ const inner = (page: Page) =>
 
 for (const scheme of ['light', 'dark'] as const)
   for (const short of [false, true]) {
-    test(`the credit is open on load, legible, and collapses by 6 s (${scheme}${short ? ', 390x664' : ''})`, async ({
+    test(`the credit is open on load, legible, and collapses by 6 s (${scheme}${short ? ', 393x600' : ''})`, async ({
       page,
       isMobile,
     }) => {
       test.skip(short && !isMobile, 'the short screen is a phone size');
-      if (short) await page.setViewportSize({ width: 390, height: 664 });
+      // The owner's iPhone with Safari's two toolbars: 393×600.
+      if (short) await page.setViewportSize({ width: 393, height: 600 });
       await open(page, scheme);
       await page.waitForTimeout(1000);
       // Open without any interaction (a credit created closed fails here).
       await expect(credit(page)).toHaveClass(/maplibregl-compact-show/);
       await expect(inner(page)).toBeVisible();
-      const text = (await inner(page).textContent()) ?? '';
-      for (const line of CREDITS) expect(text).toContain(line);
+      const text = ((await inner(page).textContent()) ?? '').trim();
+      expect(text).toBe(ON_MAP);
+      await expect(
+        inner(page).locator(
+          'a[href="https://www.openstreetmap.org/copyright"]',
+        ),
+      ).toHaveText('© OpenStreetMap');
       const look = await inner(page).evaluate((el) => {
         const s = getComputedStyle(el);
         const box = el.getBoundingClientRect();
+        const map = document
+          .querySelector('canvas.maplibregl-canvas')!
+          .getBoundingClientRect();
         return {
           size: Number.parseFloat(s.fontSize),
-          w: box.width,
           h: box.height,
+          share: (box.width * box.height) / (map.width * map.height),
         };
       });
       expect(look.size).toBeGreaterThanOrEqual(12);
+      // One thin line, under 3 % of the map (owner, 7 Dec 2026).
+      expect(look.h).toBeLessThanOrEqual(28);
+      expect(look.share).toBeLessThan(0.03);
       // Over the map, never over a control or the phone's legend strip and peek.
       const covered = await page.evaluate(() => {
         const a = document
@@ -75,9 +101,17 @@ for (const scheme of ['light', 'dark'] as const)
           .map((el) => el.className.toString().slice(0, 40));
       });
       expect(covered).toEqual([]);
-      // Still open at 4 s, collapsed by 6 s, to its (i) button.
-      await page.waitForTimeout(3000);
-      await expect(credit(page)).toHaveClass(/maplibregl-compact-show/);
+      // Still open at 4 s from its opening, collapsed by 6 s, to its (i).
+      const sinceOpen = await page.evaluate(
+        () =>
+          performance.now() -
+          (window as unknown as { __opened: number }).__opened,
+      );
+      expect(sinceOpen).toBeLessThan(4000);
+      await page.waitForTimeout(3900 - sinceOpen);
+      await expect(credit(page)).toHaveClass(/maplibregl-compact-show/, {
+        timeout: 50,
+      });
       await page.waitForTimeout(2200);
       await expect(credit(page)).not.toHaveClass(/maplibregl-compact-show/);
       await expect(inner(page)).toBeHidden();
@@ -89,10 +123,16 @@ for (const scheme of ['light', 'dark'] as const)
         () => (window as unknown as { __shift: number }).__shift,
       );
       expect(shift).toBeLessThan(0.01);
-      // Its button opens it again.
+      // Its button opens it again: the same one-line pill.
       await page.locator('.maplibregl-ctrl-attrib-button').click();
       await expect(credit(page)).toHaveClass(/maplibregl-compact-show/);
       await expect(inner(page)).toBeVisible();
+      expect(((await inner(page).textContent()) ?? '').trim()).toBe(ON_MAP);
+      // "Credits" opens the host's own full list (the shell emits `credits`).
+      await inner(page).locator('a[href="#credits"]').click();
+      const list = page.locator('[data-fixture-credits]');
+      await expect(list).toBeVisible();
+      for (const line of CREDITS) await expect(list).toContainText(line);
     });
   }
 
@@ -115,3 +155,54 @@ for (const scheme of ['light', 'dark'] as const) {
     });
   });
 }
+
+for (const scheme of ['light', 'dark'] as const)
+  for (const height of [600, 852]) {
+    test(`the peek row is one centred line (${scheme}, 393x${height})`, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(!isMobile, 'the peek row is a phone row');
+      await page.setViewportSize({ width: 393, height });
+      await open(page, scheme);
+      const row = await page.evaluate(() => {
+        const centre = (q: string) => {
+          const e = document.querySelector(q);
+          if (!e) return null;
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          const r =
+            [...range.getClientRects()].find((x) => x.width > 0) ??
+            e.getBoundingClientRect();
+          return r.top + r.height / 2;
+        };
+        const peek = document.querySelector('.v-map-panel-peek')!;
+        const box = peek.getBoundingClientRect();
+        const line = peek
+          .querySelector('.v-map-panel-peek-row')!
+          .getBoundingClientRect();
+        const handle = peek
+          .querySelector('.v-map-panel-handle')!
+          .getBoundingClientRect();
+        const pad = Number.parseFloat(getComputedStyle(peek).paddingBottom);
+        return {
+          centres: [
+            centre('.v-map-panel-peek .v-map-panel-title'),
+            centre('.v-map-panel-peek .v-map-panel-peek-text'),
+            centre('[data-globe-peek-actions] [data-globe-day-short]'),
+            centre('[data-globe-peek-actions] [data-globe-play] svg'),
+          ].filter((v): v is number => v !== null),
+          row: line.top + line.height / 2,
+          handleAbove: handle.bottom <= line.top + 0.5,
+          below: box.bottom - pad - line.bottom,
+        };
+      });
+      expect(row.centres.length).toBeGreaterThanOrEqual(3);
+      expect(
+        Math.max(...row.centres) - Math.min(...row.centres),
+      ).toBeLessThanOrEqual(1);
+      expect(Math.abs(row.centres[0]! - row.row)).toBeLessThanOrEqual(1);
+      expect(row.handleAbove).toBe(true);
+      expect(Math.abs(row.below)).toBeLessThanOrEqual(1);
+    });
+  }
