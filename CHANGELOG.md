@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.7](https://github.com/geolith/globe/compare/v0.3.6...v0.3.7) (2026-12-08)
+
+
+### Bug Fixes
+
+* **shell:** one-line map credit, a centred peek row, the five oceans in English ([0d88ec0](https://github.com/geolith/globe/commit/0d88ec03960e1e52bc57d5fd98da0cbe04dd63ea))
+* **shell:** one-line map credit, a centred peek row, the five oceans in English ([b0a839a](https://github.com/geolith/globe/commit/b0a839a0249ebfa4df0ecc1281af4f75d96c79e8))
+
 ## [0.3.6](https://github.com/geolith/globe/compare/v0.3.5...v0.3.6) (2026-12-07)
 
 
