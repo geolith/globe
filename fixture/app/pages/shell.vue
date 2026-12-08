@@ -10,7 +10,11 @@
     GlobeShell,
     dayLabel,
   } from '@geolith/globe';
-  import { VControlTime } from '@geoql/v-maplibre';
+  import {
+    VControlLayerGroup,
+    VControlTime,
+    useLayerControl,
+  } from '@geoql/v-maplibre';
   import '@geoql/v-maplibre/style.css';
   import type { GlobeLayer, GlobeModel } from '@geolith/globe';
   import type { StyleSpecification } from 'maplibre-gl';
@@ -22,6 +26,32 @@
   // ?scheme=light|dark &layout=dock|stack|rail &country=us|in|world
   // &basemap=demo (a live basemap, for looking) &layer= &model=
   const route = useRoute();
+  // ?layers=1: the library's layer list in the panel (one row on, one off),
+  // for the checks on its eye icons.
+  const listShown = ref(['rows-on']);
+  const listLayers = computed(() =>
+    ['rows-on', 'rows-off'].map((id) => ({
+      id,
+      title: id === 'rows-on' ? 'Rain forecast' : 'Greenness',
+      group: 'demo',
+      type: 'custom' as const,
+      visible: listShown.value.includes(id),
+      adapter: {
+        setVisible: (on: boolean) => {
+          listShown.value = on
+            ? [...new Set([...listShown.value, id])]
+            : listShown.value.filter((x) => x !== id);
+        },
+        setOpacity: () => {},
+        getOpacity: () => 1,
+      },
+    })),
+  );
+  const layerList = useLayerControl({
+    layers: listLayers,
+    groups: [{ id: 'demo', title: 'Forecast' }],
+    map: ref(null),
+  });
   const scheme = computed(() =>
     route.query.scheme === 'light' ? 'light' : 'dark',
   );
@@ -286,6 +316,13 @@
             />
           </template>
           <template #more>
+            <VControlLayerGroup
+              v-if="$route.query.layers === '1'"
+              :control="layerList"
+              position="inline"
+              title="Layers"
+              data-fixture-layer-list
+            />
             <div v-if="$route.query.tall" class="demo-tall">
               A long layer list
             </div>
