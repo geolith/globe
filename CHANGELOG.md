@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.10](https://github.com/geolith/globe/compare/v0.3.9...v0.3.10) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** require @geoql/v-maplibre 4.2.1 (security fix) as the peer floor ([3e1e1a3](https://github.com/geolith/globe/commit/3e1e1a3477e7375a447fc63c2306c209c00247cd))
+* **shell:** one phone control row and a 64 px sheet header for every host ([dcba525](https://github.com/geolith/globe/commit/dcba5251aa13ba21d50c46e5ebbde0bd888e68e6))
+* v-maplibre 4.2.1 (security) as the peer floor; one phone control row and sheet header ([e0676d0](https://github.com/geolith/globe/commit/e0676d07fe0ac3716e3a62b44b9b902cbc4f5210))
+
 ## [0.3.9](https://github.com/geolith/globe/compare/v0.3.8...v0.3.9) (2026-12-08)
 
 
