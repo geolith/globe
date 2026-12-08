@@ -147,6 +147,8 @@ export function useGlobeExperience(
   const enabled = (): boolean => toValue(input.enabled) ?? true;
 
   let ticket = 0;
+  /** The layer and model of the frames on screen (`id model`), or null. */
+  let shown: string | null = null;
 
   /**
    * Loads the pair of frames for a day, and swaps them in together. `day` is an
@@ -160,7 +162,11 @@ export function useGlobeExperience(
     if (field === undefined) return;
     const current = model.value;
     const needWind = particles.value || windTopic.value;
-    if (frames.value.length === 0) status.value = 'loading';
+    // The frames on screen belong to another layer or model: they may stay
+    // while these load (no empty flash), but the globe says it is loading.
+    const key = `${layer.value.id} ${current}`;
+    const switching = shown !== null && shown !== key;
+    if (frames.value.length === 0 || switching) status.value = 'loading';
     try {
       const dto = await grids.index(
         current,
@@ -191,6 +197,7 @@ export function useGlobeExperience(
       mix.value = 0;
       frames.value = [a, b];
       wind.value = pair;
+      shown = key;
       status.value = 'ready';
       // The next step is warm before the loop asks for it.
       const ahead = dto.days[Math.min(whole + 2, dto.days.length - 1)];
@@ -198,9 +205,11 @@ export function useGlobeExperience(
     } catch (cause) {
       if (mine !== ticket) return;
       const missing = (cause as { status?: unknown } | null)?.status === 404;
-      if (frames.value.length === 0 || missing) {
+      // Another layer's frames never stay under this layer's name.
+      if (frames.value.length === 0 || missing || shown !== key) {
         frames.value = [];
         wind.value = null;
+        shown = null;
       }
       status.value = missing ? 'empty' : 'error';
     }
