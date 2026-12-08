@@ -49,6 +49,7 @@
     enabled: true,
     start: undefined,
     navigation: true,
+    peekTopics: true,
     attribution: undefined,
   });
 
@@ -226,19 +227,27 @@
   // The side panel stops above the bottom-left controls (the legend): their
   // height is measured, so a taller legend lowers the panel's ceiling.
   let corner: ResizeObserver | null = null;
+  // The district card does the same over the bottom-right controls (zoom,
+  // scale, credit button): it never covers a control.
   const watchCorner = (instance: MapLibreMap): void => {
-    const el = instance
-      .getContainer()
-      .querySelector<HTMLElement>('.maplibregl-ctrl-bottom-left');
-    if (!el || typeof ResizeObserver === 'undefined') return;
+    if (typeof ResizeObserver === 'undefined') return;
+    const corners = [
+      ['.maplibregl-ctrl-bottom-left', '--globe-corner-bl'],
+      ['.maplibregl-ctrl-bottom-right', '--globe-corner-br'],
+    ] as const;
+    const els = corners.flatMap(([selector, name]) => {
+      const el = instance.getContainer().querySelector<HTMLElement>(selector);
+      return el ? [[el, name] as const] : [];
+    });
     const set = (): void => {
-      host.value?.style.setProperty(
-        '--globe-corner-bl',
-        `${Math.ceil(el.getBoundingClientRect().height)}px`,
-      );
+      for (const [el, name] of els)
+        host.value?.style.setProperty(
+          name,
+          `${Math.ceil(el.getBoundingClientRect().height)}px`,
+        );
     };
     corner = new ResizeObserver(set);
-    corner.observe(el);
+    for (const [el] of els) corner.observe(el);
     set();
   };
   onBeforeUnmount(() => corner?.disconnect());
@@ -555,9 +564,12 @@
       <!-- The one-row bar: the library makes the whole row the open button,
            so it carries words only (topic and day); play is in the sheet. -->
       <template #peek>
-        <span class="globe-peek-topic" data-globe-collapsed-row>{{
-          api.topicLabel
-        }}</span>
+        <span
+          class="globe-peek-topic"
+          :class="{ 'is-covered': narrow && peekTopics }"
+          data-globe-collapsed-row
+          >{{ api.topicLabel }}</span
+        >
       </template>
       <div v-if="!detailSheet" class="globe-shell-controls">
         <slot name="controls" v-bind="api" />
@@ -583,6 +595,28 @@
       </div>
       <slot name="more" v-bind="api" />
     </VMapPanel>
+    <!-- The topics in one tap from the first screen (a phone): the three
+         choices over the peek row's left end, as separate 44 px buttons. -->
+    <div
+      v-if="narrow && peekTopics && panelOpen !== true && !detailSheet"
+      class="globe-peek-topics"
+      role="radiogroup"
+      aria-label="What the globe shows"
+      data-globe-peek-topics
+    >
+      <button
+        v-for="t in api.topics"
+        :key="t.id"
+        type="button"
+        role="radio"
+        class="globe-peek-chip"
+        :aria-checked="t.id === api.topicId"
+        :data-active="t.id === api.topicId ? '' : undefined"
+        @click="api.selectTopic(t.id)"
+      >
+        {{ t.label.split(' ')[0] }}
+      </button>
+    </div>
     <!-- The peek row's own actions. The library's peek row is one button
          (it opens the sheet), so play and the day sit over its right end as
          separate buttons: play in one tap, the time control in one tap. -->

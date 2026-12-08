@@ -214,6 +214,8 @@ export interface GlobeShellProps {
   readonly title?: string;
   /** The library's zoom buttons; a phone pinches, so a host may turn them off. */
   readonly navigation?: boolean;
+  /** A phone shows the topics as one-tap chips on the peek row (default on). */
+  readonly peekTopics?: boolean;
   /** The map's sources, shown as a compact credit on the map (bottom-right). */
   readonly attribution?: readonly string[];
 }
