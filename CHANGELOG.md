@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.9](https://github.com/geolith/globe/compare/v0.3.8...v0.3.9) (2026-12-08)
+
+
+### Bug Fixes
+
+* **shell:** a chosen area fits above the phone sheet ([0c16684](https://github.com/geolith/globe/commit/0c166842406f832adaafd0be98d8f84450d35a99))
+* **shell:** a chosen area fits above the phone sheet ([2225477](https://github.com/geolith/globe/commit/2225477d1e5a8a79446e31c5113d466f11f74498))
+
 ## [0.3.8](https://github.com/geolith/globe/compare/v0.3.7...v0.3.8) (2026-12-08)
 
 
