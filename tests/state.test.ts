@@ -68,6 +68,18 @@ describe('useGlobeState', () => {
     expect(s.selection.value.dayIndex).toBe(0);
   });
 
+  it('a run with no day has no day: the index never goes below zero', () => {
+    const s = open({ days: 0 });
+    // A day index is an index; -1 would read `days[-1]` as `undefined`.
+    expect(s.lastDay.value).toBe(0);
+    s.setDay(0);
+    expect(s.selection.value.dayIndex).toBe(0);
+    s.setDay(6);
+    expect(s.selection.value.dayIndex).toBe(0);
+    s.setDay(-3);
+    expect(s.selection.value.dayIndex).toBe(0);
+  });
+
   it('locks every country the caller did not unlock, and nothing else', () => {
     const s = open();
     expect(s.lockFor('in')).toBe(false);

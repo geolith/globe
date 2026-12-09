@@ -216,6 +216,18 @@
 .globe-readout-detail {
   color: var(--_muted);
 }
+/* The settled value's live region: spoken, never drawn. */
+.globe-readout-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
 .globe-exp-retry {
   font: inherit;
   min-height: var(--_target);
@@ -660,11 +672,18 @@
   cursor: pointer;
 }
 .globe-country-item:hover,
-.globe-country-item:focus-visible {
+.globe-country-item:focus-visible,
+.globe-country-item[data-highlighted] {
   background: var(--muted, oklch(0.93 0.005 250));
+}
+/* The arrow keys move `aria-activedescendant`, not the focus: the highlighted
+   option is the one Enter takes, so it must be drawn. */
+.globe-country-item[data-state='checked'] {
+  font-weight: 600;
 }
 .globe-country-note,
 .globe-country-empty {
+  margin: 0;
   color: var(--_muted);
   font-size: 0.75rem;
   padding: 0.75rem;
@@ -695,7 +714,11 @@
 .globe-sheet-grip {
   display: grid;
   place-items: center;
-  height: 1.25rem;
+  /* The bar it draws stays 4 px; the target a thumb must hit is 44 px
+     (Fitts's law). The negative block margins take the extra height out of
+     the sheet's layout, so nothing below the grip moves. */
+  min-height: 2.75rem;
+  margin-block: -0.75rem;
   background: none;
   border: 0;
   cursor: grab;
