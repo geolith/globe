@@ -213,7 +213,17 @@ export interface GlobeShellProps {
   readonly dataSource: GlobeDataSource;
   readonly fetchJson: GlobeExperienceProps['fetchJson'];
   readonly fetchBytes: GlobeExperienceProps['fetchBytes'];
-  readonly style: GlobeExperienceProps['style'];
+  /**
+   * The basemap style. Hold it plain (`shallowRef`/`markRaw`) and build it
+   * once per theme: a new style (not a copy of the same one) reloads the map.
+   */
+  readonly mapStyle?: StyleSpecification;
+  /**
+   * @deprecated Use `mapStyle`. Vue copies a reactive object bound to a prop
+   * named `style` on every render of the host; the shell treats a copy as
+   * the same style, but `mapStyle` avoids the copy. Removed in 0.4.
+   */
+  readonly style?: StyleSpecification;
   readonly scheme?: GlobeExperienceProps['scheme'];
   /** The visitor's (or the chosen) country, `[lon, lat]`; the globe opens on it. */
   readonly centroid?: readonly [number, number] | null;

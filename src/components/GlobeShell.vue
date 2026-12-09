@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+  import { computed, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue';
+  import { sameStyle } from '../utils/same-style';
   import {
     VControlLegend,
     VControlNavigation,
@@ -10,7 +11,11 @@
     VMapPanel,
   } from '@geoql/v-maplibre';
   import type { GradientLegendItem } from '@geoql/v-maplibre';
-  import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
+  import type {
+    Map as MapLibreMap,
+    MapOptions,
+    StyleSpecification,
+  } from 'maplibre-gl';
   import type { GlobePoint } from '../composables/use-globe-map';
   import { useGlobeMap } from '../composables/use-globe-map';
   import { useGlobeExperience } from '../composables/use-globe-experience';
@@ -67,13 +72,25 @@
     credits: [];
   }>();
 
+  // The host's style: `mapStyle`, or the deprecated `style` (Vue copies a
+  // reactive object bound to `style` on every render of the host).
+  const hostStyle = (): StyleSpecification =>
+    (props.mapStyle ?? props.style) as StyleSpecification;
   // With a credit (attribution) the map shows one short line; the sources'
   // own credit lines move behind "Credits" (the host's list), also after a
-  // theme change.
-  const mapStyle = () =>
-    props.attribution && props.attribution.length > 0
-      ? withoutSourceCredits(props.style)
-      : props.style;
+  // theme change. Built once per style: the same style (or a copy of it)
+  // gives back the same object, so the map is never reloaded for it.
+  let creditInput: StyleSpecification | null = null;
+  let creditOutput: StyleSpecification | null = null;
+  const mapStyle = (): StyleSpecification => {
+    const style = hostStyle();
+    if (!props.attribution || props.attribution.length === 0) return style;
+    if (creditOutput === null || !sameStyle(style, creditInput)) {
+      creditInput = style;
+      creditOutput = withoutSourceCredits(toRaw(style));
+    }
+    return creditOutput;
+  };
 
   const globe = useGlobeExperience({
     layers: props.layers,
