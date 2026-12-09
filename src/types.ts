@@ -33,6 +33,12 @@ export interface GlobeLayer {
   readonly topicLabel?: string;
   /** The variant's name inside its topic (`'Max'`, `'Min'`). */
   readonly variant?: string;
+  /**
+   * A second field read beside the drawn one for the same day and model, and
+   * shown with it (Temperature: the minimum, `31° / 19°`). Loaded only while
+   * this layer is on.
+   */
+  readonly lowField?: GlobeField;
 }
 
 /**
@@ -177,6 +183,8 @@ export interface GlobeExperienceProps {
 /** The pointer readout: a value and its unit, or nothing at all. */
 export interface GlobeReadoutProps {
   readonly value?: number | null;
+  /** The minimum beside the value (a layer with a `lowField`): `31° / 19°`. */
+  readonly low?: number | null;
   readonly unit: string;
   /** A second fact about the point (`from NW` for wind). */
   readonly detail?: string;

@@ -15,6 +15,7 @@ export { legendFor, valuePalette } from './utils/ramps';
 export type { Legend, LegendTick } from './utils/ramps';
 export { speedGrid, SPEED_SCALE, compass, windFrom } from './utils/wind-speed';
 export { dayLabel, dayLong, runLabel } from './utils/dates';
+export { formatHighLow } from './utils/high-low';
 export { topicsOf } from './utils/topics';
 export type { GlobeTopic } from './utils/topics';
 export type { GlobeScheme } from './utils/districts';

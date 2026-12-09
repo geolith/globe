@@ -37,6 +37,7 @@
   } from '../utils/credit';
   import { dayLabel, runLabel } from '../utils/dates';
   import GlobeLegend from './GlobeLegend.vue';
+  import GlobeReadout from './GlobeReadout.vue';
 
   /**
    * The map as the page: `VMap` from `@geoql/v-maplibre` with the globe
@@ -142,6 +143,20 @@
     narrowQuery?.addEventListener('change', onNarrow);
   });
   onBeforeUnmount(() => narrowQuery?.removeEventListener('change', onNarrow));
+  // A desktop pointer (hover and a fine pointer) reads the value under it in a
+  // chip; a touch screen never shows one (a tap opens the district).
+  const hoverChip = ref(false);
+  let hoverQuery: MediaQueryList | null = null;
+  const onHover = (): void => {
+    hoverChip.value = hoverQuery?.matches ?? false;
+  };
+  onMounted(() => {
+    hoverQuery =
+      globalThis.matchMedia?.('(hover: hover) and (pointer: fine)') ?? null;
+    onHover();
+    hoverQuery?.addEventListener('change', onHover);
+  });
+  onBeforeUnmount(() => hoverQuery?.removeEventListener('change', onHover));
 
   /**
    * What covers the map once an area is open: on a phone the sheet (from its
@@ -609,6 +624,20 @@
       />
       <span class="globe-legend-strip-end">{{ legendItem.maxLabel }}</span>
     </div>
+    <!-- The value under a desktop pointer, beside it: rain, temperature as
+         High / Low, wind with its direction (the same reading slots get). -->
+    <GlobeReadout
+      v-if="hoverChip && reading && point && point.x !== undefined"
+      class="globe-shell-readout"
+      :style="{
+        left: `${(point.x ?? 0) + 14}px`,
+        top: `${(point.y ?? 0) + 14}px`,
+      }"
+      :value="reading.value"
+      :low="globe.layer.value?.lowField ? reading.low : undefined"
+      :unit="reading.unit"
+      :detail="reading.detail"
+    />
     <div class="globe-shell-top">
       <div class="globe-shell-place"><slot name="place" v-bind="api" /></div>
       <div v-if="$slots['cta']" class="globe-cta" data-globe-cta>

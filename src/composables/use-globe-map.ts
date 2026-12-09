@@ -46,6 +46,9 @@ export type { DistrictSource } from '../types';
 export interface GlobePoint {
   readonly lon: number;
   readonly lat: number;
+  /** Where on the map, in CSS px from its top left (the hover chip's place). */
+  readonly x?: number;
+  readonly y?: number;
 }
 
 /** Everything the map needs from the component. */
@@ -368,7 +371,12 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     const touch = globalThis.matchMedia?.('(hover: none)').matches ?? false;
     // A phone has no hover: a tap is the reading, kept until the next one.
     instance.on(touch ? 'click' : 'mousemove', (event: MapMouseEvent) => {
-      report({ lon: event.lngLat.lng, lat: event.lngLat.lat });
+      report({
+        lon: event.lngLat.lng,
+        lat: event.lngLat.lat,
+        x: event.point.x,
+        y: event.point.y,
+      });
     });
     if (!touch) instance.on('mouseout', () => report(null));
   };
