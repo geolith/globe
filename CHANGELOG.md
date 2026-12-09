@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.15](https://github.com/geolith/globe/compare/v0.3.14...v0.3.15) (2026-12-09)
+
+
+### Features
+
+* **shell:** a High / Low readout, and a value chip at a desktop pointer ([c59a9c2](https://github.com/geolith/globe/commit/c59a9c2d97dcb8b5e55312098731ef02c26cc18a))
+* **shell:** a High / Low readout, and a value chip at a desktop pointer ([1875b8b](https://github.com/geolith/globe/commit/1875b8b2e620df2b71c83436261f196258342d5d))
+
 ## [0.3.14](https://github.com/geolith/globe/compare/v0.3.13...v0.3.14) (2026-12-09)
 
 
