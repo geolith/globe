@@ -384,19 +384,23 @@
         </ul>
       </div>
     </ClientOnly>
-            <!-- ?seg=1: the workbench's segmented choice (the tab style). -->
-            <div v-if="$route.query.seg === '1'" class="wb fixture-seg" data-fixture-seg>
-              <WorkbenchBasemap
-                :styles="[
-                  { id: 'light', label: 'Light' },
-                  { id: 'dark', label: 'Dark' },
-                ]"
-                :basemap="segBase"
-                :globe="segGlobe"
-                @update:basemap="segBase = $event"
-                @update:globe="segGlobe = $event"
-              />
-            </div>
+    <!-- ?seg=1: the workbench's segmented choice (the tab style). -->
+    <div
+      v-if="$route.query.seg === '1'"
+      class="wb fixture-seg"
+      data-fixture-seg
+    >
+      <WorkbenchBasemap
+        :styles="[
+          { id: 'light', label: 'Light' },
+          { id: 'dark', label: 'Dark' },
+        ]"
+        :basemap="segBase"
+        :globe="segGlobe"
+        @update:basemap="segBase = $event"
+        @update:globe="segGlobe = $event"
+      />
+    </div>
   </main>
 </template>
 
