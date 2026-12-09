@@ -38,6 +38,8 @@ export interface GlobeExperienceInput {
 /** A value read from the field, with the words to show it. */
 export interface GlobeReading {
   readonly value: number;
+  /** The layer's `lowField` at the same point and day, when it has one. */
+  readonly low: number | null;
   readonly unit: string;
   /** `'from NW'` for wind, nothing otherwise. */
   readonly detail: string;
@@ -107,6 +109,8 @@ export function useGlobeExperience(
   const run = ref('');
   const position = ref(0);
   const frames = shallowRef<readonly Grid[]>([]);
+  /** The `lowField`'s pair for the same days, when the layer has one. */
+  const lowFrames = shallowRef<readonly Grid[]>([]);
   const mix = ref(0);
   const wind = shallowRef<WindPair | null>(null);
   const status = ref<GlobeStatus>('idle');
@@ -185,10 +189,18 @@ export function useGlobeExperience(
         if (mine === ticket) status.value = 'empty';
         return;
       }
-      const [a, b, pair] = await Promise.all([
+      const low = layer.value.lowField;
+      // The minimum is a reading, not a picture: a missing grid leaves it out.
+      const lowOf = (day: string): Promise<Grid | null> =>
+        low === undefined
+          ? Promise.resolve(null)
+          : grids.frame(current, low, day).catch(() => null);
+      const [a, b, pair, la, lb] = await Promise.all([
         grids.frame(current, field, first),
         grids.frame(current, field, second),
         needWind ? grids.wind(current, first) : Promise.resolve(null),
+        lowOf(first),
+        lowOf(second),
       ]);
       if (mine !== ticket) return;
       days.value = dto.days;
@@ -196,6 +208,7 @@ export function useGlobeExperience(
       position.value = whole;
       mix.value = 0;
       frames.value = [a, b];
+      lowFrames.value = la !== null && lb !== null ? [la, lb] : [];
       wind.value = pair;
       shown = key;
       status.value = 'ready';
@@ -208,6 +221,7 @@ export function useGlobeExperience(
       // Another layer's frames never stay under this layer's name.
       if (frames.value.length === 0 || missing || shown !== key) {
         frames.value = [];
+        lowFrames.value = [];
         wind.value = null;
         shown = null;
       }
@@ -269,17 +283,22 @@ export function useGlobeExperience(
 
   /** The field's value at a point, blended exactly as the shader blends. */
   const reading = (lon: number, lat: number): GlobeReading | null => {
-    const [a, b] = frames.value;
-    if (a === undefined) return null;
-    const va = a.valueAt(lon, lat);
-    const vb = (b ?? a).valueAt(lon, lat);
-    const value =
-      va === null
+    const blend = (pair: readonly Grid[]): number | null => {
+      const [a, b] = pair;
+      if (a === undefined) return null;
+      const va = a.valueAt(lon, lat);
+      const vb = (b ?? a).valueAt(lon, lat);
+      return va === null
         ? vb
         : vb === null
           ? va
           : va * (1 - mix.value) + vb * mix.value;
+    };
+    const a = frames.value[0];
+    if (a === undefined) return null;
+    const value = blend(frames.value);
     if (value === null) return null;
+    const low = blend(lowFrames.value);
     const pair = wind.value;
     let detail = '';
     if (windTopic.value && pair) {
@@ -289,7 +308,7 @@ export function useGlobeExperience(
         detail = `from ${compass(windFrom(east, north))}`;
       }
     }
-    return { value, unit: legend.value?.unit ?? a.meta.unit, detail };
+    return { value, low, unit: legend.value?.unit ?? a.meta.unit, detail };
   };
 
   watch([layerId, model, overlay, () => enabled()], () => void reload(), {

@@ -216,6 +216,20 @@
 .globe-readout-detail {
   color: var(--_muted);
 }
+/* The desktop hover chip: at the pointer, over the map, never in the way of
+   it (no pointer events), one line. */
+.globe-shell-readout {
+  bottom: auto;
+  inset-inline-start: auto;
+  z-index: 40;
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+}
+.globe-readout-label {
+  color: var(--_muted);
+  font-size: 0.75rem;
+}
 /* The settled value's live region: spoken, never drawn. */
 .globe-readout-live {
   position: absolute;
