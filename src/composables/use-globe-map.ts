@@ -38,6 +38,7 @@ import type { Cover } from '../utils/area-focus';
 import type { DistrictLayerIds, GlobeScheme } from '../utils/districts';
 import { beforeFirstOf } from '../utils/layer-order';
 import { englishLabels } from '../utils/labels';
+import { sameStyle } from '../utils/same-style';
 
 export type { DistrictSource } from '../types';
 
@@ -547,9 +548,18 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     () => toValue(input.palette),
     () => wire(),
   );
+  // Only a style that really differs (a theme change) may reload the map. A
+  // host can hand over the same style as a new copy on every render (Vue
+  // copies a reactive object bound to a `style` prop each time it renders),
+  // and a full reload drops every label and line until their tiles and
+  // glyphs come back, under a field that stays: the whole map flickered on
+  // every day step (9 Dec 2026). `sameStyle` compares by identity only.
+  let applied: StyleSpecification | null = null;
   watch(
     () => toValue(input.style),
-    (next) => {
+    (next, before) => {
+      if (sameStyle(next, applied ?? before)) return;
+      applied = next;
       // A theme change is a new style: MapLibre drops the custom layers and
       // `style.load` wires them again.
       styleReady = false;

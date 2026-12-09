@@ -168,6 +168,12 @@
   });
 
   const style = shallowRef<StyleSpecification>(bare());
+  // ?host=deep: the style held deep-reactive by the host (a ref) and bound
+  // to the deprecated `style` prop, and the host re-rendering on every day
+  // the shell reports, as a page does: the worst case a host can build.
+  const deepStyle = ref<StyleSpecification>(bare());
+  const deep = route.query.host === 'deep';
+  const hostDay = ref(-1);
   onMounted(async () => {
     if (route.query.basemap !== 'demo') return;
     const base = (await (
@@ -270,7 +276,8 @@
           :data-source="SOURCE"
           :fetch-json="fetchJson"
           :fetch-bytes="fetchBytes"
-          :style="style"
+          :map-style="deep ? undefined : style"
+          :style="deep ? deepStyle : undefined"
           :scheme="scheme"
           :centroid="centroid"
           :district="districtSource"
@@ -279,6 +286,7 @@
           title="Forecast"
           :attribution="CREDIT_LIST"
           @credits="creditsOpen = true"
+          @day="hostDay = $event"
         >
           <template #place="g">
             <span hidden data-fixture-render-count>{{
@@ -365,6 +373,7 @@
             </div>
           </template>
         </GlobeShell>
+        <span hidden data-host-day>{{ hostDay }}</span>
         <!-- The host's full source list ("Credits" on the map opens it). -->
         <ul v-if="creditsOpen" class="fixture-credits" data-fixture-credits>
           <li v-for="line in CREDIT_LIST" :key="line">{{ line }}</li>
