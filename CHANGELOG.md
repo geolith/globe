@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.11](https://github.com/geolith/globe/compare/v0.3.10...v0.3.11) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** @geoql/v-maplibre ^4.3.1 as the peer and dev range ([b99868a](https://github.com/geolith/globe/commit/b99868a947f5b5b6809cedcec0762e1f0ecf028e))
+* **shell:** 0.3.11 — v-maplibre 4.3.1, phone sheet inset, play renders, district rebind ([a874e3c](https://github.com/geolith/globe/commit/a874e3cb8da778bfe98e680de414f0a087fdfbfa))
+* **shell:** a field switch never shows the old layer under the new name ([215c4ef](https://github.com/geolith/globe/commit/215c4ef02f62ea79b560f9838947eb04952bbbed))
+* **shell:** the globe stays above an open phone sheet ([f584765](https://github.com/geolith/globe/commit/f584765a104e036a87427e809e37ce607f64dd81))
+* **shell:** undo the district bindings before a new style binds them again ([27d4aeb](https://github.com/geolith/globe/commit/27d4aeb1b2d0069e9f20811a8dcaa0beb9816032))
+
+
+### Performance Improvements
+
+* **shell:** playing re-renders the shell per day, not per frame ([181d7b4](https://github.com/geolith/globe/commit/181d7b4f09da3df4d4ce3203552d0a05400b7d36))
+
 ## [0.3.10](https://github.com/geolith/globe/compare/v0.3.9...v0.3.10) (2026-12-08)
 
 

@@ -1,6 +1,6 @@
 {
   "name": "@geolith/globe",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "private": false,
   "description": "One MapLibre globe component: weather fields, wind particles and districts",
   "keywords": [
