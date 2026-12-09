@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.12](https://github.com/geolith/globe/compare/v0.3.11...v0.3.12) (2026-12-09)
+
+
+### Bug Fixes
+
+* **shell:** a day step never reloads the map's style ([f3fd807](https://github.com/geolith/globe/commit/f3fd807cc35eee8b712bcceaff532a2cafdd2fa8))
+* **shell:** a day step never reloads the map's style ([bc9b770](https://github.com/geolith/globe/commit/bc9b77004e57ee49a9b665fe6ebd6508a5f78348))
+* **shell:** the country chip is a combobox; the grip is 44 px ([5373cbf](https://github.com/geolith/globe/commit/5373cbf68e09eb4ce0cd426fe6530417a442c528))
+* **shell:** the country chip is a combobox; the grip is 44 px ([4a71865](https://github.com/geolith/globe/commit/4a71865d3fcda6d441ffa5bbc127678e48226318))
+* the public facts guard joins its email needle instead of spelling it ([cf14ebf](https://github.com/geolith/globe/commit/cf14ebf10c4669788e9eeb5f10030018902d0a7c))
+* the public facts guard joins its email needle instead of spelling it ([262db44](https://github.com/geolith/globe/commit/262db44d6eaaabac0ed83fcf4cfbc68c2aeb4def))
+
 ## [0.3.11](https://github.com/geolith/globe/compare/v0.3.10...v0.3.11) (2026-12-09)
 
 
