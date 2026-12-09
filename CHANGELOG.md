@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.13](https://github.com/geolith/globe/compare/v0.3.12...v0.3.13) (2026-12-09)
+
+
+### Bug Fixes
+
+* **workbench:** one tab style for every choice of a few ([7b5eed7](https://github.com/geolith/globe/commit/7b5eed7ed81b9be469a19d65b2d6fa386ff48ea2))
+* **workbench:** one tab style for every choice of a few ([f08e959](https://github.com/geolith/globe/commit/f08e959efa97d526add997190fd27c0b86928ea5))
+
 ## [0.3.12](https://github.com/geolith/globe/compare/v0.3.11...v0.3.12) (2026-12-09)
 
 
