@@ -38,7 +38,6 @@ test('playing re-renders the shell per day, not per frame', async ({
     type: 'renders',
     description: `${renders} renders, ${changes} day changes`,
   });
-  console.log(`play: ${renders} renders, ${changes} day changes in 2.5 s`);
   // One render per day shown, plus the play state and a few settling ones.
   expect(changes, 'the days moved').toBeGreaterThan(0);
   expect(

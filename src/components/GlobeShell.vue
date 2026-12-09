@@ -178,6 +178,7 @@
       last = key;
       waited += 100;
       if (still >= 2 || waited >= 1500) {
+        if (narrow.value) map.inset(sheetInset(cover));
         map.focusArea(areaId, cover);
         return;
       }
@@ -185,6 +186,52 @@
     };
     focusTimer = setTimeout(settle, 150);
   };
+  /**
+   * On a phone the top bar and the sheet become the camera's inset: the
+   * globe's centre is the centre of the part between them.
+   */
+  const sheetInset = (cover: ReturnType<typeof coverOf>) => ({
+    top: cover.top,
+    right: 0,
+    bottom: cover.bottom,
+    left: 0,
+  });
+  // On a phone the globe stays in the free part above the sheet in every
+  // sheet state (open on its tabs, middle or full, or closed to its bar):
+  // whenever the sheet moves, its height is read once it holds still and
+  // becomes the camera's inset. An open area does its own fit (pick).
+  let sheetTimer: ReturnType<typeof setTimeout> | null = null;
+  const followSheet = (): void => {
+    if (sheetTimer) clearTimeout(sheetTimer);
+    let last = '';
+    let still = 0;
+    let waited = 0;
+    const settle = (): void => {
+      sheetTimer = null;
+      if (selected.value !== null) return;
+      const cover = narrow.value
+        ? sheetInset(coverOf())
+        : { top: 0, right: 0, bottom: 0, left: 0 };
+      const key = `${cover.top},${cover.bottom}`;
+      still = key === last ? still + 1 : 0;
+      last = key;
+      waited += 100;
+      if (still >= 2 || waited >= 1500) {
+        map.inset(cover);
+        return;
+      }
+      sheetTimer = setTimeout(settle, 100);
+    };
+    sheetTimer = setTimeout(settle, 100);
+  };
+  onMounted(() => {
+    // The sheet's own moves (a drag between its stops) end in a transition.
+    host.value?.addEventListener('transitionend', followSheet);
+  });
+  onBeforeUnmount(() => {
+    host.value?.removeEventListener('transitionend', followSheet);
+    if (sheetTimer) clearTimeout(sheetTimer);
+  });
   function closeDetail(): void {
     if (selected.value === null) return;
     selected.value = null;
@@ -199,7 +246,9 @@
   watch(panelOpen, (open) => {
     if (open === false && selected.value !== null && narrow.value)
       closeDetail();
+    followSheet();
   });
+  watch(narrow, followSheet);
   /** On a phone, the sheet shows the area alone, titled by the host. */
   const detailSheet = computed(() => narrow.value && selected.value !== null);
 
