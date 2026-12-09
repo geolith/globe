@@ -129,8 +129,11 @@
   };
   // A host (and a test) can open a district's detail without a map tap.
   defineExpose({ select: pick, closeDetail: () => closeDetail() });
+  // The day on screen, whole. Play moves `position` every animation frame;
+  // the template reads this instead, so it renders once per day, not per frame.
+  const dayOnScreen = computed(() => Math.round(globe.position.value));
   const shortDay = computed(() => {
-    const iso = globe.days.value[Math.round(globe.position.value)];
+    const iso = globe.days.value[dayOnScreen.value];
     return iso ? dayLabel(iso) : '';
   });
   function closeDetail(): void {
@@ -166,7 +169,7 @@
         :centroid="centroid"
         :reduced-motion="reducedMotion"
         :frames="globe.frames.value"
-        :mix="globe.mix.value"
+        :mix="globe.mix"
         :palette="globe.palette.value"
         :wind="globe.wind.value"
         :particles="globe.particles.value"
@@ -259,7 +262,7 @@
               position="inline"
               title="Day (UTC)"
               :steps="daySteps"
-              :model-value="Math.round(globe.position.value)"
+              :model-value="dayOnScreen"
               :interval="1200"
               :max-tick-labels="2"
               @update:model-value="
@@ -343,7 +346,7 @@
               position="inline"
               title="Day (UTC)"
               :steps="daySteps"
-              :model-value="Math.round(globe.position.value)"
+              :model-value="dayOnScreen"
               :interval="1200"
               :max-tick-labels="2"
               @update:model-value="globe.setDay"

@@ -101,6 +101,8 @@ export interface GlobeMap {
   focusArea(areaId: string, cover: Cover): void;
   /** Unmarks the area and goes back to the view before it was focused. */
   releaseArea(): void;
+  /** Keeps the globe in the part of the map a cover (a sheet) leaves free. */
+  inset(cover: Cover): void;
 }
 
 const FIELD_ID = 'globe-field';
@@ -404,6 +406,9 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       districtIds = null;
       districtKey = '';
       districtCountry = '';
+      // Undo the old bindings before `wire()` binds again: dropping the
+      // function left them on the map, one more set per style change.
+      unbindDistricts?.();
       unbindDistricts = null;
       project(created);
       wire();
@@ -579,6 +584,7 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     resize?.disconnect();
     resize = null;
     stopRotation();
+    unbindDistricts?.();
     unbindDistricts = null;
     field = null;
     particles = null;
@@ -598,6 +604,33 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     pitch: number;
   } | null = null;
   let focusTry: (() => void) | null = null;
+  /** The camera inset in force: the part of the map a sheet covers. */
+  let insetNow: Cover = { top: 0, right: 0, bottom: 0, left: 0 };
+
+  /**
+   * Keeps the globe in the part of the map that `cover` leaves free (a phone
+   * sheet open on its tabs): the camera's padding moves its centre into that
+   * part, so the place in view (and a country flown to later) sits above the
+   * sheet, not under it. A zero cover gives the whole map back.
+   */
+  const inset = (cover: Cover): void => {
+    const instance = map.value;
+    insetNow = cover;
+    if (!instance) return;
+    const now = instance.getPadding();
+    if (
+      now.top === cover.top &&
+      now.bottom === cover.bottom &&
+      now.left === cover.left &&
+      now.right === cover.right
+    )
+      return;
+    instance.easeTo({
+      padding: { ...cover },
+      duration: input.reducedMotion ? 0 : 500,
+      essential: false,
+    });
+  };
 
   /**
    * Marks an area and eases the camera so the whole area sits in the part of
@@ -626,10 +659,18 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       const bounds = boundsOf(areaGeometries(instance, ids.sourceId, areaId));
       if (bounds === null) return false;
       const canvas = instance.getCanvas();
-      const padding = focusPadding(cover, {
+      // MapLibre adds the camera's own inset to a fit's padding: take the
+      // part the inset already keeps free off the fit's padding.
+      const full = focusPadding(cover, {
         width: canvas.clientWidth,
         height: canvas.clientHeight,
       });
+      const padding = {
+        top: Math.max(full.top - insetNow.top, 0),
+        right: Math.max(full.right - insetNow.right, 0),
+        bottom: Math.max(full.bottom - insetNow.bottom, 0),
+        left: Math.max(full.left - insetNow.left, 0),
+      };
       instance.fitBounds(
         [
           [bounds[0], bounds[1]],
@@ -682,5 +723,6 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     dispose,
     focusArea,
     releaseArea,
+    inset,
   };
 }

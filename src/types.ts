@@ -1,5 +1,6 @@
 import type { Grid } from '@geoql/maplibre-gl-weather';
 import type { StyleSpecification } from 'maplibre-gl';
+import type { Ref } from 'vue';
 
 /**
  * The forecast models the catalogue can publish a field for. The strings are the
@@ -118,7 +119,12 @@ export interface GlobeCanvasProps {
   readonly centroid?: readonly [number, number] | null;
   readonly reducedMotion?: boolean;
   readonly frames?: readonly Grid[];
-  readonly mix?: number;
+  /**
+   * Where the field is between its two frames, 0–1. Pass the ref itself while
+   * it plays: it changes every animation frame, and a ref read here does not
+   * re-render the host each frame.
+   */
+  readonly mix?: number | Readonly<Ref<number>>;
   readonly palette?: readonly string[] | null;
   readonly wind?: WindPair | null;
   /** False keeps the wind grids but hides the particles. */

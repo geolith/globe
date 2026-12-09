@@ -73,8 +73,8 @@ for (const scheme of ['light', 'dark'] as const)
               mid: mid(scale),
               bottom: scale.bottom,
             },
-            i: { right: i.right, h: i.height, mid: mid(i) },
-            pill: pill && { h: pill.height, mid: mid(pill) },
+            i: { left: i.left, right: i.right, h: i.height, mid: mid(i) },
+            pill: pill && { h: pill.height, mid: mid(pill), right: pill.right },
           };
         });
 
@@ -91,6 +91,12 @@ for (const scheme of ['light', 'dark'] as const)
         if (open) {
           expect(r.pill, 'the pill is open').not.toBeNull();
           heights.push(r.pill!.h);
+          // 8 px off the (i): its 44 px touch area reaches 8 px past its box,
+          // so a tap on the pill's last letters is the pill's.
+          expect(
+            r.i.left - r.pill!.right,
+            'pill to (i) gap',
+          ).toBeGreaterThanOrEqual(7.5);
           mids.push(r.pill!.mid);
         }
         expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(

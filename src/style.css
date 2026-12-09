@@ -1459,7 +1459,9 @@
     .maplibregl-ctrl-attrib-inner {
     top: -1px;
     bottom: auto;
-    right: calc(100% + 0.25rem);
+    /* 8 px off the (i)'s outer edge (its 1 px border counts): its 44 px
+       touch area reaches 8 px past its box. */
+    right: calc(100% + 0.5rem + 1px);
     box-sizing: border-box;
     height: 1.75rem;
     /* Block, not flex: a flex row drops the spaces around the "·". */
