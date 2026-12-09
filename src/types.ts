@@ -185,6 +185,12 @@ export interface GlobeReadoutProps {
 /** The locked country and the hook a page uses to open its own ask. */
 export interface GlobeLockProps {
   readonly country: string;
+  /**
+   * How many countries the caller's catalogue opens with one unlock. The
+   * caller owns that catalogue, so it owns the number: absent or 0 promises no
+   * count (house rule 37, "no catalogue list typed here").
+   */
+  readonly countries?: number;
 }
 
 /** The map's view as a page's address keeps it (country, layer, model, day, open area). */

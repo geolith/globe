@@ -29,6 +29,9 @@ const clamp = (value: number, max: number): number => {
   if (!Number.isFinite(value)) return 0;
   const whole = Math.trunc(value);
   if (whole < 0) return 0;
+  // A run with no day has no last frame; the index a consumer reads stays 0
+  // rather than -1, which would name `days[-1]` (undefined).
+  if (max < 0) return 0;
   return whole > max ? max : whole;
 };
 
@@ -67,7 +70,7 @@ export function useGlobeState(initial: {
     layers: new Set(opening ? [opening.id] : []),
     startedAt: now(),
   });
-  const lastDay = computed(() => clamp(dayCount, Number.MAX_SAFE_INTEGER) - 1);
+  const lastDay = computed(() => Math.max(0, dayCount - 1));
 
   const layer = computed<GlobeLayer | null>(
     () => layers.find((entry) => entry.id === selection.value.layerId) ?? null,
