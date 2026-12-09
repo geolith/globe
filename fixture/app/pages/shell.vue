@@ -152,13 +152,71 @@
   };
 
   const GROUND = { light: '#e9ece8', dark: '#10181d' } as const;
+  // ?countries=1: two country points as the planet tiles hold them, under the
+  // Protomaps 5.7 `places_country` label (its text is `name:en` only, no
+  // fallback), with the demo glyphs. One carries `name:en`, one only its
+  // local name: the first is drawn in English, the second not at all (never
+  // in its local script). Guards the world view's country names.
+  const countryPoint = (
+    lon: number,
+    lat: number,
+    properties: Record<string, string | number>,
+  ) => ({
+    type: 'Feature' as const,
+    properties,
+    geometry: { type: 'Point' as const, coordinates: [lon, lat] },
+  });
+  const COUNTRY_POINTS = {
+    type: 'FeatureCollection' as const,
+    features: [
+      countryPoint(104, 35, {
+        kind: 'country',
+        name: '中国',
+        'name:en': 'China',
+        min_zoom: 2,
+      }),
+      countryPoint(78, 22, { kind: 'country', name: 'भारत', min_zoom: 2 }),
+    ],
+  };
+  const countryLayers = (): StyleSpecification['layers'] =>
+    route.query.countries === '1'
+      ? [
+          {
+            id: 'places_country',
+            type: 'symbol',
+            source: 'places',
+            filter: ['==', ['get', 'kind'], 'country'],
+            layout: {
+              'text-field': [
+                'format',
+                ['coalesce', ['get', 'name:en'], ['get', 'name:en']],
+                {},
+              ],
+              'text-font': ['Open Sans Semibold'],
+              'text-size': 14,
+              'text-transform': 'uppercase',
+            },
+            paint: {
+              'text-color': scheme.value === 'dark' ? '#c7cdd1' : '#4a5258',
+            },
+          },
+        ]
+      : [];
   const bare = (): StyleSpecification => ({
     version: 8,
+    ...(route.query.countries === '1'
+      ? {
+          glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+        }
+      : {}),
     sources: {
       labels: {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
       },
+      ...(route.query.countries === '1'
+        ? { places: { type: 'geojson' as const, data: COUNTRY_POINTS } }
+        : {}),
     },
     layers: [
       {
@@ -168,6 +226,7 @@
       },
       // An empty label layer: the weather must be drawn before it.
       { id: 'labels', type: 'symbol', source: 'labels' },
+      ...countryLayers(),
     ],
   });
 
