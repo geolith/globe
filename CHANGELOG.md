@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.14](https://github.com/geolith/globe/compare/v0.3.13...v0.3.14) (2026-12-09)
+
+
+### Bug Fixes
+
+* **shell:** the phone sheet keeps its choices with an area open ([19f5a95](https://github.com/geolith/globe/commit/19f5a958551a9d881a22bb257c30bc73217aca7a))
+* **shell:** the phone sheet keeps its choices with an area open ([33432a7](https://github.com/geolith/globe/commit/33432a72585982ca59f1ec1bcf6bdfda3364df62))
+
 ## [0.3.13](https://github.com/geolith/globe/compare/v0.3.12...v0.3.13) (2026-12-09)
 
 
