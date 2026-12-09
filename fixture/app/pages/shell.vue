@@ -8,8 +8,10 @@
     GlobeCountryChip,
     GlobeSegmented,
     GlobeShell,
+    WorkbenchBasemap,
     dayLabel,
   } from '@geolith/globe';
+  import '@geolith/globe/workbench.css';
   import {
     VControlLayerGroup,
     VControlTime,
@@ -26,6 +28,8 @@
   // ?scheme=light|dark &layout=dock|stack|rail &country=us|in|world
   // &basemap=demo (a live basemap, for looking) &layer= &model=
   const route = useRoute();
+  const segBase = ref('light');
+  const segGlobe = ref(true);
   // How often the shell renders its slots (window.__shellRenders): the place
   // slot below calls this on every render of GlobeShell.
   // and the days it showed (window.__shellDays).
@@ -380,6 +384,19 @@
         </ul>
       </div>
     </ClientOnly>
+            <!-- ?seg=1: the workbench's segmented choice (the tab style). -->
+            <div v-if="$route.query.seg === '1'" class="wb fixture-seg" data-fixture-seg>
+              <WorkbenchBasemap
+                :styles="[
+                  { id: 'light', label: 'Light' },
+                  { id: 'dark', label: 'Dark' },
+                ]"
+                :basemap="segBase"
+                :globe="segGlobe"
+                @update:basemap="segBase = $event"
+                @update:globe="segGlobe = $event"
+              />
+            </div>
   </main>
 </template>
 
@@ -419,5 +436,13 @@
     --border: oklch(0.33 0.01 240);
     --muted-foreground: oklch(0.7 0.012 240);
     --primary: oklch(0.6 0.11 180);
+  }
+  .fixture-seg {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    top: 4.5rem;
+    z-index: 50;
+    max-width: 20rem;
   }
 </style>
