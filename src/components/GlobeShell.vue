@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue';
   import { sameStyle } from '../utils/same-style';
+  import { sheetParts } from '../utils/sheet';
   import {
     VControlLegend,
     VControlNavigation,
@@ -659,28 +660,36 @@
           >{{ api.topicLabel }}</span
         >
       </template>
-      <div v-if="!detailSheet" class="globe-shell-controls">
-        <slot name="controls" v-bind="api" />
-      </div>
-      <div v-if="!detailSheet" class="globe-shell-time">
-        <slot name="time" v-bind="api" />
-      </div>
-      <GlobeLegend
-        v-if="narrow && !detailSheet && globe.legend.value"
-        class="globe-shell-sheet-legend"
-        :legend="globe.legend.value"
-        :variants="[]"
-        :layer-id="globe.layerId.value"
-        :overlay-label="null"
-        :overlay="false"
-      />
-      <div
-        v-if="selected && narrow"
-        class="globe-shell-detail"
-        data-globe-panel
+      <!-- The sheet's parts (utils/sheet.ts): an open area adds its detail on
+           top; the topic tabs, the day control and the legend stay, for every
+           topic. -->
+      <template
+        v-for="part in sheetParts(selected !== null && narrow)"
+        :key="part"
       >
-        <slot name="detail" :area-id="selected" :close="closeDetail" />
-      </div>
+        <div
+          v-if="part === 'detail'"
+          class="globe-shell-detail"
+          data-globe-panel
+        >
+          <slot name="detail" :area-id="selected" :close="closeDetail" />
+        </div>
+        <div v-else-if="part === 'controls'" class="globe-shell-controls">
+          <slot name="controls" v-bind="api" />
+        </div>
+        <div v-else-if="part === 'time'" class="globe-shell-time">
+          <slot name="time" v-bind="api" />
+        </div>
+        <GlobeLegend
+          v-else-if="part === 'legend' && narrow && globe.legend.value"
+          class="globe-shell-sheet-legend"
+          :legend="globe.legend.value"
+          :variants="[]"
+          :layer-id="globe.layerId.value"
+          :overlay-label="null"
+          :overlay="false"
+        />
+      </template>
       <slot name="more" v-bind="api" />
     </VMapPanel>
     <!-- The topics in one tap from the first screen (a phone): the three
