@@ -4,7 +4,7 @@
  * --primary …) with a neutral oklch fallback; --wb-* overrides one value.
  * Targets are 44 px on a touch screen and 36 px with a fine pointer.
  */
-:where(.wb, .wb-menu) {
+:where(.wb, .wb-menu, .wb-seg) {
   --_solid: var(--wb-solid, var(--card, oklch(0.97 0.004 100)));
   --_ink: var(--wb-ink, var(--foreground, oklch(0.22 0.012 250)));
   --_muted: var(--wb-muted, var(--muted-foreground, oklch(0.5 0.01 250)));
@@ -63,28 +63,71 @@
   outline-offset: -2px;
 }
 
+/* One tab style for every choice of a few (the globe's own, as the public
+   page's, 9 Dec 2026: the boxed, filled style read badly): sentence case in
+   the body font, equal segments 44 px tall, the chosen one in full contrast
+   with a 2 px accent rule under its whole segment, the rest muted; no box,
+   no fill, no separators. A radio group (aria-checked) or tabs (data-state). */
 .wb-seg {
-  display: flex;
-  border: 1px solid var(--_line);
-  border-radius: var(--_radius);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  width: 100%;
+  height: auto;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--_line);
+  border-radius: 0;
+  background: none;
 }
 .wb-seg-item {
-  flex: 1;
-  min-height: var(--_target);
-  padding: 0 0.625rem;
+  min-width: 0;
+  height: auto;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 0.5rem 0;
   border: 0;
-  background: transparent;
-  color: inherit;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--_muted);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
+  transition: color 120ms ease;
 }
-.wb-seg-item + .wb-seg-item {
-  border-left: 1px solid var(--_line);
+.wb-seg-item:hover {
+  color: var(--_ink);
 }
-.wb-seg-item[aria-checked='true'] {
-  background: var(--_ink);
-  color: var(--_solid);
+.wb-seg-item:is(
+  [aria-checked='true'],
+  [data-state='active'],
+  [data-state='on']
+) {
+  color: var(--_ink);
+  font-weight: 700;
+  border-bottom-color: var(--_accent);
+  background: none;
+}
+.wb-seg-item:focus {
+  outline: none;
+}
+.wb-seg-item:focus-visible {
+  outline: 2px solid var(--_accent);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-seg-item {
+    transition: none;
+  }
 }
 .wb-button {
   display: inline-flex;
