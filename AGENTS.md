@@ -78,7 +78,7 @@ GPG-signed, `Signed-off-by` added by the commit-msg hook. Branch
    (legacy filters, `format` text-fields): a synthetic style passed while the live globes were
    blank (0.2.9, rolled back by the deploy gate).
 
-<!-- house:js:start v=e78dbbf943a27533a5a8dba69fd1992583ea89b58bb1d46490840d2c4c7c48f9 -->
+<!-- house:js:start v=0caffa63fbb290d031a882a83285d10782e60898ed281535330132b94b04ca8f -->
 
 # House rules — JavaScript / TypeScript / Nuxt repos
 
@@ -258,8 +258,13 @@ review is the only enforcement today; the sync report lists those rules.
 43. **Deploy only through `scripts/deploy.sh`** — never `wrangler deploy` directly, never
     chain a gate and a deploy with `;`, roll back on a failed live check, never leave
     `main` ahead of live. Guard: `deploy.sh`.
-44. **A merged UI fix is not done until the post-deploy sweep passes** at 390 and 1440 px,
-    light and dark, JavaScript on and off. Guard: `deploy.sh` (`tests/e2e/ui-sweep`).
+44. **A deploy runs no browser check; the owner checks the page.** A deploy runs the code
+    gates, the build and the upload, proves the deployed URL answers, and prints
+    `Deployed <version>. Please check the page.` (owner decision, 10 Dec 2026). The
+    browser checks — `tests/e2e/ui-sweep`, any `*.live.test.ts` file — run by hand when a
+    change needs a look, never from `deploy.sh`, and his feedback decides the next change.
+    Guard: review; a repo whose deploy script used to run them carries
+    `deploy-no-browser.test.ts`, which fails on Playwright or an e2e file on a line of code.
 
 ## §7 Repo hygiene
 
