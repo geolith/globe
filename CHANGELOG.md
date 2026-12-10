@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.16](https://github.com/geolith/globe/compare/v0.3.15...v0.3.16) (2026-12-10)
+
+
+### Miscellaneous
+
+* **deps:** take the newest released dependencies ([9d41b85](https://github.com/geolith/globe/commit/9d41b857e605b525fe2d73f6ba03bbf632f83dfe))
+* **deps:** take the newest released dependencies ([8191896](https://github.com/geolith/globe/commit/8191896bab41fe1f8f076dbedb6809b6c5c55e6b))
+* **deps:** vite-plus 1.10.0 with the core it requires ([43e7c77](https://github.com/geolith/globe/commit/43e7c775492a9057d89730a91650f90463b20a5d))
+
 ## [0.3.15](https://github.com/geolith/globe/compare/v0.3.14...v0.3.15) (2026-12-09)
 
 

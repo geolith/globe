@@ -1,6 +1,6 @@
 {
   "name": "@geolith/globe",
-  "version": "0.3.15",
+  "version": "0.3.16",
   "private": false,
   "description": "One MapLibre globe component: weather fields, wind particles and districts",
   "keywords": [
@@ -59,22 +59,22 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@geoql/maplibre-gl-weather": "^0.2.3",
     "@geoql/v-maplibre": "^4.3.1",
-    "@maplibre/maplibre-gl-style-spec": "^27.1.0",
+    "@maplibre/maplibre-gl-style-spec": "^27.2.0",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
-    "@vitejs/plugin-vue": "^6.0.11",
+    "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
     "is-ci": "^4.1.0",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "maplibre-gl": "^6.21.0",
     "reka-ui": "^2.12.0",
     "typescript": "^6.0.3",
     "unplugin-vue": "^8.0.1",
     "vite-plus": "catalog:",
     "vue": "^3.5.47",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.4.1"
   },
   "peerDependencies": {
     "@geoql/maplibre-gl-weather": "^0.2.3",
