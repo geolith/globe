@@ -78,7 +78,7 @@ GPG-signed, `Signed-off-by` added by the commit-msg hook. Branch
    (legacy filters, `format` text-fields): a synthetic style passed while the live globes were
    blank (0.2.9, rolled back by the deploy gate).
 
-<!-- house:js:start v=0caffa63fbb290d031a882a83285d10782e60898ed281535330132b94b04ca8f -->
+<!-- house:js:start v=5afe7373cb96ded6b5595b4537bc9e65f78de86e9ac15907b143e86de5782aac -->
 
 # House rules — JavaScript / TypeScript / Nuxt repos
 
@@ -277,6 +277,21 @@ review is the only enforcement today; the sync report lists those rules.
     `<type>/<kebab-case>`, GPG-signed commits, merge commit** (never squash). Guard:
     `commitlint`, `lint-branch.yml`, `lint-pr.yml`, `bin/pr-check`.
 48. **A new repo passes the house stack checklist below before its first PR.** Guard: none.
+
+## §8 Change review
+
+49. **Blast radius before a change.** Write the blast radius before the code, for a change
+    that comes from customer feedback and for any change to a builder, a reader, ranking,
+    a text fold or a shared data input. The PR body carries it under `## Blast radius`, in
+    four parts. (a) **Paths**: every country, language, script, layer and product that the
+    changed code reaches, not only the customer's region. (b) **Scope**: the gate that
+    limits the change (country, script, layer), or the reason a global change is safe.
+    (c) **Shared numbers**: the statistics that move (term frequency, record count,
+    importance, text length). (d) **Proof**: the measured result on every region of the
+    regression gate, on the diacritics set and on the live-index reader test, with every
+    changed query listed. A change that makes one country better and another worse does
+    not merge. Guard: `bin/pr-merge` refuses a search-path PR that lacks a part; elsewhere
+    review.
 
 ## House stack checklist
 
