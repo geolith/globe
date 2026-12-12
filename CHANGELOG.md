@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.17](https://github.com/geolith/globe/compare/v0.3.16...v0.3.17) (2026-12-12)
+
+
+### Miscellaneous
+
+* **agents:** sync the house block to v=0caffa63 ([3385bee](https://github.com/geolith/globe/commit/3385beec1c0ee4037694c455a6feae4e02cccc46))
+* **agents:** the house asks for a blast radius before the change ([ecd7640](https://github.com/geolith/globe/commit/ecd76408e8cab92a39fc83155f247e3ce5c75523))
+* **agents:** the house asks for a blast radius before the change ([c7caeb9](https://github.com/geolith/globe/commit/c7caeb901ebfe2f57ce38c655ec86442d54eaecc))
+
 ## [0.3.16](https://github.com/geolith/globe/compare/v0.3.15...v0.3.16) (2026-12-10)
 
 
