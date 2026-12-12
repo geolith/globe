@@ -12,6 +12,25 @@ pnpm test
 pnpm build
 ```
 
+## Blast radius
+
+<!-- House rule "Blast radius before a change". Write every part; `bin/pr-merge` refuses a
+     search-path PR while a part is empty. A change that makes one country better and
+     another worse does not merge.
+     Paths — every country, language, script, layer and product the changed code reaches,
+     not only the region the feedback came from.
+     Scope — the gate that limits the change (country, script, layer), or the reason a
+     global change is safe.
+     Shared numbers — the statistics that move: term frequency, record count, importance,
+     text length.
+     Proof — the measured result on every region of the regression gate, the diacritics
+     set and the live-index reader test, with every changed query listed. -->
+
+- **Paths** —
+- **Scope** —
+- **Shared numbers** —
+- **Proof** —
+
 ## Contract
 
 - [ ] No host, bucket, account id, key or private repo name in this diff
