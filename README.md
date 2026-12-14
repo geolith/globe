@@ -9,11 +9,11 @@ Public API: <https://www.npmjs.com/package/@geolith/globe> · Licence: Apache-2.
 ## Install
 
 ```bash
-pnpm add @geolith/globe maplibre-gl vue
+pnpm add @geolith/globe maplibre-gl vue reka-ui @geoql/v-maplibre @geoql/maplibre-gl-weather
 ```
 
-`maplibre-gl`, `vue` and `@geoql/maplibre-gl-weather` are peers: the app owns one
-copy of each, so the globe never forks the map or the shader runtime.
+All five are peers: the app owns one copy of each, so the globe never forks
+the map, the UI kit or the shader runtime.
 
 ## Use
 
