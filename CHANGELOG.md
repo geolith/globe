@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.18](https://github.com/geolith/globe/compare/v0.3.17...v0.3.18) (2026-12-14)
+
+
+### Documentation
+
+* **readme:** list every peer in the install step ([9f7390b](https://github.com/geolith/globe/commit/9f7390bf5afa4c53796c529e00cf14a16ec52815))
+* **readme:** list every peer in the install step ([cb1e3d5](https://github.com/geolith/globe/commit/cb1e3d5d297acc85fa8af46c404858acb5bb2a8c))
+
+
+### Miscellaneous
+
+* **deps:** every dependency on its latest release ([0a856fd](https://github.com/geolith/globe/commit/0a856fd73197617c861397797e77eede69b66e8b))
+* **deps:** every dependency on its latest release ([498e85b](https://github.com/geolith/globe/commit/498e85bf722d63851a3c7c823cc4addf74934058))
+* **deps:** every dependency on its newest release, h3 v2 and TypeScript 7 held ([b16379f](https://github.com/geolith/globe/commit/b16379f9365f7cae79eb123e24e838fa3cd04c25))
+* **deps:** every dependency on its newest release, h3 v2 and TypeScript 7 held ([308029c](https://github.com/geolith/globe/commit/308029c6791db63907422df5e1759ff905a032cd))
+* **deps:** one dependabot group per ecosystem ([8ef2d6b](https://github.com/geolith/globe/commit/8ef2d6bace9d7b2c4b6ec029b56ae0f5c635e758))
+* **deps:** one dependabot group per ecosystem ([fc1ca95](https://github.com/geolith/globe/commit/fc1ca95a2f2b97a009d2ad72200f5a596c2f71eb))
+
 ## [0.3.17](https://github.com/geolith/globe/compare/v0.3.16...v0.3.17) (2026-12-12)
 
 
