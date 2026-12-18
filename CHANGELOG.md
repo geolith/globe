@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.19](https://github.com/geolith/globe/compare/v0.3.18...v0.3.19) (2026-12-18)
+
+
+### Documentation
+
+* sync the house rules block ([ceed02e](https://github.com/geolith/globe/commit/ceed02e38d90d08adfce7e3014752f7f42855da2))
+* sync the house rules block ([4c9c2f7](https://github.com/geolith/globe/commit/4c9c2f7d65a74213028e813d16f2d183179284b4))
+
+
+### Miscellaneous
+
+* **deps:** every dependency on its newest release ([c3401b0](https://github.com/geolith/globe/commit/c3401b0a86f236f86352c00ff2753851cbc1772f))
+* **deps:** every dependency on its newest release ([2b81acb](https://github.com/geolith/globe/commit/2b81acb9ae441d7b14f5cc1d7b4fd1ff02220e82))
+* **deps:** nuxt 5.0.0-alpha.0 in the fixture, Nitro v3 ([cefdafa](https://github.com/geolith/globe/commit/cefdafac73d5d7beeefbb68160f76e1c831037e3))
+* **deps:** nuxt 5.0.0-alpha.0 in the fixture, Nitro v3 ([7eb42aa](https://github.com/geolith/globe/commit/7eb42aaca8f3d80b366a640e5e63df7e457cc7b2))
+* refuse a commit message that credits an AI ([1f737f4](https://github.com/geolith/globe/commit/1f737f41f23db28d473cda1489fdf86e3b2e629b))
+* refuse a commit message that credits an AI ([286f243](https://github.com/geolith/globe/commit/286f243b7751072d52207660a03353d7b4eb1b11))
+
 ## [0.3.18](https://github.com/geolith/globe/compare/v0.3.17...v0.3.18) (2026-12-14)
 
 
