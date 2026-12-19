@@ -59,10 +59,10 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@geoql/maplibre-gl-weather": "^0.2.4",
     "@geoql/v-maplibre": "^4.4.0",
-    "@maplibre/maplibre-gl-style-spec": "^27.5.0",
-    "@playwright/test": "^1.66.0",
+    "@maplibre/maplibre-gl-style-spec": "^27.6.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
@@ -73,8 +73,8 @@
     "typescript": "^6.0.3",
     "unplugin-vue": "^8.0.1",
     "vite-plus": "catalog:",
-    "vue": "^3.5.47",
-    "vue-tsc": "^3.4.2"
+    "vue": "^3.5.48",
+    "vue-tsc": "^3.4.3"
   },
   "peerDependencies": {
     "@geoql/maplibre-gl-weather": "^0.2.3",
@@ -92,5 +92,5 @@
   "engines": {
     "node": ">=26"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.30.1"
 }
