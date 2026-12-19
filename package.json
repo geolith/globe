@@ -59,7 +59,7 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@geoql/maplibre-gl-weather": "^0.2.4",
     "@geoql/v-maplibre": "^4.4.0",
-    "@maplibre/maplibre-gl-style-spec": "^27.4.0",
+    "@maplibre/maplibre-gl-style-spec": "^27.5.0",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.1",
@@ -74,7 +74,7 @@
     "unplugin-vue": "^8.0.1",
     "vite-plus": "catalog:",
     "vue": "^3.5.47",
-    "vue-tsc": "^3.4.1"
+    "vue-tsc": "^3.4.2"
   },
   "peerDependencies": {
     "@geoql/maplibre-gl-weather": "^0.2.3",
