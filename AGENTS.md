@@ -397,3 +397,15 @@ and does not need billing.
 - [ ] Secret scanning and push protection on where the plan allows it
 
 <!-- house:js:end -->
+
+## Held-back dependencies
+
+- `typescript` stays `^6.0.3`. Tried 7.1.2: `vue-tsc` 3.4.3 crashes on it
+  (https://github.com/vuejs/language-tools/issues/6124). `tsc --runExternalCode`
+  with `@vue/content-mapper` 4.0.0-alpha.13 typechecks `src` and `tests` and
+  catches errors, but `vp lint` rejects `contentMappers` in tsconfig.json
+  ("Content mappers require the '--runExternalCode' command line flag"),
+  `@vue/compiler-sfc` cannot resolve type imports in vitest
+  (https://github.com/vuejs/core/pull/15999) and `vp pack` dts refuses
+  TypeScript >= 7 ("TypeScript 7.1.2 does not provide the classic TypeScript
+  API required by Vue").
