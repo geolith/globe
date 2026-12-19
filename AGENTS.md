@@ -400,12 +400,14 @@ and does not need billing.
 
 ## Held-back dependencies
 
-- `typescript` stays `^6.0.3`. Tried 7.1.2: `vue-tsc` 3.4.3 crashes on it
-  (https://github.com/vuejs/language-tools/issues/6124). `tsc --runExternalCode`
-  with `@vue/content-mapper` 4.0.0-alpha.13 typechecks `src` and `tests` and
-  catches errors, but `vp lint` rejects `contentMappers` in tsconfig.json
+- `typescript` stays `^6.0.3`. Re-tested 20 Dec 2026 on 7.1.2: `vue-tsc` 3.4.3
+  still crashes on it (https://github.com/vuejs/language-tools/issues/6124,
+  closed; the workaround is `typescript-native-bridge`). `tsc --runExternalCode`
+  with `@vue/content-mapper` 4.0.0-alpha.15 typechecks `src` and `tests` and
+  catches errors (planted TS2322 and TS2339 fail, exit 2), but `vp lint`
+  1.11.1 (oxlint 1.98.0) rejects `contentMappers` in tsconfig.json
   ("Content mappers require the '--runExternalCode' command line flag"),
-  `@vue/compiler-sfc` cannot resolve type imports in vitest
-  (https://github.com/vuejs/core/pull/15999) and `vp pack` dts refuses
+  `@vue/compiler-sfc` 3.5.47 cannot resolve type imports in vitest
+  (https://github.com/vuejs/core/pull/15999, open) and `vp pack` dts refuses
   TypeScript >= 7 ("TypeScript 7.1.2 does not provide the classic TypeScript
   API required by Vue").
