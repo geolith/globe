@@ -427,3 +427,11 @@ and does not need billing.
   (https://github.com/vuejs/core/pull/15999, open) and `vp pack` dts refuses
   TypeScript >= 7 ("TypeScript 7.1.2 does not provide the classic TypeScript
   API required by Vue").
+
+## Leak guard (21 Dec 2026)
+
+The pre-push hook, `pr-merge` (its `leak_gate`) and the daily sweep block
+private facts and secrets (account ids, internal Worker names, private hosts,
+home paths, personal e-mails, `.env` files, upstream attribution, AI credit
+lines) in every commit, with no override. **The allowlist is closed: an agent
+must not add an entry to it to get a push or a merge through.** Fix the commit.
