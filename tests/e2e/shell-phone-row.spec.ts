@@ -32,6 +32,9 @@ async function open(page: Page, scheme: string): Promise<void> {
     .locator('[data-globe-status="ready"]')
     .waitFor({ timeout: 30_000 });
   await page.locator('.maplibregl-compact-show').waitFor({ timeout: 15_000 });
+  // The phone's legend strip is drawn from the field's legend, a tick after
+  // the field is ready; the row measured below includes it.
+  await page.locator('.globe-legend-strip').waitFor({ timeout: 15_000 });
 }
 
 const near = (a: number, b: number, d = 1) => Math.abs(a - b) <= d;

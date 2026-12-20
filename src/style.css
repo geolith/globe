@@ -43,7 +43,8 @@
   background: var(--_sunk);
 }
 @media (hover: hover) and (pointer: fine) {
-  .globe-exp {
+  .globe-exp,
+  .globe-shell {
     --_target: var(--globe-target, 2.25rem);
   }
 }
@@ -140,28 +141,23 @@
   white-space: nowrap;
   font: inherit;
   font-weight: 500;
-  color: var(--_ink);
+  color: var(--_muted);
   background: transparent;
   border: 0;
-  border-radius: calc(var(--_radius) - 1px);
+  border-radius: 0;
   cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    color 120ms ease;
-}
-.globe-seg-item + .globe-seg-item {
-  border-inline-start: 1px solid var(--_line);
+  transition: color 120ms ease;
 }
 .globe-seg-item:hover {
-  background: var(--_sunk);
+  color: var(--_ink);
 }
-/* The chosen item is ink on the surface (a 13:1 pair from the host's own
-   foreground and card), with the brand colour as a rule under it. A brand colour
-   as a fill cannot be trusted to reach 4.5:1 with any text. */
+/* The house tab style (the workbench's, 9 Dec 2026): the chosen item in full
+   contrast with a 2 px accent rule across its segment; no fill, no separators.
+   A filled chip competed with the host's call to action on the screen (Laws of
+   UX audit 20 Dec 2026, F-25). The pair is the host's own foreground and card. */
 .globe-seg-item[data-state='on'] {
-  background: var(--_ink);
-  color: var(--_solid);
-  box-shadow: inset 0 -3px 0 var(--_accent);
+  color: var(--_ink);
+  box-shadow: inset 0 -2px 0 var(--_accent);
 }
 .globe-seg-item:focus-visible {
   outline: 2px solid var(--_accent);
@@ -300,8 +296,12 @@
 }
 .globe-switch-root {
   position: relative;
-  width: 2.25rem;
-  height: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  /* 40 × 24: the 36 × 20 pill was under the 24 px target (audit 20 Dec 2026,
+     F-24). */
+  width: 2.5rem;
+  height: 1.5rem;
   padding: 0;
   background: var(--_sunk);
   border: 1px solid var(--_line);
@@ -315,9 +315,9 @@
 }
 .globe-switch-thumb {
   display: block;
-  width: 0.875rem;
-  height: 0.875rem;
-  margin-inline-start: 0.125rem;
+  width: 1rem;
+  height: 1rem;
+  margin-inline-start: 0.25rem;
   background: var(--_ink);
   border-radius: 999px;
   transition: transform 140ms ease;
@@ -972,6 +972,9 @@
   --_muted: var(--globe-muted, var(--muted-foreground, oklch(0.5 0.01 250)));
   --_line: var(--globe-line, var(--border, oklch(0.84 0.005 250)));
   --_accent: var(--globe-accent, var(--primary, oklch(0.55 0.1 160)));
+  /* Without this token the shell's segmented items fell back to their text
+     height (18 px) instead of a target (audit 20 Dec 2026, F-24). */
+  --_target: var(--globe-target, 2.75rem);
   --_gap: 0.75rem;
   --_peek: 4.5rem;
   position: relative;
@@ -1149,8 +1152,8 @@
   width: 2.75rem;
   height: 2.75rem;
   border: 0;
-  background: var(--_ink);
-  color: var(--_solid);
+  background: transparent;
+  color: var(--_ink);
   cursor: pointer;
 }
 .globe-peek-play svg {
@@ -1180,7 +1183,9 @@
 .globe-shell .maplibregl-ctrl-group button {
   width: 2.75rem;
   height: 2.75rem;
-  background-color: var(--_solid);
+  /* The group behind the buttons is the solid surface; a second fill on each
+     button only read as emphasis (audit 20 Dec 2026, F-25). */
+  background-color: transparent;
   color: var(--_ink);
 }
 .globe-shell .maplibregl-ctrl-group button + button {
@@ -1291,32 +1296,50 @@
   min-height: var(--_peek);
 }
 
+/* The experience's own time control reads the same Tailwind theme names the
+   shell bridges: without them the bar is the library's white default (audit
+   20 Dec 2026, F-24: a 16 px slider on the dark page). */
+.globe-exp {
+  --color-card: var(--_solid);
+  --color-card-foreground: var(--_ink);
+  --color-background: var(--_solid);
+  --color-foreground: var(--_ink);
+  --color-muted-foreground: var(--_muted);
+  --color-border: var(--_line);
+  --color-accent: color-mix(in oklch, var(--_ink) 8%, var(--_solid));
+  --color-secondary: color-mix(in oklch, var(--_ink) 8%, var(--_solid));
+  --color-primary: var(--_accent);
+}
+
 /* The library's time control in our tokens, in both engines: no default
    white pill thumb or grey track on a dark page. `.globe-time` lets a host
    theme a time control it shows outside the shell the same way. The colours
-   come from the --color-* names the shell (and a host bridge) define. */
-:where(.globe-shell, .globe-time) .v-time-control {
+   come from the --color-* names the shell and the experience define. */
+:where(.globe-exp, .globe-shell, .globe-time) .v-time-control {
   border-radius: 0;
   font-family: inherit;
   font-size: 0.8125rem;
 }
-:where(.globe-shell, .globe-time) .v-time-control-title,
-:where(.globe-shell, .globe-time) .v-time-control-ticks {
+:where(.globe-exp, .globe-shell, .globe-time) .v-time-control-title,
+:where(.globe-exp, .globe-shell, .globe-time) .v-time-control-ticks {
   font-size: 0.75rem;
 }
-:where(.globe-shell, .globe-time) .v-time-control-play {
+:where(.globe-exp, .globe-shell, .globe-time) .v-time-control-play {
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 0;
+  /* The play sits on the control's own card; a second fill only read as
+     emphasis (audit 20 Dec 2026, F-25). */
+  background: transparent;
 }
-:where(.globe-shell, .globe-time) .v-time-control-slider {
+:where(.globe-exp, .globe-shell, .globe-time) .v-time-control-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 2.75rem;
   margin: 0;
   background: transparent;
 }
-:where(.globe-shell, .globe-time)
+:where(.globe-exp, .globe-shell, .globe-time)
   .v-time-control-slider::-webkit-slider-runnable-track {
   height: 0.25rem;
   background: var(--color-border);
@@ -1418,6 +1441,11 @@
   pointer-events: none;
 }
 .globe-shell .maplibregl-ctrl-attrib-inner a {
+  /* The credit's link target: the pill's line box carries the 24 px height
+     (audit 20 Dec 2026, F-24: 14 px tall). */
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
   color: inherit;
   text-decoration: underline;
   pointer-events: auto;
