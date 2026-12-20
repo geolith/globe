@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.3.20](https://github.com/geolith/globe/compare/v0.3.19...v0.3.20) (2026-12-20)
+
+
+### Features
+
+* use the tanstack stack in the demo app ([3546dfc](https://github.com/geolith/globe/commit/3546dfcb7297cfe1422fd70842df9400965f47bc))
+* use the tanstack stack in the demo app ([820261c](https://github.com/geolith/globe/commit/820261c487f9c4ee32c485c7d248e06a5eec595f))
+
+
+### Bug Fixes
+
+* drop the fixture tsconfig that needs a generated file ([910f7e3](https://github.com/geolith/globe/commit/910f7e352f0388d363318855519c54dbd48f80de))
+* **globe:** meet the 24 px targets and leave one emphasis ([a89d3b2](https://github.com/geolith/globe/commit/a89d3b25dbfa139b707f1da54e5a39c73eac7b5b))
+* **globe:** meet the 24 px targets and leave one emphasis ([a5e1ec6](https://github.com/geolith/globe/commit/a5e1ec69ebea4b39e5c6fb1b68ed494d8e718a4e))
+* keep the fixture demo panes inside the phone viewport ([8b62a27](https://github.com/geolith/globe/commit/8b62a27e5e09359b38013bfc344ea18e34fc147c))
+* keep the fixture demo panes inside the phone viewport ([de6d3ff](https://github.com/geolith/globe/commit/de6d3ff46d2fc211bb1c874577c6374888b6c6a0))
+
+
+### Documentation
+
+* **deps:** record the 20 Dec TypeScript 7.1 re-test ([64ce05c](https://github.com/geolith/globe/commit/64ce05cacc49b56f1d613d0b391802a3ea5f1f1a))
+* **deps:** record the 20 Dec TypeScript 7.1 re-test ([38093e8](https://github.com/geolith/globe/commit/38093e890b3874c674c290db4262e992ce267094))
+
+
+### Miscellaneous
+
+* **ci:** replace the release PR robot header and footer ([25a0b8e](https://github.com/geolith/globe/commit/25a0b8e4c8c5aba01c55284ec2071efce491d2c1))
+* **ci:** replace the release PR robot header and footer ([483406e](https://github.com/geolith/globe/commit/483406eb07bad75a28e365fff15dcf8f603f915d))
+* **deps:** every dependency on its newest release ([02532f6](https://github.com/geolith/globe/commit/02532f6c77edfa2d640ffa2831a0ed28ec45b0b9))
+* **deps:** every dependency on its newest release ([5488ed7](https://github.com/geolith/globe/commit/5488ed75e6d4cc124068e95a30408d820e2e4b3b))
+* **deps:** every dependency on its newest release ([af0bebc](https://github.com/geolith/globe/commit/af0bebcec46bc5dac721dc621538b09f7953ad02))
+* **deps:** every dependency on its newest release ([7a2815b](https://github.com/geolith/globe/commit/7a2815b3d6dddc36988b9879f4b4de2ab58f6dcc))
+* **deps:** record the h3 release in minimumReleaseAgeExclude ([e6391d2](https://github.com/geolith/globe/commit/e6391d2e24950deb138676eaa76c911540a0316d))
+* **deps:** vite-plus and its vite core as caret ranges ([4866740](https://github.com/geolith/globe/commit/4866740d57e941f0b3c448e000802eb29d00f8cd))
+* **deps:** vite-plus and its vite core as caret ranges ([9898a45](https://github.com/geolith/globe/commit/9898a45c7e2d774fc83460e8f129806e251b1161))
+
 ## [0.3.19](https://github.com/geolith/globe/compare/v0.3.18...v0.3.19) (2026-12-18)
 
 
