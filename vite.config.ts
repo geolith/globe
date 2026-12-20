@@ -47,6 +47,9 @@ export default defineConfig({
       '*.config.ts',
       'fixture/.nuxt',
       'fixture/.output',
+      // Vendored shadcn-vue parts (kept equal to upstream): type-checked by
+      // the fixture's own Nuxt project, not the root one.
+      'fixture/app/components/ui',
       'test-results',
       'playwright-report',
     ],

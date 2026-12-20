@@ -4,6 +4,10 @@
     'NOAA · ECMWF (CC BY 4.0)',
   ];
   const creditsOpen = ref(false);
+  import { useQueryClient } from '@tanstack/vue-query';
+  import ModelPicker from '~/components/ModelPicker.vue';
+  import { fetchDemoStyle } from '~/utils/api/basemap';
+  import { fetchFieldGrid, fetchFieldIndex } from '~/utils/api/fields';
   import {
     GlobeCountryChip,
     GlobeSegmented,
@@ -140,16 +144,18 @@
     gridUrl: (model: string, field: string, run: string, day: string) =>
       `/data/fields/${model}/${field}/${run}/${day}`,
   };
-  const fetchJson = async (url: string): Promise<unknown> => {
-    const r = await fetch(url);
-    if (!r.ok) throw Object.assign(new Error(url), { status: r.status });
-    return r.json();
-  };
-  const fetchBytes = async (url: string): Promise<Uint8Array> => {
-    const r = await fetch(url);
-    if (!r.ok) throw Object.assign(new Error(url), { status: r.status });
-    return new Uint8Array(await r.arrayBuffer());
-  };
+  const queryClient = useQueryClient();
+  const fetchJson = (url: string): Promise<unknown> =>
+    queryClient.fetchQuery({
+      queryKey: ['fields', 'index', url],
+      queryFn: () => fetchFieldIndex(url),
+    });
+  const fetchBytes = (url: string): Promise<Uint8Array> =>
+    queryClient.fetchQuery({
+      queryKey: ['fields', 'grid', url],
+      queryFn: () => fetchFieldGrid(url),
+      staleTime: Infinity,
+    });
 
   const GROUND = { light: '#e9ece8', dark: '#10181d' } as const;
   // ?countries=1: two country points as the planet tiles hold them, under the
@@ -239,9 +245,11 @@
   const hostDay = ref(-1);
   onMounted(async () => {
     if (route.query.basemap !== 'demo') return;
-    const base = (await (
-      await fetch('https://demotiles.maplibre.org/style.json')
-    ).json()) as StyleSpecification;
+    const base = await queryClient.fetchQuery({
+      queryKey: ['basemap', 'demo-style'],
+      queryFn: () =>
+        fetchDemoStyle('https://demotiles.maplibre.org/style.json'),
+    });
     const dark = scheme.value === 'dark';
     style.value = {
       ...base,
@@ -377,17 +385,12 @@
             />
           </template>
           <template #legend="g">
-            <label class="shell-model"
-              >Model
-              <select
-                :value="g.model"
-                @change="g.setModel(($event.target as HTMLSelectElement).value)"
-              >
-                <option v-for="m in g.models" :key="m" :value="m">
-                  {{ g.modelLabels[m] }}
-                </option>
-              </select>
-            </label>
+            <ModelPicker
+              :model="g.model"
+              :models="g.models"
+              :model-labels="g.modelLabels"
+              :set-model="g.setModel"
+            />
           </template>
           <template #time="g">
             <VControlTime

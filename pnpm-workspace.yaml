@@ -35,3 +35,5 @@ allowBuilds:
   esbuild: true
   '@parcel/watcher': true
   workerd: true
+  # Vue's compatibility layer behind the TanStack Vue packages' peer range.
+  vue-demi: true
