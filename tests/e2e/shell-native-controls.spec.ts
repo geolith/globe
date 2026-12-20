@@ -104,8 +104,8 @@ async function controls(page: Page) {
     return {
       scale: scale.map(style),
       groups: groups.map(style),
-      buttons: buttons.map((button) =>
-        rgb(getComputedStyle(button).backgroundColor),
+      buttons: buttons.map(
+        (button) => getComputedStyle(button).backgroundColor,
       ),
       icons,
     };
@@ -143,8 +143,9 @@ for (const scheme of ['dark', 'light'] as const) {
         expect(group.background).toBe(token.solid);
         expect(group.border).toEqual([token.line, token.line, token.line]);
       }
+      // The group is the solid surface; its buttons draw no fill of their own.
       for (const background of seen.buttons)
-        expect(background).toBe(token.solid);
+        expect(background).toBe('rgba(0, 0, 0, 0)');
       for (const filter of seen.icons)
         expect(filter).toBe(scheme === 'dark' ? 'invert(1)' : 'none');
     }

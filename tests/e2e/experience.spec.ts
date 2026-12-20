@@ -397,9 +397,9 @@ for (const scheme of ['dark', 'light'] as const) {
       [
         'selected button',
         ".globe-toolbar .globe-seg-item[data-state='on']",
-        ".globe-toolbar .globe-seg-item[data-state='on']",
+        '.globe-toolbar',
       ],
-      ['play button', '.v-time-control-play', '.v-time-control-play'],
+      ['play button', '.v-time-control-play', '.v-time-control'],
     ] as const) {
       const { ratio, surfaceAlpha } = await readable(page, text, surface);
       expect(surfaceAlpha, `${name}: panel is see-through`).toBeGreaterThan(
