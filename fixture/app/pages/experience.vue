@@ -1,4 +1,7 @@
 <script setup lang="ts">
+  import { useQueryClient } from '@tanstack/vue-query';
+  import { fetchDemoStyle } from '~/utils/api/basemap';
+  import { fetchFieldGrid, fetchFieldIndex } from '~/utils/api/fields';
   import { GlobeExperience } from '@geolith/globe';
   import type { GlobeLayer, GlobeModel } from '@geolith/globe';
   import type { StyleSpecification } from 'maplibre-gl';
@@ -79,16 +82,18 @@
     gridUrl: (model: string, field: string, run: string, day: string) =>
       `/data/fields/${model}/${field}/${run}/${day}`,
   };
-  const fetchJson = async (url: string): Promise<unknown> => {
-    const r = await fetch(url);
-    if (!r.ok) throw Object.assign(new Error(url), { status: r.status });
-    return r.json();
-  };
-  const fetchBytes = async (url: string): Promise<Uint8Array> => {
-    const r = await fetch(url);
-    if (!r.ok) throw Object.assign(new Error(url), { status: r.status });
-    return new Uint8Array(await r.arrayBuffer());
-  };
+  const queryClient = useQueryClient();
+  const fetchJson = (url: string): Promise<unknown> =>
+    queryClient.fetchQuery({
+      queryKey: ['fields', 'index', url],
+      queryFn: () => fetchFieldIndex(url),
+    });
+  const fetchBytes = (url: string): Promise<Uint8Array> =>
+    queryClient.fetchQuery({
+      queryKey: ['fields', 'grid', url],
+      queryFn: () => fetchFieldGrid(url),
+      staleTime: Infinity,
+    });
 
   const GROUND = { light: '#e9ece8', dark: '#10181d' } as const;
   const bare = (): StyleSpecification => ({
@@ -113,9 +118,11 @@
   const style = shallowRef<StyleSpecification>(bare());
   onMounted(async () => {
     if (route.query.basemap !== 'demo') return;
-    const base = (await (
-      await fetch('https://demotiles.maplibre.org/style.json')
-    ).json()) as StyleSpecification;
+    const base = await queryClient.fetchQuery({
+      queryKey: ['basemap', 'demo-style'],
+      queryFn: () =>
+        fetchDemoStyle('https://demotiles.maplibre.org/style.json'),
+    });
     const dark = scheme.value === 'dark';
     style.value = {
       ...base,

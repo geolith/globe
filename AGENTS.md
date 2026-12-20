@@ -78,6 +78,22 @@ GPG-signed, `Signed-off-by` added by the commit-msg hook. Branch
    (legacy filters, `format` text-fields): a synthetic style passed while the live globes were
    blank (0.2.9, rolled back by the deploy gate).
 
+## TanStack stack (the demo app)
+
+- **The published package (`src/`) declares and imports no `@tanstack/*` package.** The host
+  owns fetching: `GlobeExperience` and `GlobeCanvas` take `fetchJson` and `fetchBytes`, and
+  the reader, matching and model live in the host. A runtime dependency added for the
+  fixture's sake is a defect (`tests/tanstack-stack.test.ts`).
+- **The demo app (`fixture/`) carries the stack.** `@tanstack/vue-query` reads its field
+  indexes, grid bytes and demo basemap style through typed fetchers in
+  `fixture/app/utils/api/` (the one place `fetch` is called; no `useFetch`, `useLazyFetch`
+  or `useAsyncData` anywhere). Its one form, the model picker, is `@tanstack/vue-form` in
+  `fixture/app/composables/use-model-form.ts` on the vendored `Field` parts, with its Zod
+  schema in `fixture/app/types/forms/model.ts` (`fixture/app/components/ModelPicker.vue`).
+- The fixture has no run-time table, long list (past 100 rows), chart or CRUD collection:
+  TanStack Table, Virtual, Charts and DB are not installed. `tests/tanstack-stack.test.ts`
+  fails on the first one placed outside its named layer.
+
 <!-- house:js:start v=c69742f014fc20e4c3fff131450d14b418a043ddc687531f3ddc66e0823d9181 -->
 
 # House rules — JavaScript / TypeScript / Nuxt repos
