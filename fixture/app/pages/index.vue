@@ -135,13 +135,23 @@
         :data-globe-status="consoleStatus"
         :data-globe-mounts="consoleMounts"
         :data-globe-error="consoleError ?? ''"
-        :style="{ height: `${consolePane}px`, width: '640px' }"
+        :style="{
+          height: `${consolePane}px`,
+          width: '100%',
+          maxWidth: '640px',
+        }"
       />
     </section>
 
     <section id="component-shape">
       <p>component shape</p>
-      <div :style="{ height: `${componentPane}px`, width: '640px' }">
+      <div
+        :style="{
+          height: `${componentPane}px`,
+          width: '100%',
+          maxWidth: '640px',
+        }"
+      >
         <GlobeCanvas
           :layers="LAYERS"
           :data-source="SOURCE"
