@@ -16,6 +16,10 @@ peerDependencyRules:
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@^8.4.4001
   vite-plus: ^1.11.1
+  # Devtools, development only: the unified panel and one plugin per library.
+  # 0.x/1.x of the devtools move with their library, so they are exact or tight.
+  '@tanstack/vue-devtools': '0.2.31'
+  '@tanstack/vue-query-devtools': '^6.4.12'
 
 minimumReleaseAgeExclude:
   - '@geoql/v-maplibre@4.0.2 || 4.1.0 || 4.2.1 || 4.3.0 || 4.3.1'
