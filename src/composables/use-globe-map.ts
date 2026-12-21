@@ -147,6 +147,7 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   // is false whenever any tile is in flight, which skipped every wire.
   let styleReady = false;
   let resize: ResizeObserver | null = null;
+  let mountFrame = 0;
 
   const scheme = (): GlobeScheme => toValue(input.scheme) ?? 'light';
   const look = (): GlobeLayers | null => toValue(input.look) ?? null;
@@ -357,10 +358,15 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     const host = input.host.value;
     if (!host) return;
     resize = new ResizeObserver(() => {
-      if (map.value !== null) return;
+      if (map.value !== null || mountFrame !== 0) return;
       const rect = host.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
-      void mount();
+      // Mounting fills the host, which resizes it again: mount outside the
+      // observer callback, once, or WebKit logs a ResizeObserver loop.
+      mountFrame = requestAnimationFrame(() => {
+        mountFrame = 0;
+        void mount();
+      });
     });
     resize.observe(host);
   };
@@ -601,6 +607,8 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     error.value = null;
     resize?.disconnect();
     resize = null;
+    if (mountFrame !== 0) cancelAnimationFrame(mountFrame);
+    mountFrame = 0;
     stopRotation();
     unbindDistricts?.();
     unbindDistricts = null;
