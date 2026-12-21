@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-// On a phone an open area is the sheet's whole state: the host's title, no
-// layer controls, no time, no legend above it, and one close that closes the
-// area (the address-owning host hears `close`). A desktop keeps its panel.
-test('a phone sheet shows the area alone, with one close', async ({
+// On a phone an open area adds its detail on top of the sheet; the topic
+// tabs, the day control and the legend stay (owner on his iPhone, 10 Dec 2026:
+// with a district open, Wind left the sheet with a lone "Close" and no way back
+// to another topic; tests/sheet-parts.test.ts guards the same rule). The area's
+// title replaces the host's, and one close closes the area (the address-owning
+// host hears `close`). A desktop keeps its panel.
+test('a phone sheet keeps the topic choices under an open area, with one close', async ({
   page,
 }, info) => {
   test.skip(info.project.name !== 'webkit-393', 'phone layout');
@@ -19,9 +22,9 @@ test('a phone sheet shows the area alone, with one close', async ({
     'Nashik, Maharashtra',
   );
   await expect(sheet.locator('.v-map-panel-title')).toHaveCount(0);
-  await expect(sheet.locator('.globe-shell-controls')).toHaveCount(0);
-  await expect(sheet.locator('.globe-shell-time')).toHaveCount(0);
-  await expect(sheet.locator('.globe-shell-sheet-legend')).toHaveCount(0);
+  await expect(sheet.locator('.globe-shell-controls')).toHaveCount(1);
+  await expect(sheet.locator('.globe-shell-time')).toHaveCount(1);
+  await expect(sheet.locator('.globe-shell-sheet-legend')).toHaveCount(1);
   // The sheet's own close (its head) closes the area; the host adds none.
   const close = sheet.locator('.v-map-panel-header .v-map-panel-close');
   await expect(close).toHaveCount(1);
