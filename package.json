@@ -74,7 +74,7 @@
     "unplugin-vue": "^8.0.1",
     "vite-plus": "catalog:",
     "vue": "^3.5.48",
-    "vue-tsc": "^3.4.3"
+    "vue-tsc": "^3.4.4"
   },
   "peerDependencies": {
     "@geoql/maplibre-gl-weather": "^0.2.3",

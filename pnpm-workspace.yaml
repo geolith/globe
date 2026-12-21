@@ -30,6 +30,12 @@ minimumReleaseAgeExclude:
   - nuxt@5.0.0-alpha.0
   - h3@2.1.2
   - srvx@1.0.11
+  - '@volar/language-core@2.4.35'
+  - '@volar/language-service@2.4.35'
+  - '@volar/source-map@2.4.35'
+  - '@volar/typescript@2.4.35'
+  - '@vue/language-core@3.4.4'
+  - vue-tsc@3.4.4
 
 allowBuilds:
   esbuild: true
