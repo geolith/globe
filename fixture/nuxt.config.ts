@@ -10,6 +10,12 @@ export default defineNuxtConfig({
     head: { title: 'globe fixture' },
   },
   vite: {
+    // The hydration guard builds with HYDRATION_DETAILS=1 so Vue names the
+    // mismatching node; a deploy never sets it.
+    define:
+      process.env.HYDRATION_DETAILS === '1'
+        ? { __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'true' }
+        : {},
     optimizeDeps: { include: ['maplibre-gl'] },
   },
 });
