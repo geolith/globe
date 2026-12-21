@@ -143,6 +143,27 @@ describe('the demo app (fixture) uses the stack', () => {
     expect(bad).toEqual([]);
   });
 
+  // The published package keeps its own Escape listener (src/ imports no
+  // TanStack), so the shortcut guard is scoped to the demo app, where the host
+  // stack is allowed. A hand-written debounce/throttle is never allowed.
+  it('keeps shortcuts and timing helpers out of the demo app', () => {
+    const bad = fixtureFiles
+      .filter((path) => {
+        const text = readFileSync(path, 'utf8');
+        return (
+          /addEventListener\(\s*['"]key(?:down|up)['"]/.test(text) ||
+          /\b(?:useDebounceFn|useThrottleFn|useMagicKeys|onKeyStroke|useKeyModifier)\s*\(/.test(
+            text,
+          ) ||
+          /\b(?:function|const|let)\s+(?:debounce|throttle|throttleLatest)\b/.test(
+            text,
+          )
+        );
+      })
+      .map(relative);
+    expect(bad).toEqual([]);
+  });
+
   it('names no TanStack Table, Virtual or Charts value outside its layer (none used today)', () => {
     const bad = all
       .filter((path) =>
