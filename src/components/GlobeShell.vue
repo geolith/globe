@@ -338,15 +338,32 @@
       return el ? [[el, name] as const] : [];
     });
     const set = (): void => {
-      for (const [el, name] of els)
-        host.value?.style.setProperty(
-          name,
-          `${Math.ceil(el.getBoundingClientRect().height)}px`,
-        );
+      for (const [el, name] of els) {
+        const px = `${Math.ceil(el.getBoundingClientRect().height)}px`;
+        // Writing the same value again would resize nothing but still wake the
+        // observer on some engines: skip it.
+        if (host.value?.style.getPropertyValue(name) === px) continue;
+        host.value?.style.setProperty(name, px);
+      }
     };
-    corner = new ResizeObserver(set);
+    // The write moves the panel, which can resize the controls it measures.
+    // Writing inside the observer callback is therefore a self-observing loop
+    // (the "ResizeObserver loop completed with undelivered notifications"
+    // notice). The write runs in the next frame instead, once per frame.
+    let frame = 0;
+    const schedule = (): void => {
+      if (frame !== 0) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        set();
+      });
+    };
+    corner = new ResizeObserver(schedule);
     for (const [el] of els) corner.observe(el);
     set();
+    onBeforeUnmount(() => {
+      if (frame !== 0) cancelAnimationFrame(frame);
+    });
   };
   onBeforeUnmount(() => corner?.disconnect());
   // The credit (OSMF Attribution Guidelines): open on load so nobody has to
