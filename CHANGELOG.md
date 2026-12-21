@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.21](https://github.com/geolith/globe/compare/v0.3.20...v0.3.21) (2026-12-21)
+
+
+### Bug Fixes
+
+* **shell:** keep the credit pill thin and the sheet's topic choices ([5013be4](https://github.com/geolith/globe/commit/5013be4b0f5333a8d949e240dfd59c5159353c05))
+
+
+### Documentation
+
+* state the leak guard and its closed allowlist ([67ab093](https://github.com/geolith/globe/commit/67ab093c56193f009f493db40e061dca2114bc78))
+
+
+### Miscellaneous
+
+* **deps:** vue-tsc on its latest release ([9e00f07](https://github.com/geolith/globe/commit/9e00f07739d776e6b1cd384b6ce55ff6f9329f13))
+
 ## [0.3.20](https://github.com/geolith/globe/compare/v0.3.19...v0.3.20) (2026-12-20)
 
 
