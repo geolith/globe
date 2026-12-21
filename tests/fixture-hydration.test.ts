@@ -3,6 +3,7 @@
 // and loads the page in Chromium, light and dark. Any console message
 // containing "Hydration" fails it.
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { get } from 'node:http';
 import { chromium } from '@playwright/test';
 import { expect, test } from 'vite-plus/test';
@@ -34,7 +35,11 @@ async function ready(url: string, tries = 240): Promise<void> {
   return ready(url, tries - 1);
 }
 
-test(
+// A machine without the browser (the CI runner, unless it installs one) skips:
+// the guard enforces wherever Playwright can launch.
+const hasBrowser = existsSync(chromium.executablePath());
+
+test.skipIf(!hasBrowser)(
   'the fixture build hydrates without a mismatch',
   { timeout: 900_000 },
   async () => {
