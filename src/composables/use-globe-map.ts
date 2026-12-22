@@ -39,6 +39,7 @@ import type { DistrictLayerIds, GlobeScheme } from '../utils/districts';
 import { beforeFirstOf } from '../utils/layer-order';
 import { englishLabels } from '../utils/labels';
 import { sameStyle } from '../utils/same-style';
+import { isOnEarth } from '../utils/readout-place';
 
 export type { DistrictSource } from '../types';
 
@@ -377,6 +378,11 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     const touch = globalThis.matchMedia?.('(hover: none)').matches ?? false;
     // A phone has no hover: a tap is the reading, kept until the next one.
     instance.on(touch ? 'click' : 'mousemove', (event: MapMouseEvent) => {
+      // Past the rim MapLibre answers with the rim's place: no value there.
+      if (!touch && !isOnEarth(event.point, instance.project(event.lngLat))) {
+        report(null);
+        return;
+      }
       report({
         lon: event.lngLat.lng,
         lat: event.lngLat.lat,
