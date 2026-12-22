@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.23](https://github.com/geolith/globe/compare/v0.3.22...v0.3.23) (2026-12-22)
+
+
+### Bug Fixes
+
+* **globe:** keep an area asked for before its districts are on the map ([196814d](https://github.com/geolith/globe/commit/196814d3f64bd502766cc538f3373072194679b6))
+
 ## [0.3.22](https://github.com/geolith/globe/compare/v0.3.21...v0.3.22) (2026-12-22)
 
 
