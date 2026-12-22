@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.22](https://github.com/geolith/globe/compare/v0.3.21...v0.3.22) (2026-12-22)
+
+
+### Features
+
+* **fixture:** mount TanStack devtools in development only ([42579f2](https://github.com/geolith/globe/commit/42579f27379eaf9d3ce7a7fe555b21ce0839d21e))
+
+
+### Bug Fixes
+
+* **fixture:** no devtools node in production ([c7d33a2](https://github.com/geolith/globe/commit/c7d33a297929c980366bd1ddfd76d0e3b358e933))
+* **globe:** mount the map outside the ResizeObserver callback ([f827763](https://github.com/geolith/globe/commit/f8277630c7d4134561f56cfbf55d54ae7b7036e1))
+* **globe:** write the corner offsets in the next frame, not in the observer ([332a253](https://github.com/geolith/globe/commit/332a25343ede7a799cac8e53edb32cebc222e1a1))
+* **shell:** the value under the pointer is a chip, and only on the Earth ([06843ed](https://github.com/geolith/globe/commit/06843ed983d7ffef9a50229aca10466855d88e9e))
+* **workbench:** equal day columns with values of four characters or fewer ([fa47b49](https://github.com/geolith/globe/commit/fa47b4964aca584a8a2fcf2925b7d2c187129df7))
+* **workbench:** one whole eye and one crossed eye in the layer list ([b4838d9](https://github.com/geolith/globe/commit/b4838d9bd2c1e736b3bae637fc79d5cced37be43))
+
 ## [0.3.21](https://github.com/geolith/globe/compare/v0.3.20...v0.3.21) (2026-12-21)
 
 
