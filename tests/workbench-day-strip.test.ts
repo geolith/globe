@@ -33,6 +33,41 @@ describe('WorkbenchDayStrip', () => {
     expect(bars[2]?.attributes('style')).toContain('height: 0%');
   });
 
+  it('writes every value in four characters or fewer, whatever the host sent', () => {
+    // The host's `short` is long on purpose: the strip must not draw it.
+    const wide = (date: string, value: number): DayValue => ({
+      date,
+      value,
+      short: String(value),
+      weekday: 'Mon',
+      label: date,
+    });
+    const wrapper = mount(DayStrip, {
+      props: {
+        days: [
+          wide('2026-12-07', 0.0),
+          wide('2026-12-08', 2.4555),
+          wide('2026-12-09', 55.3),
+          wide('2026-12-10', 120.75),
+          wide('2026-12-11', 1000),
+        ],
+        unit: 'mm',
+        marked: null,
+        label: 'Rain',
+      },
+    });
+    expect(wrapper.findAll('.wb-strip-value').map((v) => v.text())).toEqual([
+      '0',
+      '2.5',
+      '55',
+      '121',
+      '1000',
+    ]);
+    expect(wrapper.findAll('li')[1]?.attributes('aria-label')).toBe(
+      '2026-12-08: 2.5 mm',
+    );
+  });
+
   it('marks the given day for sight and for screen readers', () => {
     const wrapper = mount(DayStrip, {
       props: { days: WEEK, unit: 'mm', marked: '2026-12-08', label: 'Rain' },
