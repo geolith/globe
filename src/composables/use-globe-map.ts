@@ -138,6 +138,8 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
   let fieldKey = '';
   let particles: WindParticleLayer | null = null;
   let districtIds: DistrictLayerIds | null = null;
+  /** An area asked for before the map or its districts were ready. */
+  let pendingFocus: { areaId: string; cover: Cover } | null = null;
   let districtKey = '';
   let districtCountry = '';
   let unbindDistricts: (() => void) | null = null;
@@ -347,6 +349,7 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
       console.error('globe layers', cause);
     }
     readLayers(instance);
+    runPendingFocus();
   };
 
   /**
@@ -623,6 +626,7 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     districtIds = null;
     districtKey = '';
     districtCountry = '';
+    pendingFocus = null;
     if (!adopted) map.value?.remove();
     map.value = null;
   };
@@ -670,9 +674,20 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
    * tiles are not loaded yet is focused when they arrive.
    */
   const focusArea = (areaId: string, cover: Cover): void => {
+    // A link that names an area can ask before the map exists or before its
+    // district source is on it (a slow style, a late country list): the ask is
+    // kept, and `wire()` runs it the moment the districts are there.
+    pendingFocus = { areaId, cover };
+    runPendingFocus();
+  };
+
+  function runPendingFocus(): void {
     const instance = map.value;
     const ids = districtIds;
-    if (!instance || ids === null) return;
+    const ask = pendingFocus;
+    if (!ask || !instance || ids === null) return;
+    pendingFocus = null;
+    const { areaId, cover } = ask;
     if (focusTry) instance.off('idle', focusTry);
     focusTry = null;
     markChosen(instance, ids.sourceId, areaId);
@@ -726,10 +741,11 @@ export function useGlobeMap(input: UseGlobeMapInput): GlobeMap {
     };
     focusTry = retry;
     instance.on('idle', retry);
-  };
+  }
 
   /** Unmarks the area and goes back to the view before it. */
   const releaseArea = (): void => {
+    pendingFocus = null;
     const instance = map.value;
     if (!instance) return;
     if (focusTry) instance.off('idle', focusTry);
