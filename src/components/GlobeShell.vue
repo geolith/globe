@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue';
   import { sameStyle } from '../utils/same-style';
+  import { readoutPlace } from '../utils/readout-place';
   import { sheetParts } from '../utils/sheet';
   import {
     VControlLegend,
@@ -128,6 +129,17 @@
     { immediate: true },
   );
   const point = ref<GlobePoint | null>(null);
+  // Where the hover chip goes, and which side of the pointer it opens on. The
+  // room is the map's own box, not the shell's (a phone's dock and a desktop's
+  // panel row are part of the shell, not of the map the pointer is on).
+  const chip = computed(() => {
+    const box =
+      host.value?.querySelector<HTMLElement>('.maplibregl-map') ?? host.value;
+    return readoutPlace(
+      { x: point.value?.x ?? 0, y: point.value?.y ?? 0 },
+      { width: box?.clientWidth ?? 0, height: box?.clientHeight ?? 0 },
+    );
+  });
   const selected = ref<string | null>(null);
   const panelOpen = ref<boolean | undefined>(undefined);
   // The library panel's breakpoint (768 px): below it the panel is a bottom
@@ -646,10 +658,8 @@
     <GlobeReadout
       v-if="hoverChip && reading && point && point.x !== undefined"
       class="globe-shell-readout"
-      :style="{
-        left: `${(point.x ?? 0) + 14}px`,
-        top: `${(point.y ?? 0) + 14}px`,
-      }"
+      :class="{ 'is-flip-x': chip.flipX, 'is-flip-y': chip.flipY }"
+      :style="{ left: `${chip.left}px`, top: `${chip.top}px` }"
       :value="reading.value"
       :low="globe.layer.value?.lowField ? reading.low : undefined"
       :unit="reading.unit"

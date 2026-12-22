@@ -312,18 +312,25 @@
   font-size: 0.75rem;
   color: var(--_muted);
 }
+/* Equal columns, each at least as wide as four mono digits (2rem = 32 px; four
+   characters at 11 px are 27 px): the days share the width while they fit and
+   the strip scrolls sideways when they do not, so a value never overlaps its
+   neighbour (owner, 22 Dec 2026). */
 .wb-strip-days {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   grid-auto-flow: column;
+  grid-auto-columns: minmax(2rem, 1fr);
   gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 .wb-strip-day {
   display: grid;
   justify-items: center;
+  min-width: 0;
   gap: 0.125rem;
   padding: 0.25rem 0;
   border: 1px solid transparent;
@@ -344,6 +351,9 @@
   background: var(--_accent);
 }
 .wb-strip-value {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
