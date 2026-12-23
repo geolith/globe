@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.24](https://github.com/geolith/globe/compare/v0.3.23...v0.3.24) (2026-12-23)
+
+
+### Bug Fixes
+
+* **shell:** keep the phone drawer's handle in the middle ([7ebc7c5](https://github.com/geolith/globe/commit/7ebc7c5e5f8a132f2c54d0950c20e2420622cf76))
+
+
+### Miscellaneous
+
+* **deps:** maplibre-gl-weather 0.2.5 ([5354b58](https://github.com/geolith/globe/commit/5354b58a811f527607c181b3121f52efb638eeff))
+
 ## [0.3.23](https://github.com/geolith/globe/compare/v0.3.22...v0.3.23) (2026-12-22)
 
 
