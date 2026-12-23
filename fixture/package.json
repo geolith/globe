@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@geolith/globe": "workspace:*",
-    "@geoql/maplibre-gl-weather": "^0.2.4",
+    "@geoql/maplibre-gl-weather": "^0.2.5",
     "@tanstack/vue-form": "^1.33.6",
     "@tanstack/vue-query": "^5.108.7",
     "@vueuse/core": "^15.1.0",
