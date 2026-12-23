@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.25](https://github.com/geolith/globe/compare/v0.3.24...v0.3.25) (2026-12-23)
+
+
+### Bug Fixes
+
+* **shell:** give the map credit links a 44 px touch area on a phone ([6ce66cf](https://github.com/geolith/globe/commit/6ce66cf0fc1af202efa83ae3dd651b966aec94f5))
+
 ## [0.3.24](https://github.com/geolith/globe/compare/v0.3.23...v0.3.24) (2026-12-23)
 
 
