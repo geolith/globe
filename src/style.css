@@ -1140,9 +1140,12 @@
   outline: 2px solid var(--_accent);
   outline-offset: 2px;
 }
-/* The peek row's own actions, over its right end (see GlobeShell). */
-.globe-shell .v-map-panel-peek {
-  padding-right: 9.5rem;
+/* The peek row's own actions sit over its right end (see GlobeShell), so its
+   text stops before them. That room belongs to the row, never to the whole
+   bar: the handle centres itself in the bar, and stood 68 px left of the
+   middle while the bar held the room (the owner, 23 Dec 2026). */
+.globe-shell .v-map-panel-peek-row {
+  padding-right: 8.5rem;
 }
 .globe-peek-actions {
   position: absolute;
