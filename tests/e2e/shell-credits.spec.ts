@@ -165,6 +165,8 @@ for (const scheme of ['light', 'dark'] as const)
       test.skip(!isMobile, 'the peek row is a phone row');
       await page.setViewportSize({ width: 393, height });
       await open(page, scheme);
+      // The day and play buttons come with the days, after the globe is ready.
+      await page.locator('[data-globe-peek-actions]').waitFor();
       const row = await page.evaluate(() => {
         const centre = (q: string) => {
           const e = document.querySelector(q);
@@ -209,3 +211,37 @@ for (const scheme of ['light', 'dark'] as const)
       expect(Math.abs(row.below)).toBeLessThanOrEqual(1);
     });
   }
+
+for (const width of [393, 430]) {
+  test(`the drawer's handle is in the middle, closed and open (${width} px)`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'the drawer is a phone part');
+    await page.setViewportSize({ width, height: 852 });
+    await open(page, 'light');
+    // The day and play buttons come with the days, after the globe is ready.
+    await page.locator('[data-globe-peek-actions]').waitFor();
+    /** How far the middle of a handle stands from the middle of the screen. */
+    const off = (drawer: string) =>
+      page.locator(`${drawer} .v-map-panel-handle`).evaluate((handle) => {
+        const box = handle.getBoundingClientRect();
+        return Math.abs(
+          box.left + box.width / 2 - document.documentElement.clientWidth / 2,
+        );
+      });
+    // The row's text stops before the day and play buttons.
+    const room = await page.evaluate(() => {
+      const box = (query: string) =>
+        document.querySelector(query)!.getBoundingClientRect();
+      return (
+        box('[data-globe-peek-actions]').left - box('.globe-peek-topic').right
+      );
+    });
+    expect(room).toBeGreaterThanOrEqual(0);
+    expect(await off('.v-map-panel-peek')).toBeLessThanOrEqual(0.5);
+    await page.locator('.v-map-panel-peek .v-map-panel-handle').click();
+    await page.locator('.v-map-panel.is-sheet').waitFor();
+    expect(await off('.v-map-panel.is-sheet')).toBeLessThanOrEqual(0.5);
+  });
+}
