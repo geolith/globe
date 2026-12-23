@@ -1475,6 +1475,23 @@
   text-decoration: underline;
   pointer-events: auto;
 }
+/* A finger: the links keep their look and take a 44 px touch area, a clear box
+   that grows 20 px up over the map (the legend strip lies right under the
+   line, so nothing grows down) and 4 px past the text to each side. The sides
+   stay inside the pill's own 8 px padding, so the area reaches neither the
+   scale nor the (i)'s own 44 px area. A mouse and the wide layout are
+   unchanged. The credit text still comes from the tile archive's
+   `attribution`; this rule only draws. */
+@media (pointer: coarse) {
+  .globe-shell .maplibregl-ctrl-attrib-inner a {
+    position: relative;
+  }
+  .globe-shell .maplibregl-ctrl-attrib-inner a::after {
+    content: '';
+    position: absolute;
+    inset: -1.25rem -0.25rem 0;
+  }
+}
 /* MapLibre tints the open control's button (rgba(0 0 0 / 0.05)) with a
    stronger selector: no tint, no box around the (i) in any state. */
 .globe-shell
