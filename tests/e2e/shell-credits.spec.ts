@@ -136,6 +136,109 @@ for (const scheme of ['light', 'dark'] as const)
     });
   }
 
+// A finger: each link of the credit line has a 44 px touch area, over no other
+// control; a mouse and the wide layout keep the plain 26 px links. The area is a
+// pseudo-element, so it is probed by hit test, not by a box.
+for (const [width, height] of [
+  [402, 874],
+  [360, 640],
+] as const)
+  test(`the credit links take a 44 px touch (${width}x${height})`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'a finger is a phone');
+    await page.setViewportSize({ width, height });
+    await open(page, 'light');
+    await expect(inner(page)).toBeVisible();
+    const found = await page.evaluate(() => {
+      const others = [
+        '.globe-legend-strip',
+        '.v-map-panel-peek',
+        '.v-legend-control',
+        '.maplibregl-ctrl-group',
+        '.maplibregl-ctrl-scale',
+        '.maplibregl-ctrl-attrib-button',
+      ]
+        .flatMap((q) => [...document.querySelectorAll(q)])
+        .filter((el) => (el as HTMLElement).offsetParent !== null)
+        .map((el) => el.getBoundingClientRect());
+      return [
+        ...document.querySelectorAll('.maplibregl-ctrl-attrib-inner a'),
+      ].map((a) => {
+        const r = a.getBoundingClientRect();
+        const cx = r.x + r.width / 2;
+        const cy = r.y + r.height / 2;
+        // The run of 1 px steps, from the link's centre outwards, that still
+        // answers to this link: the touch area, found by hit test.
+        const run = (dx: number, dy: number) => {
+          let n = 0;
+          while (
+            n < 60 &&
+            document.elementFromPoint(cx + dx * (n + 1), cy + dy * (n + 1)) ===
+              a
+          )
+            n += 1;
+          return n;
+        };
+        const area = {
+          left: cx - run(-1, 0),
+          right: cx + run(1, 0),
+          top: cy - run(0, -1),
+          bottom: cy + run(0, 1),
+        };
+        const over = others.filter(
+          (b) =>
+            area.left < b.right &&
+            b.left < area.right &&
+            area.top < b.bottom &&
+            b.top < area.bottom,
+        ).length;
+        return {
+          text: a.textContent,
+          h: r.height,
+          areaW: area.right - area.left,
+          areaH: area.bottom - area.top,
+          over,
+          inView:
+            area.left >= 0 &&
+            area.right <= innerWidth &&
+            area.top >= 0 &&
+            area.bottom <= innerHeight,
+        };
+      });
+    });
+    expect(found.length).toBe(2);
+    for (const l of found) {
+      expect(l.areaW, l.text ?? '').toBeGreaterThanOrEqual(44);
+      expect(l.areaH, l.text ?? '').toBeGreaterThanOrEqual(44);
+      expect(l.over, `${l.text} covers no other control`).toBe(0);
+      expect(l.inView, `${l.text} stays in the window`).toBe(true);
+    }
+  });
+
+test('a mouse and the wide layout keep the plain credit links', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a finger gets the touch area');
+  await open(page, 'light');
+  await expect(inner(page)).toBeVisible();
+  const links = await page.evaluate(() =>
+    [...document.querySelectorAll('.maplibregl-ctrl-attrib-inner a')].map(
+      (a) => ({
+        h: a.getBoundingClientRect().height,
+        after: getComputedStyle(a, '::after').content,
+      }),
+    ),
+  );
+  expect(links.length).toBe(2);
+  for (const l of links) {
+    expect(l.h).toBeLessThanOrEqual(28);
+    expect(l.after).toBe('none');
+  }
+});
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`a drag on the map collapses the credit at once (${scheme})`, async ({
     page,
