@@ -1621,6 +1621,23 @@
   /* 8 px from the outer edge: the sheet's 1 px top border counts. */
   padding: calc(0.5rem - 1px) 0 0.5rem;
 }
+/* The handle looks as before; a finger gets 44 px (24 Dec 2026). The extra
+   height lies over the title row, which holds only words there, and stops
+   short of the close button. */
+.globe-shell .v-map-panel.is-sheet .v-map-panel-handle-button {
+  position: relative;
+}
+/* The z-index is on the area alone: on the button it would draw the bar over
+   the sticky title row while the sheet scrolls. */
+.globe-shell .v-map-panel.is-sheet .v-map-panel-handle-button::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 3.75rem;
+  height: 2.75rem;
+}
 .globe-shell .v-map-panel.is-sheet .v-map-panel-header {
   box-sizing: border-box;
   min-height: var(--control-height, 2.75rem);
