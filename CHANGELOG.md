@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.26](https://github.com/geolith/globe/compare/v0.3.25...v0.3.26) (2026-12-24)
+
+
+### Bug Fixes
+
+* bump lint-staged from 17.7.0 to 17.7.1 in the npm group ([405408b](https://github.com/geolith/globe/commit/405408b965c3596e63320d62cd71c4ffbdff26c9))
+* **globe:** topic names stay short, and the fixture model select follows the theme ([2ebcde7](https://github.com/geolith/globe/commit/2ebcde7800bea7d6b104cd44d9bc96b83edb00f0))
+* **globe:** workbench and globe controls read the brand control tokens ([8d0cf73](https://github.com/geolith/globe/commit/8d0cf730e0506ab5012bfad8165fac081b4c0e15))
+
+
+### Miscellaneous
+
+* **deps:** @tanstack/vue-virtual 3.14.4, and one virtual-core copy ([58b76ac](https://github.com/geolith/globe/commit/58b76ac0332e1147bca085cbd6e53f483282ba35))
+* **deps:** ignore TypeScript major updates ([120589c](https://github.com/geolith/globe/commit/120589c7ea9c5d94d45593587bb640a4593cb4c6))
+
 ## [0.3.25](https://github.com/geolith/globe/compare/v0.3.24...v0.3.25) (2026-12-23)
 
 
