@@ -5,6 +5,10 @@ overrides:
   # Keep `vite` (peer/type-only in this workspace) on the same instance as Vite+
   # so there is never a split Vite copy.
   vite@*: 'catalog:'
+  # One vue-virtual (the console's version, 3.14.4): reka-ui asked 3.14.3,
+  # which brought virtual-core 3.22.1 beside the 3.22.2 that solid-virtual
+  # uses.
+  '@tanstack/vue-virtual': 3.14.4
 
 peerDependencyRules:
   allowedVersions:
