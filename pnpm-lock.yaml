@@ -195,6 +195,7 @@ catalogs:
 
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@^8.4.4001
+  '@tanstack/vue-virtual': 3.14.4
 
 importers:
 
@@ -1291,9 +1292,6 @@ packages:
   '@tanstack/store@0.11.3':
     resolution: {integrity: sha512-/Mt3h2Qe67HmRMc5SJ+8jM2Fp7O4fBbwOlS0ujUvx34KgAvkvdLSHrJatv0PJG5fbvlDsACTawMMY4ptCpVI8w==}
 
-  '@tanstack/virtual-core@3.22.1':
-    resolution: {integrity: sha512-2J0eSn/KcSCY9uhKQ9FjCKX3itD2U3rHDbI1cJt6c+0VmQI8Al1urfRsUsRlSS7KuFB4iKNdxg870nazEGUW8A==}
-
   '@tanstack/virtual-core@3.22.2':
     resolution: {integrity: sha512-z/4l0ofpCPSTQPOlKp7BEzCr0ojvKwjJ1RYadtgILUqhTM15hsRPJ5nCKCWRiphZzqT9tBJjBD+Ol81FgK+PCg==}
 
@@ -1330,8 +1328,8 @@ packages:
       '@vue/composition-api':
         optional: true
 
-  '@tanstack/vue-virtual@3.14.3':
-    resolution: {integrity: sha512-uZIXKU/LmfX6iZhpT0GCv5RRNzQo5ZcRNkEngGeJv+aGsdvRc6gfJs+p2Mrio9UbBiMLSNQX2qYpCC7xlB8LHQ==}
+  '@tanstack/vue-virtual@3.14.4':
+    resolution: {integrity: sha512-uXU2S/MEGXRSFmfybCgeRRFNDV77LaPqEcsIRadm2UyQ93efdn1aL4g5fVTj/dbim64l7cV51IBwRycP2eTPjA==}
     peerDependencies:
       vue: ^2.7.0 || ^3.0.0
 
@@ -4089,8 +4087,6 @@ snapshots:
 
   '@tanstack/store@0.11.3': {}
 
-  '@tanstack/virtual-core@3.22.1': {}
-
   '@tanstack/virtual-core@3.22.2': {}
 
   '@tanstack/vue-devtools@0.2.31(csstype@3.2.4)':
@@ -4129,9 +4125,9 @@ snapshots:
       vue: 3.5.48(typescript@6.0.3)
       vue-demi: 0.14.10(vue@3.5.48(typescript@6.0.3))
 
-  '@tanstack/vue-virtual@3.14.3(vue@3.5.48(typescript@6.0.3))':
+  '@tanstack/vue-virtual@3.14.4(vue@3.5.48(typescript@6.0.3))':
     dependencies:
-      '@tanstack/virtual-core': 3.22.1
+      '@tanstack/virtual-core': 3.22.2
       vue: 3.5.48(typescript@6.0.3)
 
   '@testing-library/dom@10.4.2':
@@ -5388,7 +5384,7 @@ snapshots:
       '@floating-ui/vue': 2.0.1(vue@3.5.48(typescript@6.0.3))
       '@internationalized/date': 3.12.4
       '@internationalized/number': 3.6.10
-      '@tanstack/vue-virtual': 3.14.3(vue@3.5.48(typescript@6.0.3))
+      '@tanstack/vue-virtual': 3.14.4(vue@3.5.48(typescript@6.0.3))
       '@vueuse/core': 14.4.0(vue@3.5.48(typescript@6.0.3))
       '@vueuse/shared': 14.4.0(vue@3.5.48(typescript@6.0.3))
       aria-hidden: 1.2.6
