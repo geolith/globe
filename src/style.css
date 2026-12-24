@@ -26,7 +26,7 @@
   );
   --_sunk: var(--globe-sunk, var(--muted, oklch(0.93 0.005 250)));
   --_radius: var(--globe-radius, var(--radius, 0px));
-  --_target: var(--globe-target, 2.75rem);
+  --_target: var(--globe-target, var(--control-height, 2.75rem));
   --_gap: 0.5rem;
   --_mono: var(
     --globe-mono,
@@ -45,7 +45,7 @@
 @media (hover: hover) and (pointer: fine) {
   .globe-exp,
   .globe-shell {
-    --_target: var(--globe-target, 2.25rem);
+    --_target: var(--globe-target, var(--control-height, 2.75rem));
   }
 }
 
@@ -139,8 +139,9 @@
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  font: inherit;
-  font-weight: 500;
+  font-family: var(--control-font, inherit);
+  font-size: var(--control-text, 0.875rem);
+  font-weight: var(--control-weight, 500);
   color: var(--_muted);
   background: transparent;
   border: 0;
@@ -176,15 +177,6 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.globe-seg-rest {
-  white-space: pre;
-}
-@container globe (max-width: 34rem) {
-  .globe-seg-rest {
-    display: none;
-  }
-}
-
 /* ─── Readout, notes ──────────────────────────────────────────────────── */
 /* On a phone they sit on the map's bottom edge, just above the dock: the map
    does not resize when a value appears. */
@@ -641,7 +633,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
+  min-height: var(--control-height, 2.75rem);
   padding: 0 0.875rem;
   background: var(--_solid);
   color: var(--_ink);
@@ -674,7 +666,7 @@
   box-shadow: 0 12px 32px oklch(0 0 0 / 0.28);
 }
 .globe-country-search {
-  min-height: 2.75rem;
+  min-height: var(--control-height, 2.75rem);
   padding: 0 0.75rem;
   background: transparent;
   color: var(--_ink);
@@ -693,7 +685,7 @@
   display: flex;
   justify-content: space-between;
   width: 100%;
-  min-height: 2.75rem;
+  min-height: var(--control-height, 2.75rem);
   align-items: center;
   padding: 0 0.75rem;
   background: none;
@@ -750,7 +742,7 @@
   /* The bar it draws stays 4 px; the target a thumb must hit is 44 px
      (Fitts's law). The negative block margins take the extra height out of
      the sheet's layout, so nothing below the grip moves. */
-  min-height: 2.75rem;
+  min-height: var(--control-height, 2.75rem);
   margin-block: -0.75rem;
   background: none;
   border: 0;
@@ -772,7 +764,7 @@
 }
 .globe-sheet-topic {
   flex: 1;
-  min-height: 2.75rem;
+  min-height: var(--control-height, 2.75rem);
   background: none;
   color: var(--_ink);
   border: 0;
@@ -874,7 +866,7 @@
   flex-direction: column;
   justify-content: center;
   gap: 0.125rem;
-  min-height: 2.75rem;
+  min-height: var(--control-height, 2.75rem);
   padding: 0.25rem 0.875rem;
   background: var(--_solid);
   color: var(--_ink);
@@ -979,11 +971,6 @@
   }
 }
 
-/* Immersive: topics are one word each ("Rain", "Temperature", "Wind"), always. */
-.globe-immersive .globe-seg-rest {
-  display: none;
-}
-
 /* ─── Shell: VMap is the stage ──────────────────────────────────────────── */
 .globe-shell {
   --_solid: var(--globe-solid, var(--card, oklch(0.97 0.004 100)));
@@ -993,7 +980,7 @@
   --_accent: var(--globe-accent, var(--primary, oklch(0.55 0.1 160)));
   /* Without this token the shell's segmented items fell back to their text
      height (18 px) instead of a target (audit 20 Dec 2026, F-24). */
-  --_target: var(--globe-target, 2.75rem);
+  --_target: var(--globe-target, var(--control-height, 2.75rem));
   --_gap: 0.75rem;
   --_peek: 4.5rem;
   position: relative;
@@ -1089,7 +1076,7 @@
 .globe-shell .v-map-panel-close,
 .globe-shell .v-map-panel-handle-button {
   min-width: 2.75rem;
-  min-height: 2.75rem;
+  min-height: var(--control-height, 2.75rem);
 }
 .globe-shell .v-map-panel-body {
   display: flex;
@@ -1118,7 +1105,7 @@
 .globe-peek-chip {
   box-sizing: border-box;
   min-width: 2.75rem;
-  min-height: 2.75rem;
+  min-height: var(--control-height, 2.75rem);
   padding: 0 0.5rem;
   border: 0;
   /* The active rule underneath, and the same weight on top, so the label
@@ -1159,7 +1146,7 @@
 }
 .globe-peek-day {
   min-width: 2.75rem;
-  min-height: 2.75rem;
+  min-height: var(--control-height, 2.75rem);
   padding: 0 0.625rem;
   border: 0;
   background: none;
@@ -1636,7 +1623,7 @@
 }
 .globe-shell .v-map-panel.is-sheet .v-map-panel-header {
   box-sizing: border-box;
-  min-height: 2.75rem;
+  min-height: var(--control-height, 2.75rem);
   padding: 0 1rem;
   align-items: center;
   /* The rule is drawn under the 44 px row (a shadow takes no height), so the

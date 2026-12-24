@@ -488,8 +488,21 @@
     margin-top: 0.5rem;
     font-size: 0.75rem;
   }
+  /* The model select follows the host theme (it was the browser's white
+     control in dark) and is the control height with the brand type. */
   .shell-model select {
-    min-height: 2.75rem;
+    min-height: var(--control-height, 2.75rem);
+    padding: 0 0.5rem 0 var(--control-padding, 1rem);
+    border: 1px solid var(--border, oklch(0.84 0.005 250));
+    border-radius: 0;
+    background-color: var(--card, oklch(0.985 0.003 100));
+    color: var(--foreground, oklch(0.22 0.012 250));
+    font-family: var(--control-font, inherit);
+    font-size: var(--control-text, 0.875rem);
+    font-weight: var(--control-weight, 500);
+  }
+  .exp-page.dark .shell-model select {
+    color-scheme: dark;
   }
   .demo-panel {
     padding: 1rem;

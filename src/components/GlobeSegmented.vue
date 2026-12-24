@@ -30,7 +30,6 @@
   };
 
   const first = (text: string): string => text.split(' ')[0] ?? text;
-  const rest = (text: string): string => text.slice(first(text).length);
 </script>
 
 <template>
@@ -50,12 +49,10 @@
       :title="item.label"
       :aria-label="item.label"
     >
-      <template v-if="compact"
-        >{{ first(item.label)
-        }}<span class="globe-seg-rest" data-globe-rest>{{
-          rest(item.label)
-        }}</span></template
-      >
+      <!-- Compact: the first word only, at every width (the panel's title
+           says Forecast; "Rain", "Temperature", "Wind" are enough and all
+           three fit at 1440). aria-label and title keep the full name. -->
+      <template v-if="compact">{{ first(item.label) }}</template>
       <template v-else>{{ item.label }}</template>
     </ToggleGroupItem>
   </ToggleGroupRoot>
