@@ -16,6 +16,14 @@ updates:
     schedule:
       interval: daily
       time: '00:00'
+    ignore:
+      # Vue/Nuxt toolchain stays on TypeScript 6.0.3: TypeScript 7.1.2 does
+      # not run it: vue-tsc 3.4.3 cannot start (no ./lib/tsc export,
+      # https://github.com/vuejs/language-tools/issues/6124), compileScript
+      # fails (https://github.com/vuejs/core/pull/15999), and the build lacks
+      # the classic TypeScript API. See AGENTS.md, Held-back dependencies.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     assignees: [vinayakkulkarni]
     commit-message:
       prefix: fix
