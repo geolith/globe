@@ -177,15 +177,6 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.globe-seg-rest {
-  white-space: pre;
-}
-@container globe (max-width: 34rem) {
-  .globe-seg-rest {
-    display: none;
-  }
-}
-
 /* ─── Readout, notes ──────────────────────────────────────────────────── */
 /* On a phone they sit on the map's bottom edge, just above the dock: the map
    does not resize when a value appears. */
@@ -978,11 +969,6 @@
     inset: auto auto 5.25rem var(--_gap);
     width: 20rem;
   }
-}
-
-/* Immersive: topics are one word each ("Rain", "Temperature", "Wind"), always. */
-.globe-immersive .globe-seg-rest {
-  display: none;
 }
 
 /* ─── Shell: VMap is the stage ──────────────────────────────────────────── */
