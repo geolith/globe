@@ -209,7 +209,7 @@ importers:
         version: 21.3.0
       '@geoql/maplibre-gl-weather':
         specifier: ^0.2.5
-        version: 0.2.5(maplibre-gl@6.23.0)
+        version: 0.2.5(maplibre-gl@6.23.1)
       '@geoql/v-maplibre':
         specifier: ^4.4.0
         version: 4.4.0(vue@3.5.48(typescript@6.0.3))
@@ -242,7 +242,7 @@ importers:
         version: 17.7.1
       maplibre-gl:
         specifier: ^6.23.0
-        version: 6.23.0
+        version: 6.23.1
       reka-ui:
         specifier: ^2.12.0
         version: 2.12.0(vue@3.5.48(typescript@6.0.3))
@@ -269,7 +269,7 @@ importers:
         version: link:..
       '@geoql/maplibre-gl-weather':
         specifier: ^0.2.5
-        version: 0.2.5(maplibre-gl@6.23.0)
+        version: 0.2.5(maplibre-gl@6.23.1)
       '@tanstack/vue-form':
         specifier: ^1.33.6
         version: 1.33.6(vue@3.5.48(typescript@6.0.3))
@@ -290,7 +290,7 @@ importers:
         version: 2.1.2(crossws@0.4.17(srvx@1.0.10))(ocache@0.3.2)
       maplibre-gl:
         specifier: ^6.23.0
-        version: 6.23.0
+        version: 6.23.1
       nitro:
         specifier: 3.0.261211-rc
         version: 3.0.261211-rc
@@ -2341,8 +2341,8 @@ packages:
   magic-string@1.5.1:
     resolution: {integrity: sha512-moag5MKy0yEu7j9XCuhob2sKCCnflNEAS3hIDi1Pra8zmU+V+A2rLXYzIvibdYWyAXW6ZPhYBMcgGsweR+uEWA==}
 
-  maplibre-gl@6.23.0:
-    resolution: {integrity: sha512-/kOeMwJjW2AcxMjN6N2ygvE2XtsesllucSF+SdWKwX6s4eqVKYWCvin4auSTckbzcUuJ4EqJjv/194duoxFtLw==}
+  maplibre-gl@6.23.1:
+    resolution: {integrity: sha512-9vAWeyIugeEHxp64//YDmnQmM7jEBzpxrw6iZVqwYrDo8BSz1/9H5Dy3OzlaizwDVaZEXP5pf3BvNHZOlkMm9Q==}
     engines: {node: '>=16.14.0', npm: '>=8.1.0'}
 
   microdiff@1.6.0:
@@ -3358,13 +3358,13 @@ snapshots:
       '@floating-ui/utils': 0.2.12
       vue: 3.5.48(typescript@6.0.3)
 
-  '@geoql/maplibre-gl-weather@0.2.5(maplibre-gl@6.23.0)':
+  '@geoql/maplibre-gl-weather@0.2.5(maplibre-gl@6.23.1)':
     dependencies:
-      maplibre-gl: 6.23.0
+      maplibre-gl: 6.23.1
 
   '@geoql/v-maplibre@4.4.0(vue@3.5.48(typescript@6.0.3))':
     dependencies:
-      maplibre-gl: 6.23.0
+      maplibre-gl: 6.23.1
       pmtiles: 4.5.0
       vue: 3.5.48(typescript@6.0.3)
     transitivePeerDependencies:
@@ -5019,7 +5019,7 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  maplibre-gl@6.23.0:
+  maplibre-gl@6.23.1:
     dependencies:
       '@mapbox/point-geometry': 1.1.0
       '@mapbox/tiny-sdf': 2.3.0
