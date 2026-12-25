@@ -416,7 +416,7 @@ and does not need billing.
 
 ## Held-back dependencies
 
-- `typescript` stays `^6.0.3`. Re-tested 20 Dec 2026 on 7.1.2: `vue-tsc` 3.4.3
+- `typescript` stays `^6.0.3`. Re-tested 25 Dec 2026 on 7.1.2: `vue-tsc` 3.4.4
   still crashes on it (https://github.com/vuejs/language-tools/issues/6124,
   closed; the workaround is `typescript-native-bridge`). `tsc --runExternalCode`
   with `@vue/content-mapper` 4.0.0-alpha.15 typechecks `src` and `tests` and

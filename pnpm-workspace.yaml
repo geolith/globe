@@ -8,7 +8,7 @@ overrides:
   # One vue-virtual (the console's version, 3.14.4): reka-ui asked 3.14.3,
   # which brought virtual-core 3.22.1 beside the 3.22.2 that solid-virtual
   # uses.
-  '@tanstack/vue-virtual': 3.14.4
+  '@tanstack/vue-virtual': '^3.14.4'
 
 peerDependencyRules:
   allowedVersions:
@@ -18,11 +18,11 @@ peerDependencyRules:
     - vite
 
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@^8.4.4001
-  vite-plus: ^1.11.1
+  vite: 'npm:@voidzero-dev/vite-plus-core@^8.4.5000'
+  vite-plus: '^1.12.0'
   # Devtools, development only: the unified panel and one plugin per library.
   # 0.x/1.x of the devtools move with their library, so they are exact or tight.
-  '@tanstack/vue-devtools': '0.2.31'
+  '@tanstack/vue-devtools': '^0.2.31'
   '@tanstack/vue-query-devtools': '^6.4.12'
 
 minimumReleaseAgeExclude:
@@ -44,6 +44,8 @@ minimumReleaseAgeExclude:
   - '@volar/typescript@2.4.35'
   - '@vue/language-core@3.4.4'
   - vue-tsc@3.4.4
+  - reka-ui@2.13.0
+  - vue-router@5.7.7
 
 allowBuilds:
   esbuild: true
