@@ -17,6 +17,11 @@ peerDependencyRules:
   allowAny:
     - vite
 
+# `vue-tsc` in package.json stays on ^3.4.4: 3.4.5 moves to Volar.js 2.5
+# (https://github.com/vuejs/language-tools/releases/tag/v3.4.5, #6537),
+# published only as 2.5.0-alpha.3, and vite-plus-core peers
+# @volar/typescript ~2.4.0 (ERESOLVE with npm). Re-check when vite-plus
+# allows 2.5 and Volar 2.5 is stable.
 catalog:
   vite: 'npm:@voidzero-dev/vite-plus-core@^8.4.5000'
   vite-plus: '^1.12.0'
