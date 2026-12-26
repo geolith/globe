@@ -23,7 +23,7 @@ catalog:
   # Devtools, development only: the unified panel and one plugin per library.
   # 0.x/1.x of the devtools move with their library, so they are exact or tight.
   '@tanstack/vue-devtools': '^0.2.31'
-  '@tanstack/vue-query-devtools': '^6.4.12'
+  '@tanstack/vue-query-devtools': ^6.4.13
 
 minimumReleaseAgeExclude:
   - '@geoql/v-maplibre@4.0.2 || 4.1.0 || 4.2.1 || 4.3.0 || 4.3.1'
@@ -46,6 +46,9 @@ minimumReleaseAgeExclude:
   - vue-tsc@3.4.4
   - reka-ui@2.13.0
   - vue-router@5.7.7
+  - '@tanstack/query-core@5.108.10'
+  - '@tanstack/query-devtools@5.108.10'
+  - '@tanstack/vue-query-devtools@6.4.13'
 
 allowBuilds:
   esbuild: true
