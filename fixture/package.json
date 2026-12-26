@@ -11,7 +11,7 @@
     "@geolith/globe": "workspace:*",
     "@geoql/maplibre-gl-weather": "^0.2.5",
     "@tanstack/vue-form": "^1.33.6",
-    "@tanstack/vue-query": "^5.108.9",
+    "@tanstack/vue-query": "^5.108.10",
     "@vueuse/core": "^15.1.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
