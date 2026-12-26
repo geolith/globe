@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.27](https://github.com/geolith/globe/compare/v0.3.26...v0.3.27) (2026-12-26)
+
+
+### Bug Fixes
+
+* **globe:** the sheet handle takes a 44 px touch area ([bc40841](https://github.com/geolith/globe/commit/bc40841a8eff9768f05d308a53a1bf9319e3b4b1))
+
+
+### Miscellaneous
+
+* **deps:** every dependency on its newest release ([211dfe7](https://github.com/geolith/globe/commit/211dfe754c3540f48cc5ffd837631f556b5b800d))
+* **deps:** hold vue-tsc at 3.4.4 to keep Volar 2.4 ([f684d1b](https://github.com/geolith/globe/commit/f684d1bdb3fa6d88465c59b7a0b81021cdcbd307))
+* **deps:** pin the held versions exactly ([92458f2](https://github.com/geolith/globe/commit/92458f2715d507c540d05aad1a239b8ba104c5e5))
+* **deps:** pnpm 12.31.0 ([d451795](https://github.com/geolith/globe/commit/d451795ac6b569633f4b99a65cd53679641447a7))
+* **deps:** take the latest patch releases ([a55e942](https://github.com/geolith/globe/commit/a55e942bb6c8559c5b41d1c08db341ad7fd3f6c7))
+* **deps:** take the newest vue-query and vue-tsc ([575b791](https://github.com/geolith/globe/commit/575b791a38cea1effc0ec7f2452f319069358973))
+
 ## [0.3.26](https://github.com/geolith/globe/compare/v0.3.25...v0.3.26) (2026-12-24)
 
 
