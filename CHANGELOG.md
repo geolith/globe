@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.28](https://github.com/geolith/globe/compare/v0.3.27...v0.3.28) (2026-12-27)
+
+
+### Documentation
+
+* bring the rules in line with what the repo holds ([ff79d14](https://github.com/geolith/globe/commit/ff79d14af1d46cd99bda29d8f60552c885113b11))
+
 ## [0.3.27](https://github.com/geolith/globe/compare/v0.3.26...v0.3.27) (2026-12-26)
 
 
