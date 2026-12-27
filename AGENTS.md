@@ -94,7 +94,7 @@ GPG-signed, `Signed-off-by` added by the commit-msg hook. Branch
   TanStack Table, Virtual, Charts and DB are not installed. `tests/tanstack-stack.test.ts`
   fails on the first one placed outside its named layer.
 
-<!-- house:js:start v=c69742f014fc20e4c3fff131450d14b418a043ddc687531f3ddc66e0823d9181 -->
+<!-- house:js:start v=5a51eab4fb49dd5b4d306390687921b88a2a00e134bb68194c23a828e4d37e3c -->
 
 # House rules — JavaScript / TypeScript / Nuxt repos
 
@@ -286,8 +286,10 @@ review is the only enforcement today; the sync report lists those rules.
 
 ## §7 Repo hygiene
 
-45. **No `.mjs`, `.cjs`, `.mts` or `.cts` files, no `wrangler*` file, no Python.** Worker
-    config lives in code. Guard: `file-tree.test.ts`, `no-wrangler-files.test.ts`.
+45. **No `.mjs`, `.cjs`, `.mts` or `.cts` files, no `wrangler*` file, no new Python.**
+    Worker config lives in code. A `wrangler*` file or a Python build or gate tool is legal
+    only when the repo's own section names its exact path and reason; it never sets a
+    precedent for a new file. Guard: `file-tree.test.ts`, `no-wrangler-files.test.ts`.
 46. **No ad-hoc scripts.** A guard is linter config, a file-tree rule is a test, a browser
     check is a test, a build step lives beside what it serves, and a deploy is
     `scripts/deploy.sh`. Guard: `file-tree.test.ts`, `repo-rules.test.ts`.
@@ -346,7 +348,10 @@ review is the only enforcement today; the sync report lists those rules.
     reviewed list, each with one named shape: `nav-row`, `list-row`, `option-row`,
     `suggestion-chip`, `overlay-scrim`, `file-picker`, `specification-table`. A sort
     header is a `Button`, not a native shape. If a primitive is missing, vendor it from
-    shadcn-vue; do not hand-roll a look-alike that skips ARIA, keyboard or focus.
+    shadcn-vue; do not hand-roll a look-alike that skips ARIA, keyboard or focus. A repo
+    whose vendored `components/ui/` has no part for a control keeps the native element
+    only as an exact entry in its guard's reviewed list, with the reason (it is never a
+    precedent for a new control).
     Guard: `native-control-guard.test.ts`.
 
 53. **TanStack Table, Form and Charts are named in one layer each, and a `.vue` file
