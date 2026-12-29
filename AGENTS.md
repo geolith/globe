@@ -94,7 +94,7 @@ GPG-signed, `Signed-off-by` added by the commit-msg hook. Branch
   TanStack Table, Virtual, Charts and DB are not installed. `tests/tanstack-stack.test.ts`
   fails on the first one placed outside its named layer.
 
-<!-- house:js:start v=5a51eab4fb49dd5b4d306390687921b88a2a00e134bb68194c23a828e4d37e3c -->
+<!-- house:js:start v=a38b5858de6f37acf28fd07fcc87aab8a08dcf3bcf2ea68c388c632c9b83d953 -->
 
 # House rules — JavaScript / TypeScript / Nuxt repos
 
@@ -315,20 +315,20 @@ review is the only enforcement today; the sync report lists those rules.
 
 ## §9 Tables, forms, controls
 
-50. **A data grid is TanStack Table in a composable, drawn by the repo's one `DataTable`
-    shell on the vendored `Table` parts.** A table whose rows arrive at run time, and that
-    sorts, filters, pages or selects (or will), has two files:
-    `composables/<area>/use-<name>-table.ts`, the only place that imports
-    `@tanstack/vue-table` as a value (`tableFeatures`, `useTable`, string headers,
-    per-call state, rows taken as a `Ref`), and a component that renders
-    `<DataTable :table>` with a `#row` slot of `TableCell`s. The shell (`components/data/`)
-    draws `Table`, `TableHead`, `TableRow`, `TableCell`, a `Button` for sorting and an
-    `Input` for search, sets `aria-sort`, and shows loading, empty and error rows. A table
-    whose rows are typed in code or Markdown and read like prose (a plan comparison, a
-    limits table, the hidden copy of a chart, a Markdown pipe table) stays plain markup
-    and is listed in the guard as `specification-table`. A repo with no data grid installs
-    no TanStack Table. Guard: `tanstack-import-boundary.test.ts` and
-    `native-control-guard.test.ts`.
+50. **Every table in a Vue file is TanStack Table in a composable, drawn by the repo's one
+    `DataTable` shell.** This holds for rows that arrive at run time and for rows typed in
+    code (a plan comparison, a limits table, a reference table, the hidden copy of a
+    chart). Each table has two parts: `composables/<area>/use-<name>-table.ts`, the only
+    place that imports `@tanstack/vue-table` as a value (`tableFeatures`, `useTable`,
+    string headers, per-call state, rows taken as a `Ref` when they can change), and a
+    component that renders `<DataTable :table>` and fills the cells in its slot. The shell
+    (`components/data/`) is the one place that draws `<table>` or the vendored `Table`
+    parts, and its server HTML carries every row, header, caption and link. A table that
+    sorts or searches uses a `Button` for the sort, sets `aria-sort`, uses an `Input` for
+    the search, and shows loading, empty and error rows. A table written in Markdown is
+    not covered by this rule; its Markdown stays as written. A repo with no table in a Vue
+    file installs no TanStack Table. There is no plain-table exception.
+    Guard: `tanstack-import-boundary.test.ts` and `native-control-guard.test.ts`.
 
 51. **A form with more than one field, any validation or a server error to show is
     TanStack Form, with its Zod schema outside the component.** `useForm` from
@@ -346,8 +346,8 @@ review is the only enforcement today; the sync report lists those rules.
     element.** A `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>` or `<dialog>`
     outside `components/ui/` is legal only for an exact file, tag and count in the guard's
     reviewed list, each with one named shape: `nav-row`, `list-row`, `option-row`,
-    `suggestion-chip`, `overlay-scrim`, `file-picker`, `specification-table`. A sort
-    header is a `Button`, not a native shape. If a primitive is missing, vendor it from
+    `suggestion-chip`, `overlay-scrim`, `file-picker`. A `<table>` has no shape: rule 50
+    covers it. A sort header is a `Button`, not a native shape. If a primitive is missing, vendor it from
     shadcn-vue; do not hand-roll a look-alike that skips ARIA, keyboard or focus. A repo
     whose vendored `components/ui/` has no part for a control keeps the native element
     only as an exact entry in its guard's reviewed list, with the reason (it is never a
