@@ -60,7 +60,7 @@
     "@geoql/maplibre-gl-weather": "^0.2.5",
     "@geoql/v-maplibre": "^4.4.0",
     "@maplibre/maplibre-gl-style-spec": "^27.7.0",
-    "@playwright/test": "^1.66.1",
+    "@playwright/test": "^1.67.0-alpha-2026-12-31",
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/test-utils": "^2.6.0",
@@ -69,19 +69,19 @@
     "is-ci": "^4.1.0",
     "lint-staged": "^17.7.1",
     "maplibre-gl": "^6.23.1",
-    "reka-ui": "^2.13.0",
+    "reka-ui": "^3.0.0-alpha.2",
     "typescript": "6.0.3",
     "unplugin-vue": "^8.1.0",
     "vite-plus": "catalog:",
     "vue": "^3.5.48",
-    "vue-tsc": "3.4.4"
+    "vue-tsc": "^3.4.5"
   },
   "peerDependencies": {
     "@geoql/maplibre-gl-weather": "^0.2.5",
-    "@geoql/v-maplibre": "^4.3.1",
-    "maplibre-gl": ">=6.21.0",
-    "reka-ui": "^2.12.0",
-    "vue": "^3.5.0"
+    "@geoql/v-maplibre": "^4.4.0",
+    "maplibre-gl": "^6.23.1",
+    "reka-ui": "^3.0.0-alpha.2",
+    "vue": "^3.5.48"
   },
   "devEngines": {
     "runtime": {
@@ -92,5 +92,5 @@
   "engines": {
     "node": ">=26"
   },
-  "packageManager": "pnpm@12.31.0"
+  "packageManager": "pnpm@13.0.0-alpha.1"
 }
