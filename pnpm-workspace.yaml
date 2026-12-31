@@ -8,14 +8,9 @@ overrides:
   # One vue-virtual (the console's version, 3.14.4): reka-ui asked 3.14.3,
   # which brought virtual-core 3.22.1 beside the 3.22.2 that solid-virtual
   # uses.
-  '@tanstack/vue-virtual': '^3.14.4'
-
-peerDependencyRules:
-  allowedVersions:
-    # vite-plus-core satisfies vitest's `vite` peer (it IS the Vite 8 fork).
-    vite: '*'
-  allowAny:
-    - vite
+  '@tanstack/vue-virtual': '^3.14.6'
+  # vite-plus-core satisfies vitest's `vite` peer (it IS the Vite 8 fork).
+  'vite:peer': '*'
 
 # `vue-tsc` in package.json stays on ^3.4.4: 3.4.5 moves to Volar.js 2.5
 # (https://github.com/vuejs/language-tools/releases/tag/v3.4.5, #6537),
@@ -28,7 +23,7 @@ catalog:
   # Devtools, development only: the unified panel and one plugin per library.
   # 0.x/1.x of the devtools move with their library, so they are exact or tight.
   '@tanstack/vue-devtools': '^0.2.31'
-  '@tanstack/vue-query-devtools': ^6.4.13
+  '@tanstack/vue-query-devtools': ^6.4.15
 
 minimumReleaseAgeExclude:
   - '@geoql/v-maplibre@4.0.2 || 4.1.0 || 4.2.1 || 4.3.0 || 4.3.1'
@@ -55,6 +50,12 @@ minimumReleaseAgeExclude:
   - '@tanstack/query-devtools@5.108.10'
   - '@tanstack/vue-query-devtools@6.4.13'
   - '@tanstack/vue-query@5.108.10'
+  - '@playwright/test@1.67.0-alpha-2026-12-31'
+  - '@tanstack/virtual-core@3.22.4'
+  - '@tanstack/vue-virtual@3.14.6'
+  - nitro@3.0.26123000
+  - playwright-core@1.67.0-alpha-2026-12-31
+  - playwright@1.67.0-alpha-2026-12-31
 
 allowBuilds:
   esbuild: true

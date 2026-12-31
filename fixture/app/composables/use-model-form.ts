@@ -13,12 +13,18 @@ export function useModelForm(options: {
 }) {
   const form = useForm({
     defaultValues: { model: options.model.value },
-    validators: { onSubmit: modelFormSchema, onBlur: modelFormSchema },
-    listeners: {
-      onChange: ({ formApi }) => {
-        options.setModel(formApi.state.values.model);
+    validators: [
+      { triggers: ['blur'], run: modelFormSchema },
+      { run: modelFormSchema },
+    ],
+    listeners: [
+      {
+        triggers: ['change'],
+        run: ({ value }) => {
+          options.setModel(value.model);
+        },
       },
-    },
+    ],
     onSubmit: ({ value }) => {
       options.setModel(value.model);
     },
