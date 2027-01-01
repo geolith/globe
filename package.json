@@ -51,6 +51,7 @@
     "test": "vp test run",
     "lint": "vp lint",
     "format": "vp fmt --check",
+    "format:check": "vp fmt --check",
     "format:fix": "vp fmt --write",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
