@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.30](https://github.com/geolith/globe/compare/v0.3.29...v0.3.30) (2027-01-01)
+
+
+### Miscellaneous
+
+* **deps:** bump the github-actions group to its newest releases ([24f62bf](https://github.com/geolith/globe/commit/24f62bff2d1c71f5607aabd45d157ce143999ff9))
+
 ## [0.3.29](https://github.com/geolith/globe/compare/v0.3.28...v0.3.29) (2027-01-01)
 
 
