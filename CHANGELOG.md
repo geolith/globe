@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.29](https://github.com/geolith/globe/compare/v0.3.28...v0.3.29) (2027-01-01)
+
+
+### Documentation
+
+* sync the house rules: every table goes through the datatable shell ([c158d51](https://github.com/geolith/globe/commit/c158d51487b37e2422e83a7c2a6fa3f0e90814b9))
+* sync the house rules: releases only move forward ([ede74b1](https://github.com/geolith/globe/commit/ede74b15f809f18ddb1b8014bc8f326b495a40a1))
+
+
+### Miscellaneous
+
+* **deps:** bump @tanstack/vue-virtual to 3.14.7 ([9e986c4](https://github.com/geolith/globe/commit/9e986c4b962bbb71ba96778912564a24bcd639ec))
+* **deps:** bump every dependency to its newest published version ([7949e84](https://github.com/geolith/globe/commit/7949e84e497408a1f678f642170b12d582480b6d))
+* **scripts:** add a format:check script that runs vp fmt --check ([77a3ddf](https://github.com/geolith/globe/commit/77a3ddf5183e2267edd6b466c9b5752fad5f9d79))
+
 ## [0.3.28](https://github.com/geolith/globe/compare/v0.3.27...v0.3.28) (2026-12-27)
 
 
